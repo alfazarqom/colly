@@ -1043,6 +1043,7 @@
             }
             if (pageId === 'TestiVideoPage') loadTestimonialVideos();
             if (pageId === 'TestimoniPage') {
+                publicTestimonialsForceScrollToBottom = true;
                 loadPublicTestimonials();
                 window.requestAnimationFrame(updatePublicTestimonialsScrollButton);
             }
@@ -1506,6 +1507,7 @@
         let publicTestimonialsInterval = null;
         let lastPublicTestimonialsSecond = -1;
         let publicTestimonialsHasRendered = false;
+        let publicTestimonialsForceScrollToBottom = false;
         let userPublicTestimonials = [];
         let userPublicTestimonialsSequence = 0;
         let publicTestimonialsSeenIds = new Set();
@@ -1602,6 +1604,7 @@
             }).slice(-50);
 
             const container = document.getElementById('appContent');
+            const forceScrollToBottom = publicTestimonialsForceScrollToBottom;
             const wasAtBottom = !publicTestimonialsHasRendered || (container && container.scrollHeight - container.clientHeight - container.scrollTop <= 48);
             const previousScrollTop = container ? container.scrollTop : 0;
 
@@ -1620,9 +1623,14 @@
                 list.appendChild(empty);
                 lastPublicTestimonialsSecond = currentSecond;
                 publicTestimonialsHasRendered = true;
-                if (container && wasAtBottom) {
+                if (container) {
                     window.requestAnimationFrame(function () {
-                        container.scrollTop = container.scrollHeight;
+                        if (forceScrollToBottom || wasAtBottom) {
+                            container.scrollTop = container.scrollHeight;
+                        } else {
+                            container.scrollTop = previousScrollTop;
+                        }
+                        if (forceScrollToBottom) publicTestimonialsForceScrollToBottom = false;
                         updatePublicTestimonialsScrollButton();
                     });
                 }
@@ -1725,7 +1733,12 @@
             publicTestimonialsHasRendered = true;
             if (container) {
                 window.requestAnimationFrame(function () {
-                    container.scrollTop = wasAtBottom ? container.scrollHeight : previousScrollTop;
+                    if (forceScrollToBottom || wasAtBottom) {
+                        container.scrollTop = container.scrollHeight;
+                    } else {
+                        container.scrollTop = previousScrollTop;
+                    }
+                    if (forceScrollToBottom) publicTestimonialsForceScrollToBottom = false;
                     updatePublicTestimonialsScrollButton();
                 });
             }
