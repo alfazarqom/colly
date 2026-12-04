@@ -16,7 +16,7 @@ test("session and account survive a full browser reload on the preview origin", 
 
   await page.goto("/");
   await page.locator("#splashMasukBtn").click();
-  await page.locator("#phoneInput").fill("811111111111");
+  await page.locator("#phoneInput").fill("81111111111");
   await page.locator('button[form="loginForm"]').click();
 
   await expect(page.locator("#AppScreen")).toBeVisible();
