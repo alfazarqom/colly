@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>CairinAja - Aplikasi Rewards & Testimoni</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        html, body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            margin: 0;
+            padding: 0;
+            height: 100%;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Custom scrollbar for scrollable content */
+        .custom-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            50% { transform: scale(1.05); opacity: 0.3; }
+            100% { transform: scale(0.95); opacity: 0.7; }
+        }
+        .animate-pulse-ring {
+            animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- App.Layout: display: flex, flex: column, width: 100%, maxWidth: 500px, minHeight: 100%, margin: 0 auto -->
+    <div id="app" class="flex flex-col w-full max-w-[500px] h-full min-h-full mx-auto bg-white shadow-2xl relative overflow-hidden">
+
+        <!-- ==================== 1. SPLASH SCREEN ==================== -->
+        <section id="SplashScreen" class="flex flex-col flex-1 h-full min-h-0 bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-800 text-white transition-opacity duration-300">
+            <!-- Header -->
+            <header class="p-4 flex justify-between items-center shrink-0">
+                <span class="text-xs font-medium bg-white/15 px-2.5 py-1 rounded-full backdrop-blur-sm">v2.1</span>
+            </header>
+
+            <!-- Content (flex: 1, scrollable) -->
+            <main class="flex-1 min-h-0 overflow-y-auto custom-scroll flex flex-col items-center justify-center px-6 text-center">
+                <!-- Logo -->
+                <div class="relative mb-6">
+                    <div class="absolute inset-0 bg-white/20 rounded-3xl animate-pulse-ring"></div>
+                    <div class="relative w-24 h-24 bg-white rounded-3xl shadow-xl flex items-center justify-center text-emerald-600">
+                        <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                </div>
+                <h1 class="text-3xl font-extrabold tracking-tight mb-2">CairinAja</h1>
+                <p class="text-emerald-100 text-sm max-w-xs mb-8">Platform rewards, pencairan saldo cepat, dan ulasan komunitas terpercaya.</p>
+
+                <!-- Loading -->
+                <div id="splashLoading" class="flex flex-col items-center gap-2">
+                    <div class="w-8 h-8 border-4 border-white/30 border-t-white rounded-full animate-spin"></div>
+                    <span class="text-xs text-emerald-100 font-medium tracking-wide">Memuat aplikasi...</span>
+                </div>
+            </main>
+
+            <!-- BottomAction -->
+            <footer class="p-6 pb-8 shrink-0">
+                <button id="splashMasukBtn" onclick="navigateToScreen('LoginScreen')" class="w-full py-4 bg-white text-emerald-700 font-bold rounded-2xl shadow-lg hover:bg-emerald-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                    <span>Masuk</span>
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+                    </svg>
+                </button>
+            </footer>
+        </section>
+
+        <!-- ==================== 2. LOGIN SCREEN ==================== -->
+        <section id="LoginScreen" class="hidden flex-col flex-1 h-full min-h-0 bg-slate-50">
+            <!-- Header -->
+            <header class="p-4 flex items-center gap-3 bg-white border-b border-slate-100 shrink-0">
+                <button onclick="navigateToScreen('SplashScreen')" class="p-2 -ml-1 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors" aria-label="Kembali">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+                    </svg>
+                </button>
+                <h2 class="font-bold text-slate-800">Masuk Akun</h2>
+            </header>
+
+            <!-- Content (flex: 1, scrollable: true) -->
+            <main class="flex-1 min-h-0 overflow-y-auto custom-scroll p-6 flex flex-col justify-center">
+                <div class="mb-8">
+                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mb-4">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <h1 class="text-2xl font-extrabold text-slate-900 mb-2">Selamat Datang Kembali!</h1>
+                    <p class="text-sm text-slate-500">Masukkan nomor handphone aktif Anda untuk melanjutkan ke dasbor.</p>
+                </div>
+
+                <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="phoneInput" class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-2">Nomor Handphone</label>
+                        <div class="relative flex items-center">
+                            <span class="absolute left-4 text-slate-500 font-semibold text-sm border-r border-slate-200 pr-3">+62</span>
+                            <input 
+                                id="phoneInput" 
+                                type="tel" 
+                                required 
+                                placeholder="812-3456-7890"
+                                pattern="[0-9\-\s]{8,15}"
+                                class="w-full pl-16 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all shadow-sm"
+                            >
+                        </div>
+                        <p class="text-xs text-slate-400 mt-2">Contoh: 81234567890 (Minimal 8 digit)</p>
+                    </div>
+                </form>
+            </main>
+
+            <!-- BottomAction -->
+            <footer class="p-6 bg-white border-t border-slate-100 shrink-0">
+                <button type="submit" form="loginForm" class="w-full py-4 bg-emerald-600 text-white font-bold rounded-2xl shadow-lg shadow-emerald-600/25 hover:bg-emerald-700 active:scale-[0.98] transition-all">
+                    Masuk
+                </button>
+            </footer>
+        </section>
+
+        <!-- ==================== 3. APP SCREEN ==================== -->
+        <section id="AppScreen" class="hidden flex-col flex-1 h-full min-h-0 bg-slate-50">
+            <!-- Header -->
+            <header class="px-5 py-3.5 bg-white border-b border-slate-100 flex items-center justify-between shrink-0 z-20">
+                <!-- Logo -->
+                <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateToPage('DashboardPage')">
+                    <div class="w-9 h-9 bg-emerald-600 rounded-xl flex items-center justify-center text-white shadow-sm">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                    </div>
+                    <span class="font-extrabold text-lg text-slate-900 tracking-tight">CairinAja</span>
+                </div>
+
+                <!-- Header Actions -->
+                <div class="flex items-center gap-2">
+                    <!-- notificationBtn -->
+                    <button id="notificationBtn" onclick="openNotificationOverlay()" class="relative p-2.5 rounded-xl bg-slate-100 text-slate-600 hover:bg-slate-200 transition-colors" aria-label="Notifikasi">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        <span class="absolute top-2 right-2.5 w-2 h-2 bg-rose-500 rounded-full ring-2 ring-white"></span>
+                    </button>
+
+                    <!-- profileBtn (page: ProfilePage) -->
+                    <button id="profileBtn" onclick="navigateToPage('ProfilePage')" class="p-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors flex items-center gap-1.5" aria-label="Profil">
+                        <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+                            U
+                        </div>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content (flex: 1, scrollable: true) -->
+            <main id="appContent" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-5 pb-6">
+
+                <!-- PAGE 1: DashboardPage -->
+                <div id="DashboardPage" class="app-page space-y-5">
+                    <!-- Saldo Card -->
+                    <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-3xl p-6 text-white shadow-lg shadow-emerald-600/20">
+                        <div class="flex justify-between items-start mb-4">
+                            <div>
+                                <p class="text-emerald-100 text-xs font-medium uppercase tracking-wider">Saldo Tersedia (Maks. Rp 20.000.000)</p>
+                                <h2 class="text-3xl font-extrabold mt-1">Rp <span id="saldoDisplay">1.250.000</span></h2>
+                                <p class="text-[11px] text-emerald-100/90 mt-1">Batas maks: Rp 20.000.000</p>
+                            </div>
+                            <span class="bg-white/20 backdrop-blur-sm text-xs font-semibold px-3 py-1 rounded-full">Aktif</span>
+                        </div>
+                        <div class="flex gap-3 pt-2">
+                            <button onclick="navigateToPage('CairkanPage')" class="flex-1 py-2.5 bg-white text-emerald-700 font-bold text-sm rounded-xl shadow-sm hover:bg-emerald-50 transition-colors">
+                                Cairkan Sekarang
+                            </button>
+                            <button onclick="showToast('Riwayat transaksi diperbarui')" class="px-4 py-2.5 bg-emerald-500/40 text-white font-semibold text-sm rounded-xl hover:bg-emerald-500/60 transition-colors">
+                                Riwayat
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Card Kuota 10 Orang Terpilih -->
+                    <div class="bg-white p-4 rounded-2xl border border-amber-200/80 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase tracking-wider bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full">
+                                    Kuota Terbatas
+                                </span>
+                                <h3 class="font-bold text-slate-800 text-sm mt-1">Program 10 Orang Terpilih</h3>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs font-extrabold text-emerald-600"><span id="terpilihCount">5</span> / 10 Terpilih</span>
+                                <p class="text-[11px] font-semibold text-amber-600">Tersisa <span id="sisaKuotaCount">5</span> lagi</p>
+                            </div>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="kuotaBar" class="h-full bg-gradient-to-r from-emerald-500 to-amber-400 rounded-full transition-all duration-500" style="width: 50%"></div>
+                        </div>
+                        <p class="text-[11px] text-slate-500">
+                            Akses saldo hingga <span class="font-semibold text-slate-700">Rp 20.000.000</span> khusus untuk 10 orang terpilih. Saat ini sudah ada <span class="font-semibold text-slate-700">5 orang terpilih</span> dan <span class="font-semibold text-amber-600">tersisa 5 kuota lagi</span>.
+                        </p>
+                        <div class="pt-1 flex items-center justify-between gap-2">
+                            <span id="statusKonfirmasiAdmin" class="text-[11px] font-semibold text-slate-500">Belum dikonfirmasi ke admin</span>
+                            <button id="konfirmasiAdminBtn" type="button" onclick="openAdminConfirmModal()" class="px-3.5 py-2 bg-amber-500 hover:bg-amber-600 active:scale-[0.98] text-white text-xs font-bold rounded-xl shadow-sm transition-all shrink-0">
+                                Konfirmasi ke Admin (Rp 20jt)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Quick Stats -->
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                            <p class="text-xs text-slate-500 font-medium">Total Dicairkan</p>
+                            <p class="text-lg font-bold text-slate-800 mt-1">Rp 4.500.000</p>
+                        </div>
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                            <p class="text-xs text-slate-500 font-medium">Poin Bonus</p>
+                            <p class="text-lg font-bold text-emerald-600 mt-1"><span id="poinDisplay">1.420</span> Poin</p>
+                        </div>
+                    </div>
+
+                    <!-- Gamification: Level & XP Progress -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 bg-amber-100 text-amber-700 text-xs font-extrabold rounded-lg">LVL <span id="levelDisplay">3</span></span>
+                                <span class="text-sm font-bold text-slate-800">Pejuang Cuan</span>
+                            </div>
+                            <span class="text-xs font-semibold text-slate-500"><span id="xpDisplay">650</span> / 1000 XP</span>
+                        </div>
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                            <div id="xpBar" class="h-full bg-gradient-to-r from-amber-400 to-amber-500 rounded-full transition-all duration-500" style="width: 65%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Gamification: Absen Harian (Daily Check-in) -->
+                    <div class="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-4 text-white shadow-md">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="font-bold text-sm">Absen Harian 🔥</h3>
+                                <p class="text-[11px] text-indigo-100">Klaim bonus poin & XP setiap hari!</p>
+                            </div>
+                            <button id="checkInBtn" onclick="claimDailyCheckIn()" class="px-3.5 py-1.5 bg-white text-indigo-700 font-bold text-xs rounded-xl shadow-sm hover:bg-indigo-50 active:scale-95 transition-all">
+                                Klaim +50 Poin
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-7 gap-1.5 text-center">
+                            <div class="bg-white/25 rounded-lg py-1.5 text-[10px] font-bold">H1 ✓</div>
+                            <div class="bg-white/25 rounded-lg py-1.5 text-[10px] font-bold">H2 ✓</div>
+                            <div id="day3Badge" class="bg-amber-400 text-slate-900 rounded-lg py-1.5 text-[10px] font-extrabold ring-2 ring-white">H3</div>
+                            <div class="bg-white/10 rounded-lg py-1.5 text-[10px] font-medium">H4</div>
+                            <div class="bg-white/10 rounded-lg py-1.5 text-[10px] font-medium">H5</div>
+                            <div class="bg-white/10 rounded-lg py-1.5 text-[10px] font-medium">H6</div>
+                            <div class="bg-white/10 rounded-lg py-1.5 text-[10px] font-medium">H7 🎁</div>
+                        </div>
+                    </div>
+
+                    <!-- Gamification: Misi Harian -->
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
+                        <h3 class="font-bold text-slate-800 text-sm">Misi Harian 🎯</h3>
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Tonton 1 Video Testimoni</p>
+                                <p class="text-[11px] text-emerald-600 font-semibold">+25 Poin • +50 XP</p>
+                            </div>
+                            <button onclick="navigateToPage('TestiVideoPage')" class="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700">Kerjakan</button>
+                        </div>
+                        <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
+                            <div>
+                                <p class="text-xs font-bold text-slate-800">Tulis 1 Ulasan Testimoni</p>
+                                <p class="text-[11px] text-emerald-600 font-semibold">+50 Poin • +100 XP</p>
+                            </div>
+                            <button onclick="navigateToPage('TestimoniPage')" class="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700">Kerjakan</button>
+                        </div>
+                    </div>
+
+                    <!-- Aktivitas Terbaru -->
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-4">
+                        <h3 class="font-bold text-slate-800 text-sm mb-3">Aktivitas Terbaru</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center font-bold text-sm">+</div>
+                                    <div>
+                                        <p class="text-sm font-semibold text-slate-800">Bonus Referensi</p>
+                                        <p class="text-xs text-slate-400">Hari ini, 14:20</p>
+                                    </div>
+                                </div>
+                                <span class="text-sm font-bold text-emerald-600">+Rp 50.000</span>
+                            </div>
+                            <div class="flex items-center justify-between py-2">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-9 h-9 rounded-xl bg-slate-100 text-slate-600 flex items-center justify-center font-bold text-sm">-</div>
+                                    <div>
+                                        <p class="text-sm font-semibold text-slate-800">Penarikan ke BCA</p>
+                                        <p class="text-xs text-slate-400">Kemarin, 09:15</p>
+                                    </div>
+                                </div>
+                                <span class="text-sm font-bold text-slate-700">-Rp 250.000</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 2: CairkanPage -->
+                <div id="CairkanPage" class="app-page hidden space-y-5">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">Cairkan Saldo</h2>
+                        <p class="text-xs text-slate-500 mt-1">Pilih metode pencairan dana ke rekening atau e-wallet Anda.</p>
+                    </div>
+
+                    <form onsubmit="handleCairkan(event)" class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-2">Metode Pencairan</label>
+                            <select id="metodeCairkan" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="BCA">Bank BCA</option>
+                                <option value="BRI">Bank BRI</option>
+                                <option value="GoPay">GoPay</option>
+                                <option value="OVO">OVO</option>
+                                <option value="DANA">DANA</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-700 mb-2">Nominal Pencairan (Rp)</label>
+                            <input id="nominalCairkan" type="number" min="10000" max="20000000" required placeholder="Minimal 10.000 (Maks. 20.000.000)" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <!-- Quick Nominal Pills -->
+                            <div class="grid grid-cols-4 gap-2 mt-2.5">
+                                <button type="button" onclick="setNominal(50000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg transition-colors">50rb</button>
+                                <button type="button" onclick="setNominal(100000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg transition-colors">100rb</button>
+                                <button type="button" onclick="setNominal(250000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg transition-colors">250rb</button>
+                                <button type="button" onclick="setNominal(500000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg transition-colors">500rb</button>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full py-3.5 bg-emerald-600 text-white font-bold rounded-xl shadow-md hover:bg-emerald-700 active:scale-[0.98] transition-all">
+                            Ajukan Pencairan
+                        </button>
+                    </form>
+
+                    <!-- Riwayat Pencairan -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-800 text-sm">Riwayat Pencairan</h3>
+                        <div id="riwayatCairkanList" class="space-y-2.5 text-xs">
+                            <div class="flex items-center justify-between py-2 border-b border-slate-50">
+                                <div>
+                                    <p class="font-bold text-slate-800">Bank BCA</p>
+                                    <p class="text-slate-400">Kemarin, 09:15</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-bold text-slate-800">Rp 250.000</p>
+                                    <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Berhasil</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 3: TestimoniPage -->
+                <div id="TestimoniPage" class="app-page hidden space-y-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">Testimoni Pengguna</h2>
+                        <p class="text-xs text-slate-500 mt-1">Ulasan nyata dari komunitas CairinAja.</p>
+                    </div>
+
+                    <!-- Form Tambah Testimoni (+50 Poin) -->
+                    <form onsubmit="submitTestimoni(event)" class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-xs text-slate-800 uppercase tracking-wider">Tulis Testimoni Anda</h3>
+                            <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+50 Poin</span>
+                        </div>
+                        <textarea id="testimoniInput" rows="2" required placeholder="Bagikan pengalaman pencairan Anda..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
+                        <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-bold text-xs rounded-xl hover:bg-emerald-700 transition-colors">
+                            Kirim Testimoni
+                        </button>
+                    </form>
+
+                    <div id="testimoniList" class="space-y-3">
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm">AR</div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800">Andi Rahman</p>
+                                    <p class="text-[11px] text-amber-500">★★★★★ 5.0</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">"Proses pencairan ke DANA sangat cepat, kurang dari 5 menit langsung masuk. Mantap!"</p>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+                            <div class="flex items-center gap-3 mb-2">
+                                <div class="w-9 h-9 rounded-full bg-teal-100 text-teal-700 font-bold flex items-center justify-center text-sm">SN</div>
+                                <div>
+                                    <p class="text-sm font-bold text-slate-800">Siti Nurhaliza</p>
+                                    <p class="text-[11px] text-amber-500">★★★★★ 5.0</p>
+                                </div>
+                            </div>
+                            <p class="text-xs text-slate-600 leading-relaxed">"Aplikasinya ringan dan tampilannya bersih. Sangat membantu untuk tambahan uang jajan."</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 4: TestiVideoPage -->
+                <div id="TestiVideoPage" class="app-page hidden space-y-4">
+                    <div>
+                        <h2 class="text-xl font-extrabold text-slate-900">Video Testimoni</h2>
+                        <p class="text-xs text-slate-500 mt-1">Tonton cerita sukses pencairan dari member kami.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                            <div class="aspect-video bg-slate-900 relative flex items-center justify-center group cursor-pointer" onclick="watchVideo('Cara Cairkan Saldo Pertama Kali')">
+                                <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                                    <svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
+                                </div>
+                                <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-md font-bold">+25 Poin</span>
+                                <span class="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md font-medium">01:24</span>
+                            </div>
+                            <div class="p-3.5">
+                                <h3 class="font-bold text-sm text-slate-800">Cara Cairkan Saldo Pertama Kali</h3>
+                                <p class="text-xs text-slate-500 mt-1">Oleh Budi Santoso • 1.2rb ditonton</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+                            <div class="aspect-video bg-slate-800 relative flex items-center justify-center group cursor-pointer" onclick="watchVideo('Tips Kumpulkan Poin Harian')">
+                                <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
+                                    <svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24">
+                                        <path d="M8 5v14l11-7z"/>
+                                    </svg>
+                                </div>
+                                <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-md font-bold">+25 Poin</span>
+                                <span class="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md font-medium">02:10</span>
+                            </div>
+                            <div class="p-3.5">
+                                <h3 class="font-bold text-sm text-slate-800">Tips Kumpulkan Poin Harian</h3>
+                                <p class="text-xs text-slate-500 mt-1">Oleh Rina Wijaya • 890 ditonton</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PAGE 5: ProfilePage -->
+                <div id="ProfilePage" class="app-page hidden space-y-5">
+                    <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-center text-center">
+                        <div class="w-20 h-20 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl font-extrabold mb-3 shadow-md">
+                            U
+                        </div>
+                        <h2 class="text-lg font-extrabold text-slate-900">Pengguna Terverifikasi</h2>
+                        <p id="profilePhoneDisplay" class="text-xs text-slate-500 mt-1">+62 812-3456-7890</p>
+                    </div>
+
+                    <!-- Gamification: Lencana (Badges) -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
+                        <h3 class="font-bold text-slate-800 text-sm">Lencana Saya 🏆</h3>
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div class="p-2.5 bg-amber-50 border border-amber-100 rounded-xl">
+                                <div class="text-xl mb-1">⚡</div>
+                                <p class="text-[10px] font-bold text-amber-800">Penarik Cepat</p>
+                            </div>
+                            <div class="p-2.5 bg-emerald-50 border border-emerald-100 rounded-xl">
+                                <div class="text-xl mb-1">💬</div>
+                                <p class="text-[10px] font-bold text-emerald-800">Reviewer</p>
+                            </div>
+                            <div class="p-2.5 bg-slate-50 border border-slate-100 rounded-xl opacity-60">
+                                <div class="text-xl mb-1">👑</div>
+                                <p class="text-[10px] font-bold text-slate-600">Sultan Lvl 5</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kode Referral -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs text-slate-500 font-medium">Kode Referral Anda</p>
+                            <p id="referralCode" class="text-sm font-extrabold text-emerald-700 tracking-wider mt-0.5">CAIRIN2026</p>
+                        </div>
+                        <button onclick="copyReferral()" class="px-3.5 py-2 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl hover:bg-emerald-100 transition-colors">
+                            Salin
+                        </button>
+                    </div>
+
+                    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm divide-y divide-slate-100">
+                        <button onclick="showToast('Pengaturan akun dibuka')" class="w-full p-4 flex items-center justify-between text-left hover:bg-slate-50 transition-colors">
+                            <span class="text-sm font-semibold text-slate-700">Pengaturan Akun</span>
+                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                        <div id="rekeningInfoSection" class="p-4 space-y-3 bg-slate-50/60">
+                            <div class="flex items-center justify-between">
+                                <span class="text-sm font-bold text-slate-800">Informasi Rekening</span>
+                                <span id="rekeningStatusBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Belum Lengkap</span>
+                            </div>
+                            <div class="space-y-2.5">
+                                <div>
+                                    <label for="rekeningMetodeInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Metode Pencairan / Rekening Bank</label>
+                                    <select id="rekeningMetodeInput" onchange="syncRekeningInputs(this.value, null)" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <option value="">Pilih Metode Pencairan / Rekening Bank</option>
+                                        <option value="Bank BCA">Bank BCA</option>
+                                        <option value="Bank BRI">Bank BRI</option>
+                                        <option value="Bank Mandiri">Bank Mandiri</option>
+                                        <option value="GoPay">GoPay</option>
+                                        <option value="OVO">OVO</option>
+                                        <option value="DANA">DANA</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label for="rekeningNamaInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Rekening</label>
+                                    <input id="rekeningNamaInput" type="text" oninput="syncRekeningInputs(null, this.value)" placeholder="Masukkan nama pemilik rekening" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label for="rekeningNomorInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Nomor Rekening</label>
+                                    <input id="rekeningNomorInput" type="text" oninput="syncRekeningInputs(null, null, this.value)" placeholder="Masukkan nomor rekening" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <button type="button" onclick="saveRekeningInfo()" class="w-full py-2.5 bg-emerald-600 text-white font-bold text-xs rounded-xl hover:bg-emerald-700 transition-colors">
+                                    Simpan Informasi Rekening
+                                </button>
+                            </div>
+                        </div>
+                        <button onclick="navigateToScreen('LoginScreen')" class="w-full p-4 flex items-center justify-between text-left text-rose-600 hover:bg-rose-50 transition-colors rounded-b-2xl">
+                            <span class="text-sm font-bold">Keluar (Logout)</span>
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+            </main>
+
+            <!-- BottomNav -->
+            <nav class="bg-white border-t border-slate-100 px-2 py-2 grid grid-cols-4 gap-1 shrink-0 z-20">
+                <!-- DashboardBtn -->
+                <button id="DashboardBtn" onclick="navigateToPage('DashboardPage')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-600 bg-emerald-50 transition-colors">
+                    <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+                    </svg>
+                    <span class="text-[10px] font-bold">Beranda</span>
+                </button>
+
+                <!-- cairkanBtn -->
+                <button id="cairkanBtn" onclick="navigateToPage('CairkanPage')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-600 transition-colors">
+                    <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    <span class="text-[10px] font-semibold">Cairkan</span>
+                </button>
+
+                <!-- TesimoniBtn -->
+                <button id="TesimoniBtn" onclick="navigateToPage('TestimoniPage')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-600 transition-colors">
+                    <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+                    </svg>
+                    <span class="text-[10px] font-semibold">Testimoni</span>
+                </button>
+
+                <!-- TestimoniVideoBtn -->
+                <button id="TestimoniVideoBtn" onclick="navigateToPage('TestiVideoPage')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400 hover:text-slate-600 transition-colors">
+                    <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                    </svg>
+                    <span class="text-[10px] font-semibold">Video</span>
+                </button>
+            </nav>
+        </section>
+
+        <!-- ==================== 4. STANDALONE SCREEN (Placeholder) ==================== -->
+        <section id="StandaloneScreen" class="hidden flex-col flex-1 h-full min-h-0 bg-white">
+            <main class="flex-1 min-h-0 overflow-y-auto custom-scroll p-6">
+                <!-- Reserved for standalone views -->
+            </main>
+        </section>
+
+        <!-- ==================== 5. OVERLAY (Notifications & Toasts) ==================== -->
+        <div id="Overlay" class="hidden fixed inset-0 z-50 max-w-[500px] mx-auto bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+            <div class="bg-white w-full rounded-3xl p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <h3 class="font-bold text-slate-900">Notifikasi</h3>
+                    <button onclick="closeOverlay()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div id="notificationList" class="space-y-3 text-sm max-h-72 overflow-y-auto custom-scroll">
+                    <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-100">
+                        <p class="font-semibold text-emerald-900">Pencairan Berhasil</p>
+                        <p class="text-xs text-emerald-700 mt-0.5">Dana sebesar Rp 250.000 telah dikirim ke rekening BCA Anda.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal Konfirmasi ke Admin untuk Saldo Rp 20.000.000 -->
+        <div id="AdminConfirmModal" class="hidden fixed inset-0 z-50 max-w-[500px] mx-auto bg-slate-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+            <div class="bg-white w-full rounded-3xl p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <h3 class="font-bold text-slate-900 text-base">Konfirmasi ke Admin</h3>
+                        <p class="text-[11px] text-slate-500">Pengajuan akses saldo maksimal Rp 20.000.000 (Kuota tersisa: 5/10)</p>
+                    </div>
+                    <button type="button" onclick="closeAdminConfirmModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <!-- Ringkasan & Validasi Informasi Rekening di Popup -->
+                <div id="popupRekeningBox" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-amber-900">Informasi Rekening</span>
+                        <span id="popupRekeningBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">Wajib Dilengkapi</span>
+                    </div>
+                    <div class="text-xs text-slate-700 space-y-1">
+                        <p>Metode Pencairan / Rekening Bank: <span id="popupMetodeDisplay" class="font-bold text-rose-600">Belum diisi</span></p>
+                        <p>Nama Rekening: <span id="popupNamaRekeningDisplay" class="font-bold text-rose-600">Belum diisi</span></p>
+                        <p>Nomor Rekening: <span id="popupNomorRekeningDisplay" class="font-bold text-rose-600">Belum diisi</span></p>
+                    </div>
+                    <div id="lengkapiRekeningPrompt" class="pt-1 flex items-center justify-between gap-2 border-t border-amber-200/70">
+        <!-- Modal Popup Form Nama, Pilih Bank, dan Nomor Rekening Setelah Login -->
+        <div id="BankAccountPopupModal" class="hidden fixed inset-0 z-50 max-w-[500px] mx-auto bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+            <div class="bg-white w-full rounded-3xl p-5 shadow-2xl space-y-4">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                    <div>
+                        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full mb-1">Data Rekening</span>
+                        <h3 class="font-bold text-slate-900 text-base">Lengkapi Nama, Bank & Nomor Rekening</h3>
+                    </div>
+                    <button type="button" onclick="closeBankAccountPopup()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <form onsubmit="submitBankAccountPopup(event)" class="space-y-3">
+                    <div>
+                        <label for="popupNamaInput" class="block text-xs font-semibold text-slate-700 mb-1">Nama</label>
+                        <input id="popupNamaInput" type="text" required placeholder="Masukkan nama lengkap sesuai rekening" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div>
+                        <label for="popupBankSelect" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Bank</label>
+                        <select id="popupBankSelect" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <option value="">-- Pilih Bank --</option>
+                            <option value="Bank BCA">Bank BCA</option>
+                            <option value="Bank BRI">Bank BRI</option>
+                            <option value="Bank Mandiri">Bank Mandiri</option>
+                            <option value="Bank BNI">Bank BNI</option>
+                            <option value="Bank CIMB Niaga">Bank CIMB Niaga</option>
+                            <option value="Bank Permata">Bank Permata</option>
+                            <option value="Bank BSI">Bank BSI</option>
+                            <option value="Bank Jago">Bank Jago</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label for="popupNoRekeningInput" class="block text-xs font-semibold text-slate-700 mb-1">Nomor Rekening</label>
+                        <input id="popupNoRekeningInput" type="text" inputmode="numeric" required placeholder="Contoh: 1234567890" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </div>
+
+                    <div class="flex gap-2 pt-1">
+                        <button type="button" onclick="closeBankAccountPopup()" class="flex-1 py-3 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-200 transition-colors">
+                            Nanti Saja
+                        </button>
+                        <button type="submit" class="flex-1 py-3 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-emerald-700 active:scale-[0.98] transition-all">
+                            Simpan Rekening
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Toast Message -->
+        <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg transition-all">
+            Pesan notifikasi
+        </div>
+
+    </div>
+
+    <script>
+        // Kunci penyimpanan localStorage
+        const STORAGE_KEY = 'cairinaja_app_state_v2_1';
+
+        // State Aplikasi
+        const MAX_SALDO = 20000000;
+        const TOTAL_KUOTA_TERPILIH = 10;
+        let savedPhone = '';
+        let terpilihCount = 5;
+        let currentSaldo = 1250000;
+        let currentPoin = 1420;
+        let currentXP = 650;
+        let currentLevel = 3;
+        let checkInClaimed = false;
+        let adminConfirmed = false;
+        let rekeningInfo = {
+            metode: '',
+            namaRekening: '',
+            nomorRekening: ''
+        };
+
+        // Simpan seluruh state ke localStorage
+        function saveStateToLocalStorage() {
+            try {
+                const riwayatEl = document.getElementById('riwayatCairkanList');
+                const testimoniEl = document.getElementById('testimoniList');
+                const notifEl = document.getElementById('notificationList');
+                const phoneInputEl = document.getElementById('phoneInput');
+                const adminNamaEl = document.getElementById('adminNamaInput');
+                const adminCatatanEl = document.getElementById('adminCatatanInput');
+
+                const state = {
+                    savedPhone: savedPhone || (phoneInputEl ? phoneInputEl.value.trim() : ''),
+                    terpilihCount,
+                    currentSaldo,
+                    currentPoin,
+                    currentXP,
+                    currentLevel,
+                    checkInClaimed,
+                    adminConfirmed,
+                    rekeningInfo,
+                    adminNama: adminNamaEl ? adminNamaEl.value : '',
+                    adminCatatan: adminCatatanEl ? adminCatatanEl.value : '',
+                    riwayatHtml: riwayatEl ? riwayatEl.innerHTML : '',
+                    testimoniHtml: testimoniEl ? testimoniEl.innerHTML : '',
+                    notifHtml: notifEl ? notifEl.innerHTML : ''
+                };
+
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (err) {
+                console.error('Gagal menyimpan ke localStorage:', err);
+            }
+        }
+
+        // Muat state dari localStorage
+        function loadStateFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return false;
+
+                const data = JSON.parse(raw);
+                if (!data || typeof data !== 'object') return false;
+
+                savedPhone = typeof data.savedPhone === 'string' ? data.savedPhone : '';
+                terpilihCount = typeof data.terpilihCount === 'number' ? data.terpilihCount : 5;
+                currentSaldo = typeof data.currentSaldo === 'number' ? Math.min(data.currentSaldo, MAX_SALDO) : 1250000;
+                currentPoin = typeof data.currentPoin === 'number' ? data.currentPoin : 1420;
+                currentXP = typeof data.currentXP === 'number' ? data.currentXP : 650;
+                currentLevel = typeof data.currentLevel === 'number' ? data.currentLevel : 3;
+                checkInClaimed = Boolean(data.checkInClaimed);
+                adminConfirmed = Boolean(data.adminConfirmed);
+
+                if (data.rekeningInfo && typeof data.rekeningInfo === 'object') {
+                    rekeningInfo.metode = data.rekeningInfo.metode || '';
+                    rekeningInfo.namaRekening = data.rekeningInfo.namaRekening || '';
+                    rekeningInfo.nomorRekening = data.rekeningInfo.nomorRekening || '';
+                }
+
+                const phoneInputEl = document.getElementById('phoneInput');
+                if (phoneInputEl && savedPhone) {
+                    phoneInputEl.value = savedPhone;
+                }
+
+                const profilePhoneEl = document.getElementById('profilePhoneDisplay');
+                if (profilePhoneEl && savedPhone) {
+                    profilePhoneEl.textContent = '+62 ' + savedPhone;
+                }
+
+                const metodeInputEl = document.getElementById('rekeningMetodeInput');
+                if (metodeInputEl) {
+                    metodeInputEl.value = rekeningInfo.metode;
+                }
+
+                const namaRekeningInputEl = document.getElementById('rekeningNamaInput');
+                if (namaRekeningInputEl) {
+                    namaRekeningInputEl.value = rekeningInfo.namaRekening;
+                }
+
+                const nomorRekeningInputEl = document.getElementById('rekeningNomorInput');
+                if (nomorRekeningInputEl) {
+                    nomorRekeningInputEl.value = rekeningInfo.nomorRekening;
+                }
+
+                const adminNamaEl = document.getElementById('adminNamaInput');
+                if (adminNamaEl && typeof data.adminNama === 'string') {
+                    adminNamaEl.value = data.adminNama;
+                }
+
+                const adminCatatanEl = document.getElementById('adminCatatanInput');
+                if (adminCatatanEl && typeof data.adminCatatan === 'string') {
+                    adminCatatanEl.value = data.adminCatatan;
+                }
+
+                const riwayatEl = document.getElementById('riwayatCairkanList');
+                if (riwayatEl && typeof data.riwayatHtml === 'string' && data.riwayatHtml.trim() !== '') {
+                    riwayatEl.innerHTML = data.riwayatHtml;
+                }
+
+                const testimoniEl = document.getElementById('testimoniList');
+                if (testimoniEl && typeof data.testimoniHtml === 'string' && data.testimoniHtml.trim() !== '') {
+                    testimoniEl.innerHTML = data.testimoniHtml;
+                }
+
+                const notifEl = document.getElementById('notificationList');
+                if (notifEl && typeof data.notifHtml === 'string' && data.notifHtml.trim() !== '') {
+                    notifEl.innerHTML = data.notifHtml;
+                }
+
+                // Perbarui UI gamification
+                const poinEl = document.getElementById('poinDisplay');
+                const levelEl = document.getElementById('levelDisplay');
+                const xpEl = document.getElementById('xpDisplay');
+                const xpBarEl = document.getElementById('xpBar');
+                if (poinEl) poinEl.textContent = currentPoin.toLocaleString('id-ID');
+                if (levelEl) levelEl.textContent = currentLevel;
+                if (xpEl) xpEl.textContent = currentXP;
+                if (xpBarEl) xpBarEl.style.width = `${(currentXP / 1000) * 100}%`;
+
+                if (checkInClaimed) {
+                    const btn = document.getElementById('checkInBtn');
+                    if (btn) {
+                        btn.textContent = 'Sudah Diklaim ✓';
+                        btn.classList.replace('bg-white', 'bg-white/20');
+                        btn.classList.replace('text-indigo-700', 'text-white');
+                    }
+                    const day3El = document.getElementById('day3Badge');
+                    if (day3El) day3El.textContent = 'H3 ✓';
+                }
+
+                if (adminConfirmed) {
+                    const statusEl = document.getElementById('statusKonfirmasiAdmin');
+                    const btnEl = document.getElementById('konfirmasiAdminBtn');
+                    if (statusEl) {
+                        statusEl.textContent = `Terkonfirmasi ke Admin (${rekeningInfo.metode} - ${rekeningInfo.namaRekening}) • Rp 20.000.000`;
+                        statusEl.className = 'text-[11px] font-bold text-emerald-700';
+                    }
+                    if (btnEl) {
+                        btnEl.textContent = 'Sudah Dikonfirmasi ✓';
+                        btnEl.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+                        btnEl.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+                    }
+                }
+
+                return Boolean(savedPhone && savedPhone.length >= 8);
+            } catch (err) {
+                console.error('Gagal memuat dari localStorage:', err);
+                return false;
+            }
+        }
+
+        // Cek apakah informasi rekening sudah lengkap
+        function isRekeningComplete() {
+            return Boolean(
+                rekeningInfo.metode && rekeningInfo.metode.trim() !== '' &&
+                rekeningInfo.namaRekening && rekeningInfo.namaRekening.trim() !== '' &&
+                rekeningInfo.nomorRekening && rekeningInfo.nomorRekening.trim() !== ''
+            );
+        }
+
+        // Sinkronisasi input rekening & status validasi di popup konfirmasi admin
+        function syncRekeningInputs(metodeVal, namaVal, nomorVal = null) {
+            if (metodeVal !== null) {
+                rekeningInfo.metode = metodeVal;
+                const metodeCairkanEl = document.getElementById('metodeCairkan');
+                if (metodeCairkanEl && metodeVal) {
+                    const exists = Array.from(metodeCairkanEl.options).some(opt => opt.value === metodeVal);
+                    if (exists) metodeCairkanEl.value = metodeVal;
+                }
+            }
+            if (namaVal !== null) {
+                rekeningInfo.namaRekening = namaVal;
+            }
+            if (nomorVal !== null) {
+                rekeningInfo.nomorRekening = nomorVal;
+            }
+            updateRekeningAndConfirmUI();
+            saveStateToLocalStorage();
+        }
+
+        // Simpan informasi rekening
+        function saveRekeningInfo() {
+            const metodeEl = document.getElementById('rekeningMetodeInput');
+            const namaEl = document.getElementById('rekeningNamaInput');
+            const nomorEl = document.getElementById('rekeningNomorInput');
+            rekeningInfo.metode = metodeEl ? metodeEl.value.trim() : '';
+            rekeningInfo.namaRekening = namaEl ? namaEl.value.trim() : '';
+            rekeningInfo.nomorRekening = nomorEl ? nomorEl.value.trim() : '';
+
+            updateRekeningAndConfirmUI();
+            saveStateToLocalStorage();
+
+            if (!isRekeningComplete()) {
+                showToast('Harap lengkapi metode pencairan/rekening bank, nama rekening, dan nomor rekening!');
+                return;
+            }
+            showToast('Informasi rekening berhasil disimpan!');
+        }
+
+        // Buka & tutup popup form Nama, Pilih Bank, dan Nomor Rekening
+        function openBankAccountPopup() {
+            const modal = document.getElementById('BankAccountPopupModal');
+            const namaInput = document.getElementById('popupNamaInput');
+            const bankSelect = document.getElementById('popupBankSelect');
+            const noRekInput = document.getElementById('popupNoRekeningInput');
+
+            if (namaInput) namaInput.value = rekeningInfo.namaRekening || '';
+            if (bankSelect) {
+                const exists = Array.from(bankSelect.options).some(opt => opt.value === rekeningInfo.metode);
+                bankSelect.value = exists ? rekeningInfo.metode : '';
+            }
+            if (noRekInput) noRekInput.value = rekeningInfo.nomorRekening || '';
+
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function closeBankAccountPopup() {
+            const modal = document.getElementById('BankAccountPopupModal');
+            if (modal) modal.classList.add('hidden');
+        }
+
+        function submitBankAccountPopup(event) {
+            event.preventDefault();
+            const namaInput = document.getElementById('popupNamaInput');
+            const bankSelect = document.getElementById('popupBankSelect');
+            const noRekInput = document.getElementById('popupNoRekeningInput');
+
+            const nama = namaInput ? namaInput.value.trim() : '';
+            const bank = bankSelect ? bankSelect.value.trim() : '';
+            const noRek = noRekInput ? noRekInput.value.trim() : '';
+
+            if (!nama || !bank || !noRek) {
+                showToast('Mohon lengkapi Nama, Pilih Bank, dan Nomor Rekening!');
+                return;
+            }
+
+            rekeningInfo.namaRekening = nama;
+            rekeningInfo.metode = bank;
+            rekeningInfo.nomorRekening = noRek;
+
+            const rekeningNamaInput = document.getElementById('rekeningNamaInput');
+            const rekeningMetodeInput = document.getElementById('rekeningMetodeInput');
+            const rekeningNomorInput = document.getElementById('rekeningNomorInput');
+
+            if (rekeningNamaInput) rekeningNamaInput.value = nama;
+            if (rekeningNomorInput) rekeningNomorInput.value = noRek;
+            if (rekeningMetodeInput) {
+                const exists = Array.from(rekeningMetodeInput.options).some(opt => opt.value === bank);
+                if (exists) rekeningMetodeInput.value = bank;
+            }
+
+            const metodeCairkanEl = document.getElementById('metodeCairkan');
+            if (metodeCairkanEl) {
+                const existsCairkan = Array.from(metodeCairkanEl.options).some(opt => opt.value === bank);
+                if (existsCairkan) metodeCairkanEl.value = bank;
+            }
+
+            updateRekeningAndConfirmUI();
+            saveStateToLocalStorage();
+            closeBankAccountPopup();
+            showToast('Data rekening (Nama, Bank, Nomor Rekening) tersimpan!');
+        }
+
+        // Perbarui tampilan status rekening dan tombol Konfirmasi ke Admin di popup
+        function updateRekeningAndConfirmUI() {
+            const complete = isRekeningComplete();
+            const badgeEl = document.getElementById('rekeningStatusBadge');
+            const popupBoxEl = document.getElementById('popupRekeningBox');
+            const popupBadgeEl = document.getElementById('popupRekeningBadge');
+            const popupMetodeEl = document.getElementById('popupMetodeDisplay');
+            const popupNamaEl = document.getElementById('popupNamaRekeningDisplay');
+            const popupNomorEl = document.getElementById('popupNomorRekeningDisplay');
+            const promptEl = document.getElementById('lengkapiRekeningPrompt');
+            const submitBtnEl = document.getElementById('submitKonfirmasiAdminBtn');
+            const adminNamaEl = document.getElementById('adminNamaInput');
+
+            if (badgeEl) {
+                badgeEl.textContent = complete ? 'Lengkap ✓' : 'Belum Lengkap';
+                badgeEl.className = complete
+                    ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+                    : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+            }
+
+            if (popupMetodeEl) {
+                popupMetodeEl.textContent = rekeningInfo.metode || 'Belum diisi';
+                popupMetodeEl.className = rekeningInfo.metode ? 'font-bold text-slate-900' : 'font-bold text-rose-600';
+            }
+
+            if (popupNamaEl) {
+                popupNamaEl.textContent = rekeningInfo.namaRekening || 'Belum diisi';
+                popupNamaEl.className = rekeningInfo.namaRekening ? 'font-bold text-slate-900' : 'font-bold text-rose-600';
+            }
+
+            if (popupNomorEl) {
+                popupNomorEl.textContent = rekeningInfo.nomorRekening || 'Belum diisi';
+                popupNomorEl.className = rekeningInfo.nomorRekening ? 'font-bold text-slate-900' : 'font-bold text-rose-600';
+            }
+
+            if (adminNamaEl && rekeningInfo.namaRekening && !adminNamaEl.value.trim()) {
+                adminNamaEl.value = rekeningInfo.namaRekening;
+            }
+
+            if (popupBoxEl && popupBadgeEl && promptEl) {
+                if (complete) {
+                    popupBoxEl.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2';
+                    popupBadgeEl.textContent = 'Terverifikasi';
+                    popupBadgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900';
+                    promptEl.classList.add('hidden');
+                } else {
+                    popupBoxEl.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5';
+                    popupBadgeEl.textContent = 'Wajib Dilengkapi';
+                    popupBadgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900';
+                    promptEl.classList.remove('hidden');
+                }
+            }
+
+            if (submitBtnEl) {
+                if (complete) {
+                    submitBtnEl.disabled = false;
+                    submitBtnEl.className = 'flex-1 py-3 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-emerald-700 cursor-pointer transition-all';
+                } else {
+                    submitBtnEl.disabled = true;
+                    submitBtnEl.className = 'flex-1 py-3 bg-slate-300 text-slate-500 font-bold text-xs rounded-xl cursor-not-allowed transition-all';
+                }
+            }
+        }
+
+        // Alihkan ke halaman untuk melengkapi informasi rekening
+        function redirectToLengkapiRekening() {
+            closeAdminConfirmModal();
+            navigateToPage('ProfilePage');
+            const sectionEl = document.getElementById('rekeningInfoSection');
+            const metodeInputEl = document.getElementById('rekeningMetodeInput');
+            if (sectionEl) {
+                sectionEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }
+            if (metodeInputEl) {
+                metodeInputEl.focus();
+            }
+            showToast('Silakan lengkapi metode pencairan/rekening bank dan nama rekening.');
+        }
+
+        // Sinkronisasi tampilan saldo & kuota orang terpilih
+        function syncSaldoAndQuotaUI() {
+            if (currentSaldo > MAX_SALDO) {
+                currentSaldo = MAX_SALDO;
+            }
+            const sisaKuota = Math.max(0, TOTAL_KUOTA_TERPILIH - terpilihCount);
+            const saldoEl = document.getElementById('saldoDisplay');
+            const terpilihEl = document.getElementById('terpilihCount');
+            const sisaEl = document.getElementById('sisaKuotaCount');
+            const barEl = document.getElementById('kuotaBar');
+            const nominalInput = document.getElementById('nominalCairkan');
+
+            if (saldoEl) saldoEl.textContent = currentSaldo.toLocaleString('id-ID');
+            if (terpilihEl) terpilihEl.textContent = terpilihCount;
+            if (sisaEl) sisaEl.textContent = sisaKuota;
+            if (barEl) barEl.style.width = `${(terpilihCount / TOTAL_KUOTA_TERPILIH) * 100}%`;
+            if (nominalInput) nominalInput.max = Math.min(currentSaldo, MAX_SALDO);
+        }
+
+        // Navigasi antar Screen utama (SplashScreen, LoginScreen, AppScreen, StandaloneScreen)
+        function navigateToScreen(screenId) {
+            const screens = ['SplashScreen', 'LoginScreen', 'AppScreen', 'StandaloneScreen'];
+            screens.forEach(id => {
+                const el = document.getElementById(id);
+                if (id === screenId) {
+                    el.classList.remove('hidden');
+                    el.classList.add('flex');
+                } else {
+                    el.classList.add('hidden');
+                    el.classList.remove('flex');
+                }
+            });
+        }
+
+        // Navigasi antar Page di dalam AppScreen
+        function navigateToPage(pageId) {
+            const pages = document.querySelectorAll('.app-page');
+            pages.forEach(page => {
+                page.classList.add('hidden');
+            });
+            const target = document.getElementById(pageId);
+            if (target) {
+                target.classList.remove('hidden');
+            }
+
+            // Update status aktif pada BottomNav
+            const navMap = {
+                'DashboardPage': 'DashboardBtn',
+                'CairkanPage': 'cairkanBtn',
+                'TestimoniPage': 'TesimoniBtn',
+                'TestiVideoPage': 'TestimoniVideoBtn'
+            };
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-emerald-600', 'bg-emerald-50');
+                btn.classList.add('text-slate-400');
+            });
+
+            const activeBtnId = navMap[pageId];
+            if (activeBtnId) {
+                const activeBtn = document.getElementById(activeBtnId);
+                activeBtn.classList.remove('text-slate-400');
+                activeBtn.classList.add('text-emerald-600', 'bg-emerald-50');
+            }
+        }
+
+        // Handle Login
+        function handleLogin(event) {
+            event.preventDefault();
+            const phone = document.getElementById('phoneInput').value.trim();
+            if (phone.length >= 8) {
+                savedPhone = phone;
+                document.getElementById('profilePhoneDisplay').textContent = '+62 ' + phone;
+                saveStateToLocalStorage();
+                navigateToScreen('AppScreen');
+                navigateToPage('DashboardPage');
+                openBankAccountPopup();
+                showToast('Berhasil masuk! Silakan lengkapi data rekening Anda.');
+            }
+        }
+
+        // Handle Pencairan Saldo
+        function handleCairkan(event) {
+            event.preventDefault();
+            const nominal = parseInt(document.getElementById('nominalCairkan').value, 10);
+            const metode = document.getElementById('metodeCairkan').value;
+
+            if (nominal > MAX_SALDO) {
+                showToast('Maksimal saldo tersedia adalah Rp 20.000.000!');
+                return;
+            }
+
+            if (nominal > currentSaldo) {
+                showToast('Saldo tidak mencukupi!');
+                return;
+            }
+            currentSaldo -= nominal;
+            syncSaldoAndQuotaUI();
+            document.getElementById('nominalCairkan').value = '';
+
+            // Tambahkan ke Riwayat Pencairan
+            const riwayatList = document.getElementById('riwayatCairkanList');
+            const item = document.createElement('div');
+            item.className = 'flex items-center justify-between py-2 border-b border-slate-50';
+            item.innerHTML = `
+                <div>
+                    <p class="font-bold text-slate-800">${metode}</p>
+                    <p class="text-slate-400">Baru saja</p>
+                </div>
+                <div class="text-right">
+                    <p class="font-bold text-slate-800">Rp ${nominal.toLocaleString('id-ID')}</p>
+                    <span class="text-[10px] font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">Diproses</span>
+                </div>
+            `;
+            riwayatList.prepend(item);
+
+            addGamificationReward(20, 40);
+            saveStateToLocalStorage();
+            showToast(`Pencairan Rp ${nominal.toLocaleString('id-ID')} ke ${metode} diproses!`);
+            navigateToPage('DashboardPage');
+        }
+
+        // Quick Nominal Helper
+        function setNominal(amount) {
+            document.getElementById('nominalCairkan').value = amount;
+        }
+
+        // Gamification: Tambah Poin & XP
+        function addGamificationReward(poin, xp) {
+            currentPoin += poin;
+            currentXP += xp;
+            if (currentXP >= 1000) {
+                currentLevel += 1;
+                currentXP -= 1000;
+                showToast(`Selamat! Naik ke Level ${currentLevel} 🎉`);
+            }
+            document.getElementById('poinDisplay').textContent = currentPoin.toLocaleString('id-ID');
+            document.getElementById('levelDisplay').textContent = currentLevel;
+            document.getElementById('xpDisplay').textContent = currentXP;
+            document.getElementById('xpBar').style.width = `${(currentXP / 1000) * 100}%`;
+            saveStateToLocalStorage();
+        }
+
+        // Gamification: Absen Harian
+        function claimDailyCheckIn() {
+            if (checkInClaimed) {
+                showToast('Absen hari ini sudah diklaim!');
+                return;
+            }
+            checkInClaimed = true;
+            const btn = document.getElementById('checkInBtn');
+            btn.textContent = 'Sudah Diklaim ✓';
+            btn.classList.replace('bg-white', 'bg-white/20');
+            btn.classList.replace('text-indigo-700', 'text-white');
+            document.getElementById('day3Badge').textContent = 'H3 ✓';
+            addGamificationReward(50, 100);
+            saveStateToLocalStorage();
+            showToast('Absen berhasil! +50 Poin & +100 XP');
+        }
+
+        // Tambah Testimoni
+        function submitTestimoni(event) {
+            event.preventDefault();
+            const input = document.getElementById('testimoniInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            const list = document.getElementById('testimoniList');
+            const card = document.createElement('div');
+            card.className = 'bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm';
+            card.innerHTML = `
+                <div class="flex items-center gap-3 mb-2">
+                    <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm">U</div>
+                    <div>
+                        <p class="text-sm font-bold text-slate-800">Anda</p>
+                        <p class="text-[11px] text-amber-500">★★★★★ 5.0</p>
+                    </div>
+                </div>
+                <p class="text-xs text-slate-600 leading-relaxed">"${text}"</p>
+            `;
+            list.prepend(card);
+            input.value = '';
+            addGamificationReward(50, 100);
+            saveStateToLocalStorage();
+            showToast('Testimoni terkirim! +50 Poin & +100 XP');
+        }
+
+        // Tonton Video Testimoni
+        function watchVideo(title) {
+            addGamificationReward(25, 50);
+            showToast(`Menonton "${title}" (+25 Poin & +50 XP)`);
+        }
+
+        // Salin Kode Referral
+        function copyReferral() {
+            const code = document.getElementById('referralCode').textContent;
+            const tempInput = document.createElement('input');
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+            showToast('Kode referral disalin: ' + code);
+        }
+
+        // Overlay Controls
+        function openNotificationOverlay() {
+            document.getElementById('Overlay').classList.remove('hidden');
+        }
+
+        function closeOverlay() {
+            document.getElementById('Overlay').classList.add('hidden');
+        }
+
+        // Modal Konfirmasi ke Admin untuk Saldo Rp 20.000.000
+        function openAdminConfirmModal() {
+            updateRekeningAndConfirmUI();
+            const modal = document.getElementById('AdminConfirmModal');
+            const catatan = document.getElementById('adminCatatanInput');
+            if (catatan && !catatan.value.trim()) {
+                catatan.value = 'Konfirmasi klaim saldo Rp 20.000.000 untuk program 10 orang terpilih.';
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function closeAdminConfirmModal() {
+            document.getElementById('AdminConfirmModal').classList.add('hidden');
+        }
+
+        function submitAdminConfirmation(event) {
+            event.preventDefault();
+            if (!isRekeningComplete()) {
+                showToast('Lengkapi informasi rekening terlebih dahulu sebelum konfirmasi ke admin!');
+                redirectToLengkapiRekening();
+                return;
+            }
+
+            const nama = document.getElementById('adminNamaInput').value.trim();
+            const catatan = document.getElementById('adminCatatanInput').value.trim();
+            if (!nama || !catatan) return;
+
+            adminConfirmed = true;
+            const statusEl = document.getElementById('statusKonfirmasiAdmin');
+            const btnEl = document.getElementById('konfirmasiAdminBtn');
+
+            if (statusEl) {
+                statusEl.textContent = `Terkonfirmasi ke Admin (${rekeningInfo.metode} - ${rekeningInfo.namaRekening} - ${rekeningInfo.nomorRekening}) • Rp 20.000.000`;
+                statusEl.className = 'text-[11px] font-bold text-emerald-700';
+            }
+            if (btnEl) {
+                btnEl.textContent = 'Sudah Dikonfirmasi ✓';
+                btnEl.classList.remove('bg-amber-500', 'hover:bg-amber-600');
+                btnEl.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+            }
+
+            // Tambahkan notifikasi konfirmasi ke admin
+            const notifList = document.getElementById('notificationList');
+            if (notifList) {
+                const notifItem = document.createElement('div');
+                notifItem.className = 'p-3 bg-amber-50 rounded-xl border border-amber-200';
+                notifItem.innerHTML = `
+                    <p class="font-semibold text-amber-900">Konfirmasi Saldo Rp 20.000.000 Dikirim</p>
+                    <p class="text-xs text-amber-800 mt-0.5">Konfirmasi atas nama ${nama} (${rekeningInfo.metode} - ${rekeningInfo.namaRekening} - ${rekeningInfo.nomorRekening}) telah dikirim ke admin untuk kuota 10 orang terpilih.</p>
+                `;
+                notifList.prepend(notifItem);
+            }
+
+            closeAdminConfirmModal();
+            saveStateToLocalStorage();
+            showToast('Konfirmasi ke admin untuk Rp 20.000.000 terkirim!');
+        }
+
+        // Toast Helper (menggantikan alert)
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+
+        const hasAutoLoginPhone = loadStateFromLocalStorage();
+        syncSaldoAndQuotaUI();
+        updateRekeningAndConfirmUI();
+        saveStateToLocalStorage();
+
+        // Auto-login jika nomor telepon sudah tersimpan di localStorage
+        if (hasAutoLoginPhone) {
+            navigateToScreen('AppScreen');
+            navigateToPage('DashboardPage');
+        }
+    </script>
+</body>
+</html>
