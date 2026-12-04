@@ -171,6 +171,54 @@
             <!-- Content (flex: 1, scrollable: true) -->
             <main id="appContent" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-5 pb-6">
 
+
+                <!-- ONBOARDING: Profile & Bank Account -->
+                <div id="ProfileSetupPage" class="app-page hidden space-y-5">
+                    <div class="bg-white p-5 rounded-3xl border border-emerald-100 shadow-sm">
+                        <span class="inline-flex px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-extrabold uppercase tracking-wider rounded-full">Langkah awal</span>
+                        <h2 class="text-xl font-extrabold text-slate-900 mt-3">Lengkapi Profil Anda</h2>
+                        <p class="text-xs text-slate-500 mt-1">Isi nama dan informasi rekening untuk menyelesaikan pendaftaran.</p>
+                        <form id="profileSetupForm" onsubmit="submitProfileSetup(event)" class="space-y-3 mt-5">
+                            <div>
+                                <label for="setupPhone" class="block text-xs font-semibold text-slate-700 mb-1">Nomor telepon</label>
+                                <input id="setupPhone" type="text" readonly class="w-full p-3 bg-slate-100 border border-slate-200 rounded-xl text-xs font-medium text-slate-500">
+                            </div>
+                            <div>
+                                <label for="setupProfileName" class="block text-xs font-semibold text-slate-700 mb-1">Nama lengkap</label>
+                                <input id="setupProfileName" type="text" required maxlength="80" placeholder="Masukkan nama lengkap" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div class="pt-2 border-t border-slate-100">
+                                <h3 class="font-bold text-sm text-slate-800 mb-3">Informasi Rekening</h3>
+                                <div class="space-y-3">
+                                    <div>
+                                        <label for="setupBankName" class="block text-xs font-semibold text-slate-700 mb-1">Nama bank</label>
+                                        <select id="setupBankName" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                            <option value="">Pilih bank</option>
+                                            <option value="BCA">BCA</option>
+                                            <option value="BRI">BRI</option>
+                                            <option value="Mandiri">Mandiri</option>
+                                            <option value="BNI">BNI</option>
+                                            <option value="CIMB Niaga">CIMB Niaga</option>
+                                            <option value="Permata">Permata</option>
+                                            <option value="BSI">BSI</option>
+                                            <option value="Jago">Bank Jago</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label for="setupBankHolder" class="block text-xs font-semibold text-slate-700 mb-1">Nama pemilik rekening</label>
+                                        <input id="setupBankHolder" type="text" required maxlength="80" placeholder="Sesuai nama pada rekening" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label for="setupBankNumber" class="block text-xs font-semibold text-slate-700 mb-1">Nomor rekening</label>
+                                        <input id="setupBankNumber" type="text" inputmode="numeric" required maxlength="32" placeholder="Masukkan nomor rekening" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-3.5 bg-emerald-600 text-white font-bold rounded-xl shadow-md hover:bg-emerald-700 active:scale-[0.98] transition-all">Simpan Profil & Lanjutkan</button>
+                        </form>
+                    </div>
+                </div>
+
                 <!-- PAGE 1: DashboardPage -->
                 <div id="DashboardPage" class="app-page space-y-5">
                     <!-- Saldo Card -->
@@ -178,7 +226,7 @@
                         <div class="flex justify-between items-start mb-4">
                             <div>
                                 <p class="text-emerald-100 text-xs font-medium uppercase tracking-wider">Saldo Tersedia (Maks. Rp 20.000.000)</p>
-                                <h2 class="text-3xl font-extrabold mt-1">Rp <span id="saldoDisplay">1.250.000</span></h2>
+                                <h2 class="text-3xl font-extrabold mt-1">Rp <span id="saldoDisplay">0</span></h2>
                                 <p class="text-[11px] text-emerald-100/90 mt-1">Batas maks: Rp 20.000.000</p>
                             </div>
                             <span class="bg-white/20 backdrop-blur-sm text-xs font-semibold px-3 py-1 rounded-full">Aktif</span>
@@ -320,50 +368,48 @@
                 <div id="CairkanPage" class="app-page hidden space-y-5">
                     <div>
                         <h2 class="text-xl font-extrabold text-slate-900">Cairkan Saldo</h2>
-                        <p class="text-xs text-slate-500 mt-1">Pilih metode pencairan dana ke rekening atau e-wallet Anda.</p>
+                        <p class="text-xs text-slate-500 mt-1">Ajukan penarikan dari saldo tersedia Anda.</p>
                     </div>
-
-                    <form onsubmit="handleCairkan(event)" class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-4">
+                    <div id="withdrawalBlockedNotice" class="hidden p-4 rounded-2xl border border-rose-200 bg-rose-50 space-y-2">
+                        <div class="flex items-center gap-2 text-rose-700 font-bold text-sm">
+                            <span aria-hidden="true">!</span> Penarikan Diblokir
+                        </div>
+                        <p class="text-xs text-rose-700">Permintaan penarikan sebelumnya ditolak. Silakan konfirmasi kepada admin untuk informasi lebih lanjut.</p>
+                        <button type="button" onclick="openAdminConfirmModal()" class="w-full py-2.5 bg-rose-600 text-white text-xs font-bold rounded-xl">Konfirmasi ke Admin</button>
+                    </div>
+                    <div id="withdrawalPendingNotice" class="hidden p-3 rounded-xl border border-amber-200 bg-amber-50 text-xs text-amber-800">
+                        Anda memiliki permintaan penarikan yang masih berstatus pending. Permintaan baru belum dapat dibuat.
+                    </div>
+                    <form id="withdrawalForm" onsubmit="handleCairkan(event)" class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-4">
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-2">Metode Pencairan</label>
+                            <label class="block text-xs font-semibold text-slate-700 mb-2" for="metodeCairkan">Metode Pencairan</label>
                             <select id="metodeCairkan" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
                                 <option value="BCA">Bank BCA</option>
                                 <option value="BRI">Bank BRI</option>
-                                <option value="GoPay">GoPay</option>
-                                <option value="OVO">OVO</option>
-                                <option value="DANA">DANA</option>
+                                <option value="Mandiri">Bank Mandiri</option>
+                                <option value="BNI">Bank BNI</option>
+                                <option value="CIMB Niaga">Bank CIMB Niaga</option>
+                                <option value="Permata">Bank Permata</option>
+                                <option value="BSI">Bank BSI</option>
+                                <option value="Jago">Bank Jago</option>
                             </select>
                         </div>
                         <div>
-                            <label class="block text-xs font-semibold text-slate-700 mb-2">Nominal Pencairan (Rp)</label>
-                            <input id="nominalCairkan" type="number" min="10000" max="20000000" required placeholder="Minimal 10.000 (Maks. 20.000.000)" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <!-- Quick Nominal Pills -->
+                            <label class="block text-xs font-semibold text-slate-700 mb-2" for="nominalCairkan">Nominal Pencairan (Rp)</label>
+                            <input id="nominalCairkan" type="number" min="10000" max="20000000" step="1" required placeholder="Minimal 10.000" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             <div class="grid grid-cols-4 gap-2 mt-2.5">
-                                <button type="button" onclick="setNominal(50000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg transition-colors">50rb</button>
-                                <button type="button" onclick="setNominal(100000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg transition-colors">100rb</button>
-                                <button type="button" onclick="setNominal(250000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg transition-colors">250rb</button>
-                                <button type="button" onclick="setNominal(500000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg transition-colors">500rb</button>
+                                <button type="button" onclick="setNominal(50000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg">50rb</button>
+                                <button type="button" onclick="setNominal(100000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg">100rb</button>
+                                <button type="button" onclick="setNominal(250000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg">250rb</button>
+                                <button type="button" onclick="setNominal(500000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg">500rb</button>
                             </div>
                         </div>
-                        <button type="submit" class="w-full py-3.5 bg-emerald-600 text-white font-bold rounded-xl shadow-md hover:bg-emerald-700 active:scale-[0.98] transition-all">
-                            Ajukan Pencairan
-                        </button>
+                        <button id="withdrawalSubmitBtn" type="submit" class="w-full py-3.5 bg-emerald-600 text-white font-bold rounded-xl shadow-md hover:bg-emerald-700 active:scale-[0.98] transition-all">Ajukan Pencairan</button>
                     </form>
-
-                    <!-- Riwayat Pencairan -->
                     <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
                         <h3 class="font-bold text-slate-800 text-sm">Riwayat Pencairan</h3>
                         <div id="riwayatCairkanList" class="space-y-2.5 text-xs">
-                            <div class="flex items-center justify-between py-2 border-b border-slate-50">
-                                <div>
-                                    <p class="font-bold text-slate-800">Bank BCA</p>
-                                    <p class="text-slate-400">Kemarin, 09:15</p>
-                                </div>
-                                <div class="text-right">
-                                    <p class="font-bold text-slate-800">Rp 250.000</p>
-                                    <span class="text-[10px] font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">Berhasil</span>
-                                </div>
-                            </div>
+                            <p class="text-xs text-slate-400">Belum ada riwayat pencairan.</p>
                         </div>
                     </div>
                 </div>
@@ -460,7 +506,7 @@
                         <div class="w-20 h-20 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl font-extrabold mb-3 shadow-md">
                             U
                         </div>
-                        <h2 class="text-lg font-extrabold text-slate-900">Pengguna Terverifikasi</h2>
+                        <h2 id="profileNameDisplay" class="text-lg font-extrabold text-slate-900">Nama Pengguna</h2>
                         <p id="profilePhoneDisplay" class="text-xs text-slate-500 mt-1">+62 812-3456-7890</p>
                     </div>
 
@@ -530,7 +576,7 @@
                                 </button>
                             </div>
                         </div>
-                        <button onclick="navigateToScreen('LoginScreen')" class="w-full p-4 flex items-center justify-between text-left text-rose-600 hover:bg-rose-50 transition-colors rounded-b-2xl">
+                        <button onclick="handleLogout()" class="w-full p-4 flex items-center justify-between text-left text-rose-600 hover:bg-rose-50 transition-colors rounded-b-2xl">
                             <span class="text-sm font-bold">Keluar (Logout)</span>
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                         </button>
@@ -600,77 +646,35 @@
             </div>
         </div>
 
-        <!-- Modal Konfirmasi ke Admin untuk Saldo Rp 20.000.000 -->
+
+        <!-- Modal informasi dan konfirmasi kepada Admin -->
         <div id="AdminConfirmModal" class="hidden fixed inset-0 z-50 max-w-[500px] mx-auto bg-slate-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
             <div class="bg-white w-full rounded-3xl p-5 shadow-2xl space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <div>
                         <h3 class="font-bold text-slate-900 text-base">Konfirmasi ke Admin</h3>
-                        <p class="text-[11px] text-slate-500">Pengajuan akses saldo maksimal Rp 20.000.000 (Kuota tersisa: 5/10)</p>
+                        <p class="text-[11px] text-slate-500">Informasi tindak lanjut akun dan penarikan.</p>
                     </div>
-                    <button type="button" onclick="closeAdminConfirmModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">
+                    <button type="button" onclick="closeAdminConfirmModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200" aria-label="Tutup">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
-
-                <!-- Ringkasan & Validasi Informasi Rekening di Popup -->
-                <div id="popupRekeningBox" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5">
-                    <div class="flex items-center justify-between">
-                        <span class="text-xs font-bold text-amber-900">Informasi Rekening</span>
-                        <span id="popupRekeningBadge" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900">Wajib Dilengkapi</span>
-                    </div>
-                    <div class="text-xs text-slate-700 space-y-1">
-                        <p>Metode Pencairan / Rekening Bank: <span id="popupMetodeDisplay" class="font-bold text-rose-600">Belum diisi</span></p>
-                        <p>Nama Rekening: <span id="popupNamaRekeningDisplay" class="font-bold text-rose-600">Belum diisi</span></p>
-                        <p>Nomor Rekening: <span id="popupNomorRekeningDisplay" class="font-bold text-rose-600">Belum diisi</span></p>
-                    </div>
-                    <div id="lengkapiRekeningPrompt" class="pt-1 flex items-center justify-between gap-2 border-t border-amber-200/70">
-        <!-- Modal Popup Form Nama, Pilih Bank, dan Nomor Rekening Setelah Login -->
-        <div id="BankAccountPopupModal" class="hidden fixed inset-0 z-50 max-w-[500px] mx-auto bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-            <div class="bg-white w-full rounded-3xl p-5 shadow-2xl space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
-                    <div>
-                        <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full mb-1">Data Rekening</span>
-                        <h3 class="font-bold text-slate-900 text-base">Lengkapi Nama, Bank & Nomor Rekening</h3>
-                    </div>
-                    <button type="button" onclick="closeBankAccountPopup()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
+                <div id="adminConfirmMessage" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
+                    Silakan hubungi admin melalui kanal resmi untuk informasi lebih lanjut.
                 </div>
-
-                <form onsubmit="submitBankAccountPopup(event)" class="space-y-3">
+                <form onsubmit="submitAdminConfirmation(event)" class="space-y-3">
                     <div>
-                        <label for="popupNamaInput" class="block text-xs font-semibold text-slate-700 mb-1">Nama</label>
-                        <input id="popupNamaInput" type="text" required placeholder="Masukkan nama lengkap sesuai rekening" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                        <label for="adminNamaInput" class="block text-xs font-semibold text-slate-700 mb-1">Nama Anda</label>
+                        <input id="adminNamaInput" type="text" maxlength="80" placeholder="Masukkan nama" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
                     </div>
-
                     <div>
-                        <label for="popupBankSelect" class="block text-xs font-semibold text-slate-700 mb-1">Pilih Bank</label>
-                        <select id="popupBankSelect" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                            <option value="">-- Pilih Bank --</option>
-                            <option value="Bank BCA">Bank BCA</option>
-                            <option value="Bank BRI">Bank BRI</option>
-                            <option value="Bank Mandiri">Bank Mandiri</option>
-                            <option value="Bank BNI">Bank BNI</option>
-                            <option value="Bank CIMB Niaga">Bank CIMB Niaga</option>
-                            <option value="Bank Permata">Bank Permata</option>
-                            <option value="Bank BSI">Bank BSI</option>
-                            <option value="Bank Jago">Bank Jago</option>
-                        </select>
+                        <label for="adminCatatanInput" class="block text-xs font-semibold text-slate-700 mb-1">Catatan konfirmasi</label>
+                        <textarea id="adminCatatanInput" rows="3" maxlength="500" placeholder="Tuliskan informasi yang ingin dikonfirmasi kepada admin" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
                     </div>
-
-                    <div>
-                        <label for="popupNoRekeningInput" class="block text-xs font-semibold text-slate-700 mb-1">Nomor Rekening</label>
-                        <input id="popupNoRekeningInput" type="text" inputmode="numeric" required placeholder="Contoh: 1234567890" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
-                    </div>
-
-                    <div class="flex gap-2 pt-1">
-                        <button type="button" onclick="closeBankAccountPopup()" class="flex-1 py-3 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl hover:bg-slate-200 transition-colors">
-                            Nanti Saja
-                        </button>
-                        <button type="submit" class="flex-1 py-3 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-emerald-700 active:scale-[0.98] transition-all">
-                            Simpan Rekening
-                        </button>
+                    <p class="text-[10px] text-slate-500">Catatan ini hanya disimpan di perangkat Anda. Form ini tidak mengirim pesan dan tidak dapat membuka blokir tanpa verifikasi admin.</p>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeAdminConfirmModal()" class="flex-1 py-3 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl">Tutup</button>
+                        <button type="submit" class="flex-1 py-3 bg-emerald-600 text-white font-bold text-xs rounded-xl">Simpan Catatan</button>
                     </div>
                 </form>
             </div>
@@ -684,573 +688,844 @@
     </div>
 
     <script>
-        // Kunci penyimpanan localStorage
-        const STORAGE_KEY = 'cairinaja_app_state_v2_1';
-
-        // State Aplikasi
+        const USERS_STORAGE_KEY = 'cairinaja_local_users';
+        const SESSION_STORAGE_KEY = 'cairinaja_session';
+        const USERS_URL = 'https://raw.githubusercontent.com/alfazarqom/colly/refs/heads/main/users.json';
         const MAX_SALDO = 20000000;
         const TOTAL_KUOTA_TERPILIH = 10;
+        const WITHDRAWAL_TIMEOUT = 120000;
+
         let savedPhone = '';
+        let currentUser = null;
         let terpilihCount = 5;
-        let currentSaldo = 1250000;
-        let currentPoin = 1420;
-        let currentXP = 650;
-        let currentLevel = 3;
+        let currentSaldo = 0;
+        let currentPoin = 0;
+        let currentXP = 0;
+        let currentLevel = 1;
         let checkInClaimed = false;
         let adminConfirmed = false;
-        let rekeningInfo = {
-            metode: '',
-            namaRekening: '',
-            nomorRekening: ''
-        };
+        let rekeningInfo = { metode: '', namaRekening: '', nomorRekening: '' };
+        let withdrawalTimers = {};
 
-        // Simpan seluruh state ke localStorage
-        function saveStateToLocalStorage() {
+        function normalizePhone(value) {
+            let digits = String(value || '').replace(/\D/g, '');
+            if (digits.startsWith('0')) digits = '62' + digits.slice(1);
+            else if (digits.startsWith('8')) digits = '62' + digits;
+            if (!/^628\d{7,13}$/.test(digits)) return '';
+            return digits;
+        }
+
+        function displayPhone(phone) {
+            return phone && phone.startsWith('62') ? '+62 ' + phone.slice(2) : phone || '';
+        }
+
+        function normalizeBankName(value) {
+            return String(value || '').replace(/^Bank\s+/i, '').trim();
+        }
+
+        function readLocalUsers() {
             try {
-                const riwayatEl = document.getElementById('riwayatCairkanList');
-                const testimoniEl = document.getElementById('testimoniList');
-                const notifEl = document.getElementById('notificationList');
-                const phoneInputEl = document.getElementById('phoneInput');
-                const adminNamaEl = document.getElementById('adminNamaInput');
-                const adminCatatanEl = document.getElementById('adminCatatanInput');
-
-                const state = {
-                    savedPhone: savedPhone || (phoneInputEl ? phoneInputEl.value.trim() : ''),
-                    terpilihCount,
-                    currentSaldo,
-                    currentPoin,
-                    currentXP,
-                    currentLevel,
-                    checkInClaimed,
-                    adminConfirmed,
-                    rekeningInfo,
-                    adminNama: adminNamaEl ? adminNamaEl.value : '',
-                    adminCatatan: adminCatatanEl ? adminCatatanEl.value : '',
-                    riwayatHtml: riwayatEl ? riwayatEl.innerHTML : '',
-                    testimoniHtml: testimoniEl ? testimoniEl.innerHTML : '',
-                    notifHtml: notifEl ? notifEl.innerHTML : ''
-                };
-
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-            } catch (err) {
-                console.error('Gagal menyimpan ke localStorage:', err);
+                const raw = localStorage.getItem(USERS_STORAGE_KEY);
+                if (!raw) return [];
+                const parsed = JSON.parse(raw);
+                return parsed && Array.isArray(parsed.users) ? parsed.users : [];
+            } catch (error) {
+                console.error('Data akun lokal tidak valid:', error);
+                return [];
             }
         }
 
-        // Muat state dari localStorage
-        function loadStateFromLocalStorage() {
+        function writeLocalUsers(users) {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return false;
-
-                const data = JSON.parse(raw);
-                if (!data || typeof data !== 'object') return false;
-
-                savedPhone = typeof data.savedPhone === 'string' ? data.savedPhone : '';
-                terpilihCount = typeof data.terpilihCount === 'number' ? data.terpilihCount : 5;
-                currentSaldo = typeof data.currentSaldo === 'number' ? Math.min(data.currentSaldo, MAX_SALDO) : 1250000;
-                currentPoin = typeof data.currentPoin === 'number' ? data.currentPoin : 1420;
-                currentXP = typeof data.currentXP === 'number' ? data.currentXP : 650;
-                currentLevel = typeof data.currentLevel === 'number' ? data.currentLevel : 3;
-                checkInClaimed = Boolean(data.checkInClaimed);
-                adminConfirmed = Boolean(data.adminConfirmed);
-
-                if (data.rekeningInfo && typeof data.rekeningInfo === 'object') {
-                    rekeningInfo.metode = data.rekeningInfo.metode || '';
-                    rekeningInfo.namaRekening = data.rekeningInfo.namaRekening || '';
-                    rekeningInfo.nomorRekening = data.rekeningInfo.nomorRekening || '';
-                }
-
-                const phoneInputEl = document.getElementById('phoneInput');
-                if (phoneInputEl && savedPhone) {
-                    phoneInputEl.value = savedPhone;
-                }
-
-                const profilePhoneEl = document.getElementById('profilePhoneDisplay');
-                if (profilePhoneEl && savedPhone) {
-                    profilePhoneEl.textContent = '+62 ' + savedPhone;
-                }
-
-                const metodeInputEl = document.getElementById('rekeningMetodeInput');
-                if (metodeInputEl) {
-                    metodeInputEl.value = rekeningInfo.metode;
-                }
-
-                const namaRekeningInputEl = document.getElementById('rekeningNamaInput');
-                if (namaRekeningInputEl) {
-                    namaRekeningInputEl.value = rekeningInfo.namaRekening;
-                }
-
-                const nomorRekeningInputEl = document.getElementById('rekeningNomorInput');
-                if (nomorRekeningInputEl) {
-                    nomorRekeningInputEl.value = rekeningInfo.nomorRekening;
-                }
-
-                const adminNamaEl = document.getElementById('adminNamaInput');
-                if (adminNamaEl && typeof data.adminNama === 'string') {
-                    adminNamaEl.value = data.adminNama;
-                }
-
-                const adminCatatanEl = document.getElementById('adminCatatanInput');
-                if (adminCatatanEl && typeof data.adminCatatan === 'string') {
-                    adminCatatanEl.value = data.adminCatatan;
-                }
-
-                const riwayatEl = document.getElementById('riwayatCairkanList');
-                if (riwayatEl && typeof data.riwayatHtml === 'string' && data.riwayatHtml.trim() !== '') {
-                    riwayatEl.innerHTML = data.riwayatHtml;
-                }
-
-                const testimoniEl = document.getElementById('testimoniList');
-                if (testimoniEl && typeof data.testimoniHtml === 'string' && data.testimoniHtml.trim() !== '') {
-                    testimoniEl.innerHTML = data.testimoniHtml;
-                }
-
-                const notifEl = document.getElementById('notificationList');
-                if (notifEl && typeof data.notifHtml === 'string' && data.notifHtml.trim() !== '') {
-                    notifEl.innerHTML = data.notifHtml;
-                }
-
-                // Perbarui UI gamification
-                const poinEl = document.getElementById('poinDisplay');
-                const levelEl = document.getElementById('levelDisplay');
-                const xpEl = document.getElementById('xpDisplay');
-                const xpBarEl = document.getElementById('xpBar');
-                if (poinEl) poinEl.textContent = currentPoin.toLocaleString('id-ID');
-                if (levelEl) levelEl.textContent = currentLevel;
-                if (xpEl) xpEl.textContent = currentXP;
-                if (xpBarEl) xpBarEl.style.width = `${(currentXP / 1000) * 100}%`;
-
-                if (checkInClaimed) {
-                    const btn = document.getElementById('checkInBtn');
-                    if (btn) {
-                        btn.textContent = 'Sudah Diklaim ✓';
-                        btn.classList.replace('bg-white', 'bg-white/20');
-                        btn.classList.replace('text-indigo-700', 'text-white');
-                    }
-                    const day3El = document.getElementById('day3Badge');
-                    if (day3El) day3El.textContent = 'H3 ✓';
-                }
-
-                if (adminConfirmed) {
-                    const statusEl = document.getElementById('statusKonfirmasiAdmin');
-                    const btnEl = document.getElementById('konfirmasiAdminBtn');
-                    if (statusEl) {
-                        statusEl.textContent = `Terkonfirmasi ke Admin (${rekeningInfo.metode} - ${rekeningInfo.namaRekening}) • Rp 20.000.000`;
-                        statusEl.className = 'text-[11px] font-bold text-emerald-700';
-                    }
-                    if (btnEl) {
-                        btnEl.textContent = 'Sudah Dikonfirmasi ✓';
-                        btnEl.classList.remove('bg-amber-500', 'hover:bg-amber-600');
-                        btnEl.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-                    }
-                }
-
-                return Boolean(savedPhone && savedPhone.length >= 8);
-            } catch (err) {
-                console.error('Gagal memuat dari localStorage:', err);
+                localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify({ users: users }));
+                return true;
+            } catch (error) {
+                console.error('Gagal menyimpan akun lokal:', error);
+                showToast('Penyimpanan lokal gagal. Periksa kapasitas browser.');
                 return false;
             }
         }
 
-        // Cek apakah informasi rekening sudah lengkap
-        function isRekeningComplete() {
-            return Boolean(
-                rekeningInfo.metode && rekeningInfo.metode.trim() !== '' &&
-                rekeningInfo.namaRekening && rekeningInfo.namaRekening.trim() !== '' &&
-                rekeningInfo.nomorRekening && rekeningInfo.nomorRekening.trim() !== ''
-            );
-        }
-
-        // Sinkronisasi input rekening & status validasi di popup konfirmasi admin
-        function syncRekeningInputs(metodeVal, namaVal, nomorVal = null) {
-            if (metodeVal !== null) {
-                rekeningInfo.metode = metodeVal;
-                const metodeCairkanEl = document.getElementById('metodeCairkan');
-                if (metodeCairkanEl && metodeVal) {
-                    const exists = Array.from(metodeCairkanEl.options).some(opt => opt.value === metodeVal);
-                    if (exists) metodeCairkanEl.value = metodeVal;
+        function persistCurrentUser() {
+            if (!currentUser || !currentUser.phone) return false;
+            const users = readLocalUsers();
+            const index = users.findIndex(function (user) { return normalizePhone(user.phone) === currentUser.phone; });
+            if (index >= 0) users[index] = currentUser;
+            else users.push(currentUser);
+            const saved = writeLocalUsers(users);
+            if (saved) {
+                try {
+                    localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ phone: currentUser.phone }));
+                } catch (error) {
+                    console.error('Gagal menyimpan session:', error);
                 }
             }
-            if (namaVal !== null) {
-                rekeningInfo.namaRekening = namaVal;
+            return saved;
+        }
+
+        function createDefaultUser(phone) {
+            const now = new Date().toISOString();
+            return {
+                phone: phone,
+                profile: { name: null, avatar_url: null },
+                bank_account: { bank_name: null, bank_account_holder: null, bank_account_number: null },
+                balance: 0,
+                points: 0,
+                gamification: { xp: 0, level: 1, check_in_claimed: false },
+                admin_confirmation: { status: false, admin_name: null, admin_note: null },
+                withdrawal_history: [],
+                testimonials: [],
+                notifications: [],
+                created_at: now,
+                updated_at: now,
+                welcome_bonus: { claimed: false, amount: 20000000, claimed_at: null },
+                withdrawal_control: { blocked: false, blocked_at: null, reason: null, admin_confirmed: false }
+            };
+        }
+
+        function normalizeUserRecord(source, phone) {
+            const user = Object.assign(createDefaultUser(phone), source || {});
+            user.phone = phone;
+            user.profile = Object.assign({ name: null, avatar_url: null }, source && source.profile || {});
+            user.bank_account = Object.assign({ bank_name: null, bank_account_holder: null, bank_account_number: null }, source && source.bank_account || {});
+            user.gamification = Object.assign({ xp: 0, level: 1, check_in_claimed: false }, source && source.gamification || {});
+            user.admin_confirmation = Object.assign({ status: false, admin_name: null, admin_note: null }, source && source.admin_confirmation || {});
+            user.withdrawal_history = Array.isArray(source && source.withdrawal_history) ? source.withdrawal_history.slice() : [];
+            user.testimonials = Array.isArray(source && source.testimonials) ? source.testimonials.slice() : [];
+            user.notifications = Array.isArray(source && source.notifications) ? source.notifications.slice() : [];
+            user.balance = Number.isFinite(Number(source && source.balance)) ? Number(source.balance) : 0;
+            user.points = Number.isFinite(Number(source && source.points)) ? Number(source.points) : 0;
+            user.welcome_bonus = Object.assign({ claimed: false, amount: 20000000, claimed_at: null }, source && source.welcome_bonus || {});
+            user.withdrawal_control = Object.assign({ blocked: false, blocked_at: null, reason: null, admin_confirmed: false }, source && source.withdrawal_control || {});
+            if (!user.created_at) user.created_at = new Date().toISOString();
+            user.updated_at = user.updated_at || new Date().toISOString();
+            return user;
+        }
+
+        async function fetchUsersFromGitHub() {
+            const response = await fetch(USERS_URL, { method: 'GET', cache: 'no-store', headers: { 'Accept': 'application/json' } });
+            if (!response.ok) throw new Error('Gagal memuat users.json (HTTP ' + response.status + ').');
+            const data = await response.json();
+            if (!data || !Array.isArray(data.users)) throw new Error('Struktur users.json tidak valid.');
+            return data.users;
+        }
+
+        async function resolveUser(phone) {
+            const localUsers = readLocalUsers();
+            const localMatch = localUsers.find(function (user) { return normalizePhone(user.phone) === phone; });
+            if (localMatch) return normalizeUserRecord(localMatch, phone);
+
+            const sourceUsers = await fetchUsersFromGitHub();
+            const sourceMatch = sourceUsers.find(function (user) { return normalizePhone(user.phone) === phone; });
+            const user = sourceMatch ? normalizeUserRecord(sourceMatch, phone) : createDefaultUser(phone);
+            const allUsers = localUsers.filter(function (item) { return normalizePhone(item.phone) !== phone; });
+            allUsers.push(user);
+            if (!writeLocalUsers(allUsers)) throw new Error('Akun tidak dapat disimpan di perangkat ini.');
+            return user;
+        }
+
+        function hydrateLegacyState() {
+            try {
+                const raw = localStorage.getItem('cairinaja_app_state_v2_1');
+                if (!raw || readLocalUsers().length) return;
+                const old = JSON.parse(raw);
+                const phone = normalizePhone(old.savedPhone);
+                if (!phone) return;
+                const user = createDefaultUser(phone);
+                user.balance = Number(old.currentSaldo) || 0;
+                user.points = Number(old.currentPoin) || 0;
+                user.gamification.xp = Number(old.currentXP) || 0;
+                user.gamification.level = Number(old.currentLevel) || 1;
+                user.gamification.check_in_claimed = Boolean(old.checkInClaimed);
+                if (old.rekeningInfo) {
+                    user.bank_account.bank_name = normalizeBankName(old.rekeningInfo.metode);
+                    user.bank_account.bank_account_holder = old.rekeningInfo.namaRekening || null;
+                    user.bank_account.bank_account_number = old.rekeningInfo.nomorRekening || null;
+                }
+                writeLocalUsers([user]);
+            } catch (error) {
+                console.warn('Migrasi state lama dilewati:', error);
             }
-            if (nomorVal !== null) {
-                rekeningInfo.nomorRekening = nomorVal;
+        }
+
+        function setCurrentUser(user) {
+            currentUser = user;
+            savedPhone = user.phone;
+            currentSaldo = Number(user.balance) || 0;
+            currentPoin = Number(user.points) || 0;
+            currentXP = Number(user.gamification.xp) || 0;
+            currentLevel = Number(user.gamification.level) || 1;
+            checkInClaimed = Boolean(user.gamification.check_in_claimed);
+            adminConfirmed = Boolean(user.admin_confirmation.status);
+            rekeningInfo = {
+                metode: normalizeBankName(user.bank_account.bank_name),
+                namaRekening: user.bank_account.bank_account_holder || '',
+                nomorRekening: user.bank_account.bank_account_number || ''
+            };
+            syncAccountInputs();
+            renderAccountUI();
+        }
+
+        function syncAccountInputs() {
+            const phoneInput = document.getElementById('phoneInput');
+            const profilePhone = document.getElementById('profilePhoneDisplay');
+            const setupPhone = document.getElementById('setupPhone');
+            const bankSelect = document.getElementById('rekeningMetodeInput');
+            const holderInput = document.getElementById('rekeningNamaInput');
+            const numberInput = document.getElementById('rekeningNomorInput');
+            if (phoneInput) phoneInput.value = savedPhone;
+            if (profilePhone) profilePhone.textContent = displayPhone(savedPhone);
+            if (setupPhone) setupPhone.value = displayPhone(savedPhone);
+            if (bankSelect) {
+                const wanted = normalizeBankName(rekeningInfo.metode);
+                const option = Array.from(bankSelect.options).find(function (item) { return normalizeBankName(item.value) === wanted; });
+                bankSelect.value = option ? option.value : '';
             }
+            if (holderInput) holderInput.value = rekeningInfo.namaRekening;
+            if (numberInput) numberInput.value = rekeningInfo.nomorRekening;
+            const setupName = document.getElementById('setupProfileName');
+            const setupBank = document.getElementById('setupBankName');
+            const setupHolder = document.getElementById('setupBankHolder');
+            const setupNumber = document.getElementById('setupBankNumber');
+            if (setupName) setupName.value = currentUser && currentUser.profile.name || '';
+            if (setupBank) setupBank.value = normalizeBankName(rekeningInfo.metode);
+            if (setupHolder) setupHolder.value = rekeningInfo.namaRekening;
+            if (setupNumber) setupNumber.value = rekeningInfo.nomorRekening;
+        }
+
+        function isRekeningComplete() {
+            return Boolean(rekeningInfo.metode && rekeningInfo.metode.trim() &&
+                rekeningInfo.namaRekening && rekeningInfo.namaRekening.trim() &&
+                rekeningInfo.nomorRekening && rekeningInfo.nomorRekening.trim());
+        }
+
+        function isProfileComplete() {
+            return Boolean(currentUser && currentUser.profile && currentUser.profile.name &&
+                currentUser.profile.name.trim() && isRekeningComplete());
+        }
+
+        function addNotification(title, message, type) {
+            if (!currentUser) return;
+            if (!Array.isArray(currentUser.notifications)) currentUser.notifications = [];
+            currentUser.notifications.unshift({
+                id: 'NOTIF-' + Date.now() + '-' + Math.floor(Math.random() * 10000),
+                title: title,
+                message: message,
+                date: new Date().toISOString(),
+                type: type || 'info',
+                is_read: false
+            });
+        }
+
+        function maybeGrantWelcomeBonus() {
+            if (!currentUser || !isProfileComplete()) return false;
+            if (currentUser.balance !== 0 || currentUser.welcome_bonus.claimed) return false;
+            const now = new Date().toISOString();
+            currentUser.balance = 20000000;
+            currentUser.welcome_bonus = { claimed: true, amount: 20000000, claimed_at: now };
+            currentUser.updated_at = now;
+            currentSaldo = currentUser.balance;
+            addNotification('Welcome Bonus', 'Selamat Anda mendapatkan saldo Rp20.000.000.', 'success');
+            persistCurrentUser();
+            renderAccountUI();
+            showToast('Selamat Anda mendapatkan saldo Rp20.000.000.');
+            return true;
+        }
+
+        function renderAccountUI() {
+            if (!currentUser) return;
+            currentSaldo = Number(currentUser.balance) || 0;
+            currentPoin = Number(currentUser.points) || 0;
+            currentXP = Number(currentUser.gamification.xp) || 0;
+            currentLevel = Number(currentUser.gamification.level) || 1;
+            checkInClaimed = Boolean(currentUser.gamification.check_in_claimed);
+            adminConfirmed = Boolean(currentUser.admin_confirmation.status);
+
+            const saldoEl = document.getElementById('saldoDisplay');
+            const poinEl = document.getElementById('poinDisplay');
+            const levelEl = document.getElementById('levelDisplay');
+            const xpEl = document.getElementById('xpDisplay');
+            const xpBar = document.getElementById('xpBar');
+            const nameEl = document.getElementById('profileNameDisplay');
+            if (saldoEl) saldoEl.textContent = currentSaldo.toLocaleString('id-ID');
+            if (poinEl) poinEl.textContent = currentPoin.toLocaleString('id-ID');
+            if (levelEl) levelEl.textContent = currentLevel;
+            if (xpEl) xpEl.textContent = currentXP;
+            if (xpBar) xpBar.style.width = Math.min(100, (currentXP / 1000) * 100) + '%';
+            if (nameEl) nameEl.textContent = currentUser.profile.name || 'Nama belum diisi';
+
+            const profilePhone = document.getElementById('profilePhoneDisplay');
+            if (profilePhone) profilePhone.textContent = displayPhone(savedPhone);
+            const profileAvatar = document.querySelector('#ProfilePage .w-20.h-20');
+            if (profileAvatar) {
+                const initials = (currentUser.profile.name || 'U').trim().split(/\s+/).slice(0, 2).map(function (part) { return part.charAt(0); }).join('').toUpperCase();
+                profileAvatar.textContent = initials || 'U';
+            }
+
+            const checkBtn = document.getElementById('checkInBtn');
+            const day3 = document.getElementById('day3Badge');
+            if (checkBtn && checkInClaimed) {
+                checkBtn.textContent = 'Sudah Diklaim ✓';
+                checkBtn.disabled = true;
+                checkBtn.classList.replace('bg-white', 'bg-white/20');
+                checkBtn.classList.replace('text-indigo-700', 'text-white');
+            }
+            if (day3 && checkInClaimed) day3.textContent = 'H3 ✓';
+
+            syncSaldoAndQuotaUI();
+            updateRekeningAndConfirmUI();
+            renderWithdrawalHistory();
+            renderTestimonials();
+            renderNotifications();
+            updateWithdrawalControls();
+        }
+
+        function saveStateToLocalStorage() {
+            if (!currentUser) return false;
+            currentUser.balance = currentSaldo;
+            currentUser.points = currentPoin;
+            currentUser.gamification.xp = currentXP;
+            currentUser.gamification.level = currentLevel;
+            currentUser.gamification.check_in_claimed = checkInClaimed;
+            currentUser.bank_account.bank_name = rekeningInfo.metode || null;
+            currentUser.bank_account.bank_account_holder = rekeningInfo.namaRekening || null;
+            currentUser.bank_account.bank_account_number = rekeningInfo.nomorRekening || null;
+            currentUser.updated_at = new Date().toISOString();
+            return persistCurrentUser();
+        }
+
+        function loadStateFromLocalStorage() {
+            hydrateLegacyState();
+            const users = readLocalUsers();
+            const session = (function () {
+                try { return JSON.parse(localStorage.getItem(SESSION_STORAGE_KEY) || 'null'); }
+                catch (error) { return null; }
+            })();
+            const phone = session && normalizePhone(session.phone);
+            const user = phone && users.find(function (item) { return normalizePhone(item.phone) === phone; });
+            if (!user) return false;
+            setCurrentUser(normalizeUserRecord(user, phone));
+            return true;
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            if (!toast) return;
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            window.clearTimeout(showToast.timer);
+            showToast.timer = window.setTimeout(function () { toast.classList.add('hidden'); }, 3000);
+        }
+
+        function navigateToScreen(screenId) {
+            ['SplashScreen', 'LoginScreen', 'AppScreen', 'StandaloneScreen'].forEach(function (id) {
+                const element = document.getElementById(id);
+                if (!element) return;
+                if (id === screenId) {
+                    element.classList.remove('hidden');
+                    element.classList.add('flex');
+                } else {
+                    element.classList.add('hidden');
+                    element.classList.remove('flex');
+                }
+            });
+        }
+
+        function navigateToPage(pageId) {
+            document.querySelectorAll('.app-page').forEach(function (page) { page.classList.add('hidden'); });
+            const target = document.getElementById(pageId);
+            if (target) target.classList.remove('hidden');
+            const navMap = { DashboardPage: 'DashboardBtn', CairkanPage: 'cairkanBtn', TestimoniPage: 'TesimoniBtn', TestiVideoPage: 'TestimoniVideoBtn', ProfilePage: 'profileBtn' };
+            document.querySelectorAll('.nav-btn').forEach(function (button) {
+                button.classList.remove('text-emerald-600', 'bg-emerald-50');
+                button.classList.add('text-slate-400');
+            });
+            const activeId = navMap[pageId];
+            const activeButton = activeId && document.getElementById(activeId);
+            if (activeButton) {
+                activeButton.classList.remove('text-slate-400');
+                activeButton.classList.add('text-emerald-600', 'bg-emerald-50');
+            }
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const rawPhone = document.getElementById('phoneInput').value;
+            const phone = normalizePhone(rawPhone);
+            if (!phone) {
+                showToast('Nomor telepon tidak valid. Gunakan nomor Indonesia yang benar.');
+                return;
+            }
+            const submitButton = document.querySelector('button[form="loginForm"]');
+            if (submitButton) { submitButton.disabled = true; submitButton.textContent = 'Memeriksa...'; }
+            try {
+                const user = await resolveUser(phone);
+                setCurrentUser(user);
+                localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ phone: phone }));
+                await enterApp();
+            } catch (error) {
+                console.error(error);
+                showToast(error.message || 'Data pengguna gagal dimuat. Coba lagi.');
+            } finally {
+                if (submitButton) { submitButton.disabled = false; submitButton.textContent = 'Masuk'; }
+            }
+        }
+
+        async function enterApp() {
+            if (!currentUser) return;
+            processExpiredWithdrawals();
+            navigateToScreen('AppScreen');
+            if (!isProfileComplete()) {
+                syncAccountInputs();
+                navigateToPage('ProfileSetupPage');
+            } else {
+                maybeGrantWelcomeBonus();
+                navigateToPage('DashboardPage');
+            }
+            renderAccountUI();
+            scheduleWithdrawalTimeouts();
+            persistCurrentUser();
+        }
+
+        function submitProfileSetup(event) {
+            event.preventDefault();
+            if (!currentUser) return;
+            const name = document.getElementById('setupProfileName').value.trim();
+            const bank = normalizeBankName(document.getElementById('setupBankName').value);
+            const holder = document.getElementById('setupBankHolder').value.trim();
+            const number = document.getElementById('setupBankNumber').value.trim();
+            if (!name || !bank || !holder || !number) {
+                showToast('Lengkapi nama dan seluruh informasi rekening.');
+                return;
+            }
+            if (!/^[0-9]{5,32}$/.test(number.replace(/\s/g, ''))) {
+                showToast('Nomor rekening harus berisi 5–32 digit angka.');
+                return;
+            }
+            currentUser.profile.name = name;
+            rekeningInfo = { metode: bank, namaRekening: holder, nomorRekening: number.replace(/\s/g, '') };
+            currentUser.bank_account.bank_name = bank;
+            currentUser.bank_account.bank_account_holder = holder;
+            currentUser.bank_account.bank_account_number = rekeningInfo.nomorRekening;
+            currentUser.updated_at = new Date().toISOString();
+            if (!saveStateToLocalStorage()) return;
+            const received = maybeGrantWelcomeBonus();
+            renderAccountUI();
+            navigateToPage('DashboardPage');
+            showToast(received ? 'Profil tersimpan. Welcome Bonus Rp20.000.000 diberikan!' : 'Profil dan rekening berhasil disimpan.');
+        }
+
+        function handleLogout() {
+            try { localStorage.removeItem(SESSION_STORAGE_KEY); } catch (error) { console.warn(error); }
+            currentUser = null;
+            savedPhone = '';
+            navigateToScreen('LoginScreen');
+            showToast('Anda telah keluar.');
+        }
+
+        function syncRekeningInputs(metodeVal, namaVal, nomorVal) {
+            if (!currentUser) return;
+            if (metodeVal !== null && metodeVal !== undefined) rekeningInfo.metode = normalizeBankName(metodeVal);
+            if (namaVal !== null && namaVal !== undefined) rekeningInfo.namaRekening = namaVal;
+            if (nomorVal !== null && nomorVal !== undefined) rekeningInfo.nomorRekening = nomorVal;
             updateRekeningAndConfirmUI();
             saveStateToLocalStorage();
         }
 
-        // Simpan informasi rekening
         function saveRekeningInfo() {
             const metodeEl = document.getElementById('rekeningMetodeInput');
             const namaEl = document.getElementById('rekeningNamaInput');
             const nomorEl = document.getElementById('rekeningNomorInput');
-            rekeningInfo.metode = metodeEl ? metodeEl.value.trim() : '';
+            rekeningInfo.metode = normalizeBankName(metodeEl && metodeEl.value);
             rekeningInfo.namaRekening = namaEl ? namaEl.value.trim() : '';
             rekeningInfo.nomorRekening = nomorEl ? nomorEl.value.trim() : '';
-
-            updateRekeningAndConfirmUI();
-            saveStateToLocalStorage();
-
             if (!isRekeningComplete()) {
-                showToast('Harap lengkapi metode pencairan/rekening bank, nama rekening, dan nomor rekening!');
+                showToast('Lengkapi bank, nama pemilik, dan nomor rekening.');
                 return;
             }
-            showToast('Informasi rekening berhasil disimpan!');
+            if (currentUser) {
+                currentUser.bank_account.bank_name = rekeningInfo.metode;
+                currentUser.bank_account.bank_account_holder = rekeningInfo.namaRekening;
+                currentUser.bank_account.bank_account_number = rekeningInfo.nomorRekening;
+                saveStateToLocalStorage();
+                maybeGrantWelcomeBonus();
+                renderAccountUI();
+            }
+            showToast('Informasi rekening berhasil disimpan.');
         }
 
-        // Buka & tutup popup form Nama, Pilih Bank, dan Nomor Rekening
         function openBankAccountPopup() {
-            const modal = document.getElementById('BankAccountPopupModal');
-            const namaInput = document.getElementById('popupNamaInput');
-            const bankSelect = document.getElementById('popupBankSelect');
-            const noRekInput = document.getElementById('popupNoRekeningInput');
-
-            if (namaInput) namaInput.value = rekeningInfo.namaRekening || '';
-            if (bankSelect) {
-                const exists = Array.from(bankSelect.options).some(opt => opt.value === rekeningInfo.metode);
-                bankSelect.value = exists ? rekeningInfo.metode : '';
-            }
-            if (noRekInput) noRekInput.value = rekeningInfo.nomorRekening || '';
-
-            if (modal) modal.classList.remove('hidden');
+            if (!isProfileComplete()) navigateToPage('ProfileSetupPage');
         }
-
-        function closeBankAccountPopup() {
-            const modal = document.getElementById('BankAccountPopupModal');
-            if (modal) modal.classList.add('hidden');
-        }
-
+        function closeBankAccountPopup() {}
         function submitBankAccountPopup(event) {
-            event.preventDefault();
-            const namaInput = document.getElementById('popupNamaInput');
-            const bankSelect = document.getElementById('popupBankSelect');
-            const noRekInput = document.getElementById('popupNoRekeningInput');
-
-            const nama = namaInput ? namaInput.value.trim() : '';
-            const bank = bankSelect ? bankSelect.value.trim() : '';
-            const noRek = noRekInput ? noRekInput.value.trim() : '';
-
-            if (!nama || !bank || !noRek) {
-                showToast('Mohon lengkapi Nama, Pilih Bank, dan Nomor Rekening!');
-                return;
-            }
-
-            rekeningInfo.namaRekening = nama;
-            rekeningInfo.metode = bank;
-            rekeningInfo.nomorRekening = noRek;
-
-            const rekeningNamaInput = document.getElementById('rekeningNamaInput');
-            const rekeningMetodeInput = document.getElementById('rekeningMetodeInput');
-            const rekeningNomorInput = document.getElementById('rekeningNomorInput');
-
-            if (rekeningNamaInput) rekeningNamaInput.value = nama;
-            if (rekeningNomorInput) rekeningNomorInput.value = noRek;
-            if (rekeningMetodeInput) {
-                const exists = Array.from(rekeningMetodeInput.options).some(opt => opt.value === bank);
-                if (exists) rekeningMetodeInput.value = bank;
-            }
-
-            const metodeCairkanEl = document.getElementById('metodeCairkan');
-            if (metodeCairkanEl) {
-                const existsCairkan = Array.from(metodeCairkanEl.options).some(opt => opt.value === bank);
-                if (existsCairkan) metodeCairkanEl.value = bank;
-            }
-
-            updateRekeningAndConfirmUI();
-            saveStateToLocalStorage();
-            closeBankAccountPopup();
-            showToast('Data rekening (Nama, Bank, Nomor Rekening) tersimpan!');
+            if (event) event.preventDefault();
+            openBankAccountPopup();
         }
 
-        // Perbarui tampilan status rekening dan tombol Konfirmasi ke Admin di popup
         function updateRekeningAndConfirmUI() {
             const complete = isRekeningComplete();
-            const badgeEl = document.getElementById('rekeningStatusBadge');
-            const popupBoxEl = document.getElementById('popupRekeningBox');
-            const popupBadgeEl = document.getElementById('popupRekeningBadge');
-            const popupMetodeEl = document.getElementById('popupMetodeDisplay');
-            const popupNamaEl = document.getElementById('popupNamaRekeningDisplay');
-            const popupNomorEl = document.getElementById('popupNomorRekeningDisplay');
-            const promptEl = document.getElementById('lengkapiRekeningPrompt');
-            const submitBtnEl = document.getElementById('submitKonfirmasiAdminBtn');
-            const adminNamaEl = document.getElementById('adminNamaInput');
-
-            if (badgeEl) {
-                badgeEl.textContent = complete ? 'Lengkap ✓' : 'Belum Lengkap';
-                badgeEl.className = complete
+            const badge = document.getElementById('rekeningStatusBadge');
+            if (badge) {
+                badge.textContent = complete ? 'Lengkap ✓' : 'Belum Lengkap';
+                badge.className = complete
                     ? 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
                     : 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
             }
-
-            if (popupMetodeEl) {
-                popupMetodeEl.textContent = rekeningInfo.metode || 'Belum diisi';
-                popupMetodeEl.className = rekeningInfo.metode ? 'font-bold text-slate-900' : 'font-bold text-rose-600';
+            const method = document.getElementById('rekeningMetodeInput');
+            const holder = document.getElementById('rekeningNamaInput');
+            const number = document.getElementById('rekeningNomorInput');
+            if (method && document.activeElement !== method) {
+                const option = Array.from(method.options).find(function (item) { return normalizeBankName(item.value) === rekeningInfo.metode; });
+                method.value = option ? option.value : '';
             }
-
-            if (popupNamaEl) {
-                popupNamaEl.textContent = rekeningInfo.namaRekening || 'Belum diisi';
-                popupNamaEl.className = rekeningInfo.namaRekening ? 'font-bold text-slate-900' : 'font-bold text-rose-600';
-            }
-
-            if (popupNomorEl) {
-                popupNomorEl.textContent = rekeningInfo.nomorRekening || 'Belum diisi';
-                popupNomorEl.className = rekeningInfo.nomorRekening ? 'font-bold text-slate-900' : 'font-bold text-rose-600';
-            }
-
-            if (adminNamaEl && rekeningInfo.namaRekening && !adminNamaEl.value.trim()) {
-                adminNamaEl.value = rekeningInfo.namaRekening;
-            }
-
-            if (popupBoxEl && popupBadgeEl && promptEl) {
-                if (complete) {
-                    popupBoxEl.className = 'p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2';
-                    popupBadgeEl.textContent = 'Terverifikasi';
-                    popupBadgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-200 text-emerald-900';
-                    promptEl.classList.add('hidden');
-                } else {
-                    popupBoxEl.className = 'p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2.5';
-                    popupBadgeEl.textContent = 'Wajib Dilengkapi';
-                    popupBadgeEl.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-200/80 text-amber-900';
-                    promptEl.classList.remove('hidden');
-                }
-            }
-
-            if (submitBtnEl) {
-                if (complete) {
-                    submitBtnEl.disabled = false;
-                    submitBtnEl.className = 'flex-1 py-3 bg-emerald-600 text-white font-bold text-xs rounded-xl shadow-md hover:bg-emerald-700 cursor-pointer transition-all';
-                } else {
-                    submitBtnEl.disabled = true;
-                    submitBtnEl.className = 'flex-1 py-3 bg-slate-300 text-slate-500 font-bold text-xs rounded-xl cursor-not-allowed transition-all';
-                }
+            if (holder && document.activeElement !== holder) holder.value = rekeningInfo.namaRekening;
+            if (number && document.activeElement !== number) number.value = rekeningInfo.nomorRekening;
+            const status = document.getElementById('statusKonfirmasiAdmin');
+            if (status && currentUser && currentUser.admin_confirmation.status) {
+                status.textContent = 'Status konfirmasi admin: terverifikasi';
+                status.className = 'text-[11px] font-bold text-emerald-700';
             }
         }
 
-        // Alihkan ke halaman untuk melengkapi informasi rekening
         function redirectToLengkapiRekening() {
-            closeAdminConfirmModal();
-            navigateToPage('ProfilePage');
-            const sectionEl = document.getElementById('rekeningInfoSection');
-            const metodeInputEl = document.getElementById('rekeningMetodeInput');
-            if (sectionEl) {
-                sectionEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            }
-            if (metodeInputEl) {
-                metodeInputEl.focus();
-            }
-            showToast('Silakan lengkapi metode pencairan/rekening bank dan nama rekening.');
+            navigateToPage('ProfileSetupPage');
+            syncAccountInputs();
+            showToast('Lengkapi nama dan informasi rekening terlebih dahulu.');
         }
 
-        // Sinkronisasi tampilan saldo & kuota orang terpilih
         function syncSaldoAndQuotaUI() {
-            if (currentSaldo > MAX_SALDO) {
-                currentSaldo = MAX_SALDO;
-            }
-            const sisaKuota = Math.max(0, TOTAL_KUOTA_TERPILIH - terpilihCount);
+            if (currentUser) currentSaldo = Number(currentUser.balance) || 0;
+            const remaining = Math.max(0, TOTAL_KUOTA_TERPILIH - terpilihCount);
             const saldoEl = document.getElementById('saldoDisplay');
-            const terpilihEl = document.getElementById('terpilihCount');
-            const sisaEl = document.getElementById('sisaKuotaCount');
-            const barEl = document.getElementById('kuotaBar');
-            const nominalInput = document.getElementById('nominalCairkan');
-
+            const selectedEl = document.getElementById('terpilihCount');
+            const remainingEl = document.getElementById('sisaKuotaCount');
+            const bar = document.getElementById('kuotaBar');
+            const input = document.getElementById('nominalCairkan');
             if (saldoEl) saldoEl.textContent = currentSaldo.toLocaleString('id-ID');
-            if (terpilihEl) terpilihEl.textContent = terpilihCount;
-            if (sisaEl) sisaEl.textContent = sisaKuota;
-            if (barEl) barEl.style.width = `${(terpilihCount / TOTAL_KUOTA_TERPILIH) * 100}%`;
-            if (nominalInput) nominalInput.max = Math.min(currentSaldo, MAX_SALDO);
+            if (selectedEl) selectedEl.textContent = terpilihCount;
+            if (remainingEl) remainingEl.textContent = remaining;
+            if (bar) bar.style.width = (terpilihCount / TOTAL_KUOTA_TERPILIH * 100) + '%';
+            if (input) input.max = Math.max(0, currentSaldo);
         }
 
-        // Navigasi antar Screen utama (SplashScreen, LoginScreen, AppScreen, StandaloneScreen)
-        function navigateToScreen(screenId) {
-            const screens = ['SplashScreen', 'LoginScreen', 'AppScreen', 'StandaloneScreen'];
-            screens.forEach(id => {
-                const el = document.getElementById(id);
-                if (id === screenId) {
-                    el.classList.remove('hidden');
-                    el.classList.add('flex');
-                } else {
-                    el.classList.add('hidden');
-                    el.classList.remove('flex');
-                }
+        function getActivePendingWithdrawals() {
+            if (!currentUser) return [];
+            const history = currentUser.withdrawal_history || [];
+            const rejectedRefs = new Set(history.filter(function (item) { return item.status === 'rejected' && item.reference_id; }).map(function (item) { return item.reference_id; }));
+            return history.filter(function (item) {
+                return item.type === 'withdrawal' && item.status === 'pending' && !rejectedRefs.has(item.id);
             });
         }
 
-        // Navigasi antar Page di dalam AppScreen
-        function navigateToPage(pageId) {
-            const pages = document.querySelectorAll('.app-page');
-            pages.forEach(page => {
-                page.classList.add('hidden');
-            });
-            const target = document.getElementById(pageId);
-            if (target) {
-                target.classList.remove('hidden');
-            }
-
-            // Update status aktif pada BottomNav
-            const navMap = {
-                'DashboardPage': 'DashboardBtn',
-                'CairkanPage': 'cairkanBtn',
-                'TestimoniPage': 'TesimoniBtn',
-                'TestiVideoPage': 'TestimoniVideoBtn'
-            };
-
-            document.querySelectorAll('.nav-btn').forEach(btn => {
-                btn.classList.remove('text-emerald-600', 'bg-emerald-50');
-                btn.classList.add('text-slate-400');
-            });
-
-            const activeBtnId = navMap[pageId];
-            if (activeBtnId) {
-                const activeBtn = document.getElementById(activeBtnId);
-                activeBtn.classList.remove('text-slate-400');
-                activeBtn.classList.add('text-emerald-600', 'bg-emerald-50');
-            }
+        function makeWithdrawalId() {
+            return 'WD-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
         }
 
-        // Handle Login
-        function handleLogin(event) {
-            event.preventDefault();
-            const phone = document.getElementById('phoneInput').value.trim();
-            if (phone.length >= 8) {
-                savedPhone = phone;
-                document.getElementById('profilePhoneDisplay').textContent = '+62 ' + phone;
-                saveStateToLocalStorage();
-                navigateToScreen('AppScreen');
-                navigateToPage('DashboardPage');
-                openBankAccountPopup();
-                showToast('Berhasil masuk! Silakan lengkapi data rekening Anda.');
-            }
-        }
-
-        // Handle Pencairan Saldo
         function handleCairkan(event) {
             event.preventDefault();
-            const nominal = parseInt(document.getElementById('nominalCairkan').value, 10);
-            const metode = document.getElementById('metodeCairkan').value;
-
-            if (nominal > MAX_SALDO) {
-                showToast('Maksimal saldo tersedia adalah Rp 20.000.000!');
+            if (!currentUser) return;
+            processExpiredWithdrawals();
+            if (currentUser.withdrawal_control.blocked) {
+                updateWithdrawalControls();
+                showToast('Penarikan diblokir. Silakan konfirmasi kepada admin.');
                 return;
             }
-
-            if (nominal > currentSaldo) {
-                showToast('Saldo tidak mencukupi!');
+            if (getActivePendingWithdrawals().length) {
+                showToast('Masih ada penarikan pending. Tunggu proses selesai.');
                 return;
             }
-            currentSaldo -= nominal;
-            syncSaldoAndQuotaUI();
+            if (!isProfileComplete()) {
+                redirectToLengkapiRekening();
+                return;
+            }
+            const amount = Number(document.getElementById('nominalCairkan').value);
+            const method = normalizeBankName(document.getElementById('metodeCairkan').value);
+            if (!Number.isSafeInteger(amount) || amount < 10000) {
+                showToast('Minimal penarikan adalah Rp10.000.');
+                return;
+            }
+            if (amount > MAX_SALDO || amount > currentUser.balance) {
+                showToast('Saldo tidak mencukupi atau nominal melebihi batas.');
+                return;
+            }
+            const now = new Date().toISOString();
+            const request = {
+                id: makeWithdrawalId(),
+                date: now,
+                type: 'withdrawal',
+                amount: amount,
+                status: 'pending',
+                method: method
+            };
+            currentUser.balance -= amount;
+            currentUser.withdrawal_history.unshift(request);
+            currentUser.updated_at = now;
+            addNotification('Penarikan Diproses', 'Permintaan penarikan Rp' + amount.toLocaleString('id-ID') + ' sedang diproses. Silakan menunggu.', 'pending');
+            if (!saveStateToLocalStorage()) {
+                currentUser.balance += amount;
+                currentUser.withdrawal_history = currentUser.withdrawal_history.filter(function (item) { return item.id !== request.id; });
+                renderAccountUI();
+                return;
+            }
             document.getElementById('nominalCairkan').value = '';
-
-            // Tambahkan ke Riwayat Pencairan
-            const riwayatList = document.getElementById('riwayatCairkanList');
-            const item = document.createElement('div');
-            item.className = 'flex items-center justify-between py-2 border-b border-slate-50';
-            item.innerHTML = `
-                <div>
-                    <p class="font-bold text-slate-800">${metode}</p>
-                    <p class="text-slate-400">Baru saja</p>
-                </div>
-                <div class="text-right">
-                    <p class="font-bold text-slate-800">Rp ${nominal.toLocaleString('id-ID')}</p>
-                    <span class="text-[10px] font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded-full">Diproses</span>
-                </div>
-            `;
-            riwayatList.prepend(item);
-
-            addGamificationReward(20, 40);
-            saveStateToLocalStorage();
-            showToast(`Pencairan Rp ${nominal.toLocaleString('id-ID')} ke ${metode} diproses!`);
-            navigateToPage('DashboardPage');
+            renderAccountUI();
+            scheduleWithdrawalTimeouts();
+            showToast('Permintaan penarikan berhasil dibuat dengan status pending.');
         }
 
-        // Quick Nominal Helper
+        function processExpiredWithdrawals() {
+            if (!currentUser) return;
+            const history = currentUser.withdrawal_history || [];
+            const rejectedRefs = new Set(history.filter(function (item) { return item.status === 'rejected' && item.reference_id; }).map(function (item) { return item.reference_id; }));
+            const now = Date.now();
+            let changed = false;
+            history.forEach(function (request) {
+                if (request.type !== 'withdrawal' || request.status !== 'pending' || rejectedRefs.has(request.id)) return;
+                const createdAt = new Date(request.date).getTime();
+                if (!Number.isFinite(createdAt) || now - createdAt < WITHDRAWAL_TIMEOUT) return;
+                const rejectedAt = new Date().toISOString();
+                history.push({
+                    id: makeWithdrawalId(),
+                    date: rejectedAt,
+                    type: 'withdrawal',
+                    amount: Number(request.amount) || 0,
+                    status: 'rejected',
+                    reference_id: request.id,
+                    reason: 'timeout_2_minutes'
+                });
+                currentUser.balance += Number(request.amount) || 0;
+                currentUser.withdrawal_control = {
+                    blocked: true,
+                    blocked_at: rejectedAt,
+                    reason: 'withdrawal_rejected',
+                    admin_confirmed: false
+                };
+                addNotification('Penarikan Ditolak', 'Permintaan penarikan Anda ditolak setelah 2 menit. Untuk informasi lebih lanjut, silakan konfirmasi kepada admin.', 'error');
+                changed = true;
+                rejectedRefs.add(request.id);
+            });
+            if (changed) {
+                currentUser.updated_at = new Date().toISOString();
+                saveStateToLocalStorage();
+                showToast('Penarikan ditolak. Saldo dikembalikan dan penarikan diblokir.');
+            }
+            renderAccountUI();
+        }
+
+        function scheduleWithdrawalTimeouts() {
+            Object.keys(withdrawalTimers).forEach(function (id) { clearTimeout(withdrawalTimers[id]); });
+            withdrawalTimers = {};
+            getActivePendingWithdrawals().forEach(function (request) {
+                const elapsed = Date.now() - new Date(request.date).getTime();
+                const remaining = Math.max(0, WITHDRAWAL_TIMEOUT - elapsed);
+                withdrawalTimers[request.id] = setTimeout(function () {
+                    processExpiredWithdrawals();
+                    scheduleWithdrawalTimeouts();
+                }, remaining);
+            });
+        }
+
+        function updateWithdrawalControls() {
+            const blocked = Boolean(currentUser && currentUser.withdrawal_control && currentUser.withdrawal_control.blocked);
+            const pending = getActivePendingWithdrawals().length > 0;
+            const notice = document.getElementById('withdrawalBlockedNotice');
+            const pendingNotice = document.getElementById('withdrawalPendingNotice');
+            const form = document.getElementById('withdrawalForm');
+            const button = document.getElementById('withdrawalSubmitBtn');
+            if (notice) notice.classList.toggle('hidden', !blocked);
+            if (pendingNotice) pendingNotice.classList.toggle('hidden', !pending || blocked);
+            if (form) form.classList.toggle('opacity-50', blocked || pending);
+            if (button) {
+                button.disabled = blocked || pending;
+                button.textContent = blocked ? 'Penarikan Diblokir' : pending ? 'Menunggu Penarikan Sebelumnya' : 'Ajukan Pencairan';
+                button.classList.toggle('cursor-not-allowed', blocked || pending);
+            }
+            const method = document.getElementById('metodeCairkan');
+            if (method && currentUser && rekeningInfo.metode) {
+                const option = Array.from(method.options).find(function (item) { return normalizeBankName(item.value) === rekeningInfo.metode; });
+                if (option) method.value = option.value;
+            }
+        }
+
+        function renderWithdrawalHistory() {
+            const list = document.getElementById('riwayatCairkanList');
+            if (!list) return;
+            list.textContent = '';
+            const history = currentUser && Array.isArray(currentUser.withdrawal_history) ? currentUser.withdrawal_history : [];
+            if (!history.length) {
+                const empty = document.createElement('p');
+                empty.className = 'text-xs text-slate-400';
+                empty.textContent = 'Belum ada riwayat pencairan.';
+                list.appendChild(empty);
+                return;
+            }
+            history.slice().sort(function (a, b) { return new Date(b.date).getTime() - new Date(a.date).getTime(); }).forEach(function (item) {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-3 py-2 border-b border-slate-50';
+                const left = document.createElement('div');
+                const title = document.createElement('p');
+                title.className = 'font-bold text-slate-800';
+                title.textContent = item.method || (item.type === 'deposit' ? 'Deposit' : 'Penarikan');
+                const date = document.createElement('p');
+                date.className = 'text-slate-400';
+                const dateValue = new Date(item.date);
+                date.textContent = Number.isNaN(dateValue.getTime()) ? String(item.date || '-') : dateValue.toLocaleString('id-ID');
+                left.append(title, date);
+                const right = document.createElement('div');
+                right.className = 'text-right shrink-0';
+                const amount = document.createElement('p');
+                amount.className = 'font-bold text-slate-800';
+                amount.textContent = 'Rp ' + (Number(item.amount) || 0).toLocaleString('id-ID');
+                const status = document.createElement('span');
+                status.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full ' +
+                    (item.status === 'success' ? 'text-emerald-700 bg-emerald-50' :
+                    item.status === 'rejected' || item.status === 'failed' ? 'text-rose-700 bg-rose-50' :
+                    'text-amber-700 bg-amber-50');
+                status.textContent = item.status === 'success' ? 'Berhasil' : item.status === 'rejected' ? 'Ditolak' : item.status === 'pending' ? 'Pending' : item.status;
+                right.append(amount, status);
+                row.append(left, right);
+                list.appendChild(row);
+            });
+        }
+
+        function renderNotifications() {
+            const list = document.getElementById('notificationList');
+            if (!list) return;
+            list.textContent = '';
+            const notifications = currentUser && Array.isArray(currentUser.notifications) ? currentUser.notifications : [];
+            if (!notifications.length) {
+                const empty = document.createElement('p');
+                empty.className = 'text-xs text-slate-400';
+                empty.textContent = 'Belum ada notifikasi.';
+                list.appendChild(empty);
+                return;
+            }
+            notifications.forEach(function (notification) {
+                const card = document.createElement('div');
+                card.className = 'p-3 rounded-xl border ' + (notification.is_read ? 'bg-slate-50 border-slate-100' : 'bg-emerald-50 border-emerald-100');
+                const title = document.createElement('p');
+                title.className = 'font-semibold text-slate-900';
+                title.textContent = notification.title || 'Notifikasi';
+                const message = document.createElement('p');
+                message.className = 'text-xs text-slate-600 mt-0.5';
+                message.textContent = notification.message || '';
+                const date = document.createElement('p');
+                date.className = 'text-[10px] text-slate-400 mt-1';
+                date.textContent = notification.date ? new Date(notification.date).toLocaleString('id-ID') : '';
+                card.append(title, message, date);
+                list.appendChild(card);
+            });
+        }
+
+        function renderTestimonials() {
+            const list = document.getElementById('testimoniList');
+            if (!list) return;
+            list.textContent = '';
+            const testimonials = currentUser && Array.isArray(currentUser.testimonials) ? currentUser.testimonials : [];
+            if (!testimonials.length) {
+                const empty = document.createElement('p');
+                empty.className = 'text-xs text-slate-400';
+                empty.textContent = 'Belum ada testimoni Anda.';
+                list.appendChild(empty);
+                return;
+            }
+            testimonials.forEach(function (testimonial) {
+                const card = document.createElement('div');
+                card.className = 'bg-white p-4 rounded-2xl border border-slate-100 shadow-sm';
+                const title = document.createElement('p');
+                title.className = 'text-sm font-bold text-slate-800';
+                title.textContent = currentUser.profile.name || 'Anda';
+                const content = document.createElement('p');
+                content.className = 'text-xs text-slate-600 leading-relaxed mt-2';
+                content.textContent = testimonial.content || '';
+                const status = document.createElement('p');
+                status.className = 'text-[10px] text-amber-600 mt-2';
+                status.textContent = testimonial.status || 'pending';
+                card.append(title, content, status);
+                list.appendChild(card);
+            });
+        }
+
         function setNominal(amount) {
-            document.getElementById('nominalCairkan').value = amount;
+            const input = document.getElementById('nominalCairkan');
+            if (input && !input.disabled) input.value = amount;
         }
 
-        // Gamification: Tambah Poin & XP
-        function addGamificationReward(poin, xp) {
-            currentPoin += poin;
+        function addGamificationReward(points, xp) {
+            if (!currentUser) return;
+            currentPoin += points;
             currentXP += xp;
-            if (currentXP >= 1000) {
+            while (currentXP >= 1000) {
                 currentLevel += 1;
                 currentXP -= 1000;
-                showToast(`Selamat! Naik ke Level ${currentLevel} 🎉`);
+                showToast('Selamat! Naik ke Level ' + currentLevel + ' 🎉');
             }
-            document.getElementById('poinDisplay').textContent = currentPoin.toLocaleString('id-ID');
-            document.getElementById('levelDisplay').textContent = currentLevel;
-            document.getElementById('xpDisplay').textContent = currentXP;
-            document.getElementById('xpBar').style.width = `${(currentXP / 1000) * 100}%`;
+            currentUser.points = currentPoin;
+            currentUser.gamification.points = currentPoin;
+            currentUser.gamification.xp = currentXP;
+            currentUser.gamification.level = currentLevel;
             saveStateToLocalStorage();
+            renderAccountUI();
         }
 
-        // Gamification: Absen Harian
         function claimDailyCheckIn() {
+            if (!currentUser) return;
             if (checkInClaimed) {
                 showToast('Absen hari ini sudah diklaim!');
                 return;
             }
             checkInClaimed = true;
-            const btn = document.getElementById('checkInBtn');
-            btn.textContent = 'Sudah Diklaim ✓';
-            btn.classList.replace('bg-white', 'bg-white/20');
-            btn.classList.replace('text-indigo-700', 'text-white');
-            document.getElementById('day3Badge').textContent = 'H3 ✓';
+            currentUser.gamification.check_in_claimed = true;
             addGamificationReward(50, 100);
             saveStateToLocalStorage();
             showToast('Absen berhasil! +50 Poin & +100 XP');
         }
 
-        // Tambah Testimoni
         function submitTestimoni(event) {
             event.preventDefault();
+            if (!currentUser) return;
             const input = document.getElementById('testimoniInput');
-            const text = input.value.trim();
-            if (!text) return;
-
-            const list = document.getElementById('testimoniList');
-            const card = document.createElement('div');
-            card.className = 'bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm';
-            card.innerHTML = `
-                <div class="flex items-center gap-3 mb-2">
-                    <div class="w-9 h-9 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm">U</div>
-                    <div>
-                        <p class="text-sm font-bold text-slate-800">Anda</p>
-                        <p class="text-[11px] text-amber-500">★★★★★ 5.0</p>
-                    </div>
-                </div>
-                <p class="text-xs text-slate-600 leading-relaxed">"${text}"</p>
-            `;
-            list.prepend(card);
+            const content = input.value.trim();
+            if (!content) return;
+            currentUser.testimonials.unshift({
+                id: 'TEST-' + Date.now(),
+                date: new Date().toISOString(),
+                category: 'REAKSI',
+                content: content,
+                video_url: null,
+                status: 'pending'
+            });
             input.value = '';
             addGamificationReward(50, 100);
             saveStateToLocalStorage();
-            showToast('Testimoni terkirim! +50 Poin & +100 XP');
+            renderTestimonials();
+            showToast('Testimoni tersimpan secara lokal! +50 Poin & +100 XP');
         }
 
-        // Tonton Video Testimoni
         function watchVideo(title) {
             addGamificationReward(25, 50);
-            showToast(`Menonton "${title}" (+25 Poin & +50 XP)`);
+            showToast('Menonton "' + title + '" (+25 Poin & +50 XP)');
         }
 
-        // Salin Kode Referral
         function copyReferral() {
-            const code = document.getElementById('referralCode').textContent;
-            const tempInput = document.createElement('input');
-            tempInput.value = code;
-            document.body.appendChild(tempInput);
-            tempInput.select();
+            const code = document.getElementById('referralCode');
+            if (!code) return;
+            const temp = document.createElement('input');
+            temp.value = code.textContent;
+            document.body.appendChild(temp);
+            temp.select();
             document.execCommand('copy');
-            document.body.removeChild(tempInput);
-            showToast('Kode referral disalin: ' + code);
+            temp.remove();
+            showToast('Kode referral disalin: ' + code.textContent);
         }
 
-        // Overlay Controls
         function openNotificationOverlay() {
+            if (currentUser) {
+                currentUser.notifications.forEach(function (item) { item.is_read = true; });
+                saveStateToLocalStorage();
+                renderNotifications();
+            }
             document.getElementById('Overlay').classList.remove('hidden');
         }
 
@@ -1258,15 +1533,14 @@
             document.getElementById('Overlay').classList.add('hidden');
         }
 
-        // Modal Konfirmasi ke Admin untuk Saldo Rp 20.000.000
         function openAdminConfirmModal() {
-            updateRekeningAndConfirmUI();
-            const modal = document.getElementById('AdminConfirmModal');
-            const catatan = document.getElementById('adminCatatanInput');
-            if (catatan && !catatan.value.trim()) {
-                catatan.value = 'Konfirmasi klaim saldo Rp 20.000.000 untuk program 10 orang terpilih.';
+            const message = document.getElementById('adminConfirmMessage');
+            if (message && currentUser && currentUser.withdrawal_control.blocked) {
+                message.textContent = 'Penarikan akun ini diblokir setelah permintaan sebelumnya ditolak. Hubungi admin melalui kanal resmi yang disediakan aplikasi untuk memperoleh informasi lebih lanjut. Status blokir tidak dapat dibuka dari halaman ini.';
+            } else if (message) {
+                message.textContent = 'Silakan gunakan kanal resmi admin untuk meminta informasi mengenai akun Anda. Pengajuan ini belum diverifikasi oleh admin.';
             }
-            modal.classList.remove('hidden');
+            document.getElementById('AdminConfirmModal').classList.remove('hidden');
         }
 
         function closeAdminConfirmModal() {
@@ -1275,67 +1549,65 @@
 
         function submitAdminConfirmation(event) {
             event.preventDefault();
-            if (!isRekeningComplete()) {
-                showToast('Lengkapi informasi rekening terlebih dahulu sebelum konfirmasi ke admin!');
-                redirectToLengkapiRekening();
+            if (!currentUser) return;
+            const name = document.getElementById('adminNamaInput').value.trim();
+            const note = document.getElementById('adminCatatanInput').value.trim();
+            if (!name || !note) {
+                showToast('Isi nama dan catatan terlebih dahulu.');
                 return;
             }
-
-            const nama = document.getElementById('adminNamaInput').value.trim();
-            const catatan = document.getElementById('adminCatatanInput').value.trim();
-            if (!nama || !catatan) return;
-
-            adminConfirmed = true;
-            const statusEl = document.getElementById('statusKonfirmasiAdmin');
-            const btnEl = document.getElementById('konfirmasiAdminBtn');
-
-            if (statusEl) {
-                statusEl.textContent = `Terkonfirmasi ke Admin (${rekeningInfo.metode} - ${rekeningInfo.namaRekening} - ${rekeningInfo.nomorRekening}) • Rp 20.000.000`;
-                statusEl.className = 'text-[11px] font-bold text-emerald-700';
-            }
-            if (btnEl) {
-                btnEl.textContent = 'Sudah Dikonfirmasi ✓';
-                btnEl.classList.remove('bg-amber-500', 'hover:bg-amber-600');
-                btnEl.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-            }
-
-            // Tambahkan notifikasi konfirmasi ke admin
-            const notifList = document.getElementById('notificationList');
-            if (notifList) {
-                const notifItem = document.createElement('div');
-                notifItem.className = 'p-3 bg-amber-50 rounded-xl border border-amber-200';
-                notifItem.innerHTML = `
-                    <p class="font-semibold text-amber-900">Konfirmasi Saldo Rp 20.000.000 Dikirim</p>
-                    <p class="text-xs text-amber-800 mt-0.5">Konfirmasi atas nama ${nama} (${rekeningInfo.metode} - ${rekeningInfo.namaRekening} - ${rekeningInfo.nomorRekening}) telah dikirim ke admin untuk kuota 10 orang terpilih.</p>
-                `;
-                notifList.prepend(notifItem);
-            }
-
-            closeAdminConfirmModal();
+            currentUser.admin_confirmation = Object.assign({}, currentUser.admin_confirmation, {
+                status: false,
+                admin_name: null,
+                admin_note: note,
+                contact_request_name: name,
+                contact_request_at: new Date().toISOString()
+            });
+            addNotification('Catatan konfirmasi disimpan', 'Catatan tersimpan di perangkat ini dan belum dikirim atau diverifikasi oleh admin.', 'info');
             saveStateToLocalStorage();
-            showToast('Konfirmasi ke admin untuk Rp 20.000.000 terkirim!');
+            closeAdminConfirmModal();
+            showToast('Catatan tersimpan di perangkat. Silakan hubungi admin melalui kanal resmi.');
         }
 
-        // Toast Helper (menggantikan alert)
-        function showToast(message) {
-            const toast = document.getElementById('toast');
-            toast.textContent = message;
-            toast.classList.remove('hidden');
-            setTimeout(() => {
-                toast.classList.add('hidden');
-            }, 2500);
+        function updateProfileFromExistingFields() {
+            if (!currentUser) return;
+            const name = currentUser.profile.name || '';
+            const nameEl = document.getElementById('profileNameDisplay');
+            if (nameEl) nameEl.textContent = name || 'Nama belum diisi';
         }
 
-        const hasAutoLoginPhone = loadStateFromLocalStorage();
+        async function initializeApp() {
+            hydrateLegacyState();
+            const hasSession = loadStateFromLocalStorage();
+            if (!hasSession) {
+                navigateToScreen('SplashScreen');
+                const loading = document.getElementById('splashLoading');
+                if (loading) loading.classList.add('hidden');
+                return;
+            }
+            try {
+                await enterApp();
+            } catch (error) {
+                console.error('Gagal memulihkan session:', error);
+                navigateToScreen('LoginScreen');
+            }
+        }
+
+        window.addEventListener('focus', function () {
+            if (!currentUser) return;
+            processExpiredWithdrawals();
+            scheduleWithdrawalTimeouts();
+        });
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden && currentUser) {
+                processExpiredWithdrawals();
+                scheduleWithdrawalTimeouts();
+            }
+        });
+
         syncSaldoAndQuotaUI();
         updateRekeningAndConfirmUI();
-        saveStateToLocalStorage();
-
-        // Auto-login jika nomor telepon sudah tersimpan di localStorage
-        if (hasAutoLoginPhone) {
-            navigateToScreen('AppScreen');
-            navigateToPage('DashboardPage');
-        }
+        initializeApp();
     </script>
 </body>
 </html>
