@@ -47,7 +47,7 @@
     <div id="app" class="flex flex-col w-full max-w-[500px] h-full min-h-full mx-auto bg-white shadow-2xl relative overflow-hidden">
 
         <!-- ==================== 1. SPLASH SCREEN ==================== -->
-        <section id="SplashScreen" class="flex flex-col flex-1 h-full min-h-0 bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-800 text-white transition-opacity duration-300">
+        <section id="SplashScreen" class="flex flex-col flex-1 h-full min-h-0 bg-emerald-900 bg-cover bg-center text-white transition-opacity duration-300" style="background-image: linear-gradient(rgba(2, 44, 34, 0.68), rgba(2, 44, 34, 0.78)), url('https://awsimages.detik.net.id/community/media/visual/2024/07/19/willie-salim-2_34.jpeg?w=900'); background-size: cover; background-position: center;">
             <!-- Header -->
             <header class="p-4 flex justify-between items-center shrink-0">
                 <span class="text-xs font-medium bg-white/15 px-2.5 py-1 rounded-full backdrop-blur-sm">v2.1</span>
@@ -76,7 +76,7 @@
 
             <!-- BottomAction -->
             <footer class="p-6 pb-8 shrink-0">
-                <button id="splashMasukBtn" onclick="navigateToScreen('LoginScreen')" class="w-full py-4 bg-white text-emerald-700 font-bold rounded-2xl shadow-lg hover:bg-emerald-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                <button id="splashMasukBtn" onclick="handleSplashMasuk()" class="hidden w-full py-4 bg-white text-emerald-700 font-bold rounded-2xl shadow-lg hover:bg-emerald-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
                     <span>Masuk</span>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
@@ -89,7 +89,7 @@
         <section id="LoginScreen" class="hidden flex-col flex-1 h-full min-h-0 bg-slate-50">
             <!-- Header -->
             <header class="p-4 flex items-center gap-3 bg-white border-b border-slate-100 shrink-0">
-                <button onclick="navigateToScreen('SplashScreen')" class="p-2 -ml-1 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors" aria-label="Kembali">
+                <button onclick="showSplashScreen()" class="p-2 -ml-1 rounded-xl hover:bg-slate-100 text-slate-600 transition-colors" aria-label="Kembali">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
                     </svg>
@@ -1804,21 +1804,64 @@
             if (nameEl) nameEl.textContent = name || 'Nama belum diisi';
         }
 
-        async function initializeApp() {
-            hydrateLegacyState();
-            const hasSession = loadStateFromLocalStorage();
-            if (!hasSession) {
-                navigateToScreen('SplashScreen');
-                const loading = document.getElementById('splashLoading');
-                if (loading) loading.classList.add('hidden');
+        let hasEnteredFullscreen = false;
+        let splashTimer = null;
+
+        function showSplashScreen() {
+            navigateToScreen('SplashScreen');
+            const loading = document.getElementById('splashLoading');
+            const masukButton = document.getElementById('splashMasukBtn');
+            if (loading) loading.classList.remove('hidden');
+            if (masukButton) {
+                masukButton.classList.add('hidden');
+                masukButton.disabled = false;
+            }
+            if (splashTimer) window.clearTimeout(splashTimer);
+            splashTimer = window.setTimeout(function () {
+                if (!document.fullscreenElement) {
+                    if (loading) loading.classList.add('hidden');
+                    if (masukButton) masukButton.classList.remove('hidden');
+                }
+                splashTimer = null;
+            }, 3000);
+        }
+
+        async function handleSplashMasuk() {
+            const masukButton = document.getElementById('splashMasukBtn');
+            if (masukButton) masukButton.disabled = true;
+
+            if (!document.documentElement.requestFullscreen) {
+                if (masukButton) masukButton.disabled = false;
+                showToast('Mode fullscreen tidak didukung oleh browser ini. Gunakan browser yang mendukung Fullscreen API.');
                 return;
             }
+
             try {
-                await enterApp();
+                await document.documentElement.requestFullscreen();
+                hasEnteredFullscreen = true;
+                if (currentUser) {
+                    await enterApp();
+                } else {
+                    navigateToScreen('LoginScreen');
+                }
             } catch (error) {
-                console.error('Gagal memulihkan session:', error);
-                navigateToScreen('LoginScreen');
+                console.error('Gagal mengaktifkan fullscreen:', error);
+                if (masukButton) masukButton.disabled = false;
+                showToast('Fullscreen tidak dapat diaktifkan. Izinkan fullscreen pada browser lalu coba lagi.');
             }
+        }
+
+        document.addEventListener('fullscreenchange', function () {
+            if (document.fullscreenElement) return;
+            if (!hasEnteredFullscreen) return;
+            hasEnteredFullscreen = false;
+            showSplashScreen();
+        });
+
+        async function initializeApp() {
+            hydrateLegacyState();
+            loadStateFromLocalStorage();
+            showSplashScreen();
         }
 
         window.addEventListener('focus', function () {
