@@ -1046,7 +1046,6 @@
                 loadPublicTestimonials();
                 window.requestAnimationFrame(updatePublicTestimonialsScrollButton);
             }
-            else stopPublicTestimonialsClock();
         }
 
         async function handleLogin(event) {
@@ -1641,7 +1640,7 @@
 
                 const avatarFallback = document.createElement('div');
                 avatarFallback.className = 'w-10 h-10 shrink-0 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-xs';
-                avatarFallback.textContent = (message.user.winner_name || 'P').trim().split(/\\s+/).slice(0, 2).map(function (part) {
+                avatarFallback.textContent = (message.user.winner_name || 'P').trim().split(/\s+/).slice(0, 2).map(function (part) {
                     return part.charAt(0);
                 }).join('').toUpperCase();
 
@@ -1891,11 +1890,12 @@
             const content = input.value.trim();
             if (!content) return;
 
+            const currentSecond = getTestimonialTimeSeconds();
             userPublicTestimonials.push({
                 id: 'user-testimonial-' + Date.now() + '-' + (++userPublicTestimonialsSequence),
                 content: content,
-                time: formatTestimonialTime(getTestimonialTimeSeconds()),
-                timeSeconds: getTestimonialTimeSeconds(),
+                time: formatTestimonialTime(currentSecond),
+                timeSeconds: currentSecond,
                 originalIndex: 1000000000 + userPublicTestimonialsSequence,
                 expiresAtArrival: publicTestimonialsArrivalCount + 50,
                 isUserCreated: true,
