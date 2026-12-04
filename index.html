@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>CairinAja - Aplikasi Rewards & Testimoni</title>
+    <meta name="theme-color" content="#020617">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="apple-touch-icon" href="./icons/icon.svg">
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Google Fonts: Inter -->
@@ -75,8 +80,12 @@
             </main>
 
             <!-- BottomAction -->
-            <footer class="p-6 pb-8 shrink-0">
-                <button id="splashMasukBtn" onclick="handleSplashMasuk()" class="hidden w-full py-4 bg-white text-amber-700 font-bold rounded-2xl shadow-lg hover:bg-amber-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+            <footer class="p-6 pb-8 shrink-0 flex flex-col gap-3">
+                <button id="splashInstallBtn" onclick="handlePwaInstall()" class="w-full py-4 bg-white text-amber-700 font-bold rounded-2xl shadow-lg hover:bg-amber-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3"/></svg>
+                    <span>Install Aplikasi</span>
+                </button>
+                <button id="splashMasukBtn" onclick="handleSplashMasuk()" class="hidden w-full py-4 border border-amber-300/70 bg-slate-900/70 text-white font-bold rounded-2xl shadow-lg hover:bg-slate-800 active:scale-[0.98] transition-all items-center justify-center gap-2">
                     <span>Masuk</span>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
@@ -1827,49 +1836,103 @@
 
         let hasEnteredFullscreen = false;
         let splashTimer = null;
+        let deferredInstallPrompt = null;
+
+        function isPwaInstalled() {
+            return window.matchMedia('(display-mode: standalone)').matches ||
+                window.matchMedia('(display-mode: fullscreen)').matches ||
+                navigator.standalone === true;
+        }
+
+        function syncPwaInstallButton() {
+            const installButton = document.getElementById('splashInstallBtn');
+            if (installButton) installButton.classList.toggle('hidden', isPwaInstalled());
+        }
+
+        function showPwaInstallHelp() {
+            const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+            if (isIos) {
+                window.alert('Untuk memasang CairinAja di iPhone/iPad:\\n1. Buka menu Share pada Safari.\\n2. Pilih “Add to Home Screen” atau “Tambahkan ke Layar Utama”.\\n3. Tekan Add/Tambahkan.');
+            } else {
+                window.alert('Instalasi otomatis belum tersedia. Buka menu browser (⋮ atau Share), lalu pilih “Install app” atau “Add to Home screen”.');
+            }
+        }
+
+        async function handlePwaInstall() {
+            if (isPwaInstalled()) {
+                syncPwaInstallButton();
+                return;
+            }
+            if (!deferredInstallPrompt) {
+                showPwaInstallHelp();
+                return;
+            }
+            const installButton = document.getElementById('splashInstallBtn');
+            if (installButton) installButton.disabled = true;
+            try {
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                    deferredInstallPrompt = null;
+                    if (installButton) installButton.classList.add('hidden');
+                }
+            } catch (error) {
+                console.warn('PWA install prompt gagal dibuka:', error);
+                showPwaInstallHelp();
+            } finally {
+                if (installButton) installButton.disabled = false;
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', function (event) {
+            event.preventDefault();
+            deferredInstallPrompt = event;
+            syncPwaInstallButton();
+        });
+
+        window.addEventListener('appinstalled', function () {
+            deferredInstallPrompt = null;
+            syncPwaInstallButton();
+        });
 
         function showSplashScreen() {
             navigateToScreen('SplashScreen');
             const loading = document.getElementById('splashLoading');
             const masukButton = document.getElementById('splashMasukBtn');
+            syncPwaInstallButton();
             if (loading) loading.classList.remove('hidden');
             if (masukButton) {
                 masukButton.classList.add('hidden');
+                masukButton.classList.remove('flex');
                 masukButton.disabled = false;
             }
             if (splashTimer) window.clearTimeout(splashTimer);
             splashTimer = window.setTimeout(function () {
                 if (!document.fullscreenElement) {
                     if (loading) loading.classList.add('hidden');
-                    if (masukButton) masukButton.classList.remove('hidden');
+                    if (masukButton) {
+                        masukButton.classList.remove('hidden');
+                        masukButton.classList.add('flex');
+                    }
                 }
                 splashTimer = null;
-            }, 3000);
+            }, 5000);
         }
 
         async function handleSplashMasuk() {
             const masukButton = document.getElementById('splashMasukBtn');
             if (masukButton) masukButton.disabled = true;
-
-            if (!document.documentElement.requestFullscreen) {
-                if (masukButton) masukButton.disabled = false;
-                showToast('Mode fullscreen tidak didukung oleh browser ini. Gunakan browser yang mendukung Fullscreen API.');
-                return;
-            }
-
             try {
-                await document.documentElement.requestFullscreen();
-                hasEnteredFullscreen = true;
-                if (currentUser) {
-                    await enterApp();
-                } else {
-                    navigateToScreen('LoginScreen');
+                if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+                    await document.documentElement.requestFullscreen();
+                    hasEnteredFullscreen = true;
                 }
             } catch (error) {
-                console.error('Gagal mengaktifkan fullscreen:', error);
-                if (masukButton) masukButton.disabled = false;
-                showToast('Fullscreen tidak dapat diaktifkan. Izinkan fullscreen pada browser lalu coba lagi.');
+                console.warn('Fullscreen tidak tersedia; melanjutkan tanpa fullscreen:', error);
             }
+            if (currentUser) await enterApp();
+            else navigateToScreen('LoginScreen');
         }
 
         document.addEventListener('fullscreenchange', function () {
@@ -1878,6 +1941,13 @@
             hasEnteredFullscreen = false;
             showSplashScreen();
         });
+
+        if ('serviceWorker' in navigator && location.protocol === 'https:') {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('./service-worker.js', { scope: './' })
+                    .catch(function (error) { console.warn('Service Worker gagal didaftarkan:', error); });
+            });
+        }
 
         async function initializeApp() {
             hydrateLegacyState();
