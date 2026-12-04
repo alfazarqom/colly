@@ -1358,7 +1358,10 @@
             const list = document.getElementById('riwayatCairkanList');
             if (!list) return;
             list.textContent = '';
-            const history = currentUser && Array.isArray(currentUser.withdrawal_history) ? currentUser.withdrawal_history : [];
+
+            const history = currentUser && Array.isArray(currentUser.withdrawal_history)
+                ? currentUser.withdrawal_history
+                : [];
             if (!history.length) {
                 const empty = document.createElement('p');
                 empty.className = 'text-xs text-slate-400';
@@ -1366,29 +1369,89 @@
                 list.appendChild(empty);
                 return;
             }
-            history.slice().sort(function (a, b) { return new Date(b.date).getTime() - new Date(a.date).getTime(); }).forEach(function (item) {
+
+            const rejectedByReference = new Map();
+            history.forEach(function (item) {
+                if (item.status === 'rejected' && item.reference_id) {
+                    rejectedByReference.set(item.reference_id, item);
+                }
+            });
+
+            const entries = [];
+            history.forEach(function (item) {
+                const linkedRejection = item.status === 'pending'
+                    ? rejectedByReference.get(item.id)
+                    : null;
+
+                // Kedua record historis tetap disimpan, tetapi ditampilkan sebagai satu transaksi.
+                if (item.status === 'rejected' && item.reference_id) {
+                    const original = history.find(function (candidate) {
+                        return candidate.id === item.reference_id && candidate.status === 'pending';
+                    });
+                    if (original) return;
+                }
+
+                entries.push({
+                    request: item,
+                    rejection: linkedRejection || null,
+                    sortDate: linkedRejection ? linkedRejection.date : item.date
+                });
+            });
+
+            function formatWithdrawalDate(value) {
+                const parsed = new Date(value);
+                return Number.isNaN(parsed.getTime())
+                    ? String(value || '-')
+                    : parsed.toLocaleString('id-ID');
+            }
+
+            entries.sort(function (a, b) {
+                return new Date(b.sortDate).getTime() - new Date(a.sortDate).getTime();
+            });
+
+            entries.forEach(function (entry) {
+                const item = entry.request;
+                const rejection = entry.rejection;
                 const row = document.createElement('div');
-                row.className = 'flex items-center justify-between gap-3 py-2 border-b border-slate-50';
+                row.className = 'flex items-start justify-between gap-3 py-3 border-b border-slate-100';
+
                 const left = document.createElement('div');
+                left.className = 'min-w-0';
                 const title = document.createElement('p');
                 title.className = 'font-bold text-slate-800';
                 title.textContent = item.method || (item.type === 'deposit' ? 'Deposit' : 'Penarikan');
                 const date = document.createElement('p');
-                date.className = 'text-slate-400';
-                const dateValue = new Date(item.date);
-                date.textContent = Number.isNaN(dateValue.getTime()) ? String(item.date || '-') : dateValue.toLocaleString('id-ID');
+                date.className = 'text-[10px] text-slate-400 mt-0.5';
+                date.textContent = (rejection ? 'Diajukan: ' : '') + formatWithdrawalDate(item.date);
                 left.append(title, date);
+
+                if (rejection) {
+                    const finalStatus = document.createElement('p');
+                    finalStatus.className = 'text-[11px] font-semibold text-rose-700 mt-1';
+                    finalStatus.textContent = 'Ditolak: ' + formatWithdrawalDate(rejection.date);
+                    left.appendChild(finalStatus);
+                    const explanation = document.createElement('p');
+                    explanation.className = 'text-[10px] text-slate-500 mt-0.5';
+                    explanation.textContent = 'Saldo telah dikembalikan. Penarikan berikutnya memerlukan konfirmasi admin.';
+                    left.appendChild(explanation);
+                }
+
                 const right = document.createElement('div');
                 right.className = 'text-right shrink-0';
                 const amount = document.createElement('p');
                 amount.className = 'font-bold text-slate-800';
                 amount.textContent = 'Rp ' + (Number(item.amount) || 0).toLocaleString('id-ID');
+
                 const status = document.createElement('span');
-                status.className = 'text-[10px] font-semibold px-2 py-0.5 rounded-full ' +
-                    (item.status === 'success' ? 'text-emerald-700 bg-emerald-50' :
-                    item.status === 'rejected' || item.status === 'failed' ? 'text-rose-700 bg-rose-50' :
+                const statusValue = rejection ? 'rejected' : item.status;
+                status.className = 'inline-flex text-[10px] font-semibold px-2 py-0.5 rounded-full ' +
+                    (statusValue === 'success' ? 'text-emerald-700 bg-emerald-50' :
+                    statusValue === 'rejected' || statusValue === 'failed' ? 'text-rose-700 bg-rose-50' :
                     'text-amber-700 bg-amber-50');
-                status.textContent = item.status === 'success' ? 'Berhasil' : item.status === 'rejected' ? 'Ditolak' : item.status === 'pending' ? 'Pending' : item.status;
+                status.textContent = statusValue === 'success' ? 'Berhasil' :
+                    statusValue === 'rejected' ? 'Ditolak' :
+                    statusValue === 'pending' ? 'Pending' :
+                    String(statusValue || 'Tidak diketahui');
                 right.append(amount, status);
                 row.append(left, right);
                 list.appendChild(row);
