@@ -1,0 +1,422 @@
+{
+  "version": "2.6",
+  "App": {
+    "Name": "Giveaway Willie Salim",
+    "Framework": "React",
+    "Layout": {
+      "display": "flex",
+      "flex": "column",
+      "width": "100%",
+      "maxWidth": "500px",
+      "minHeight": "100%",
+      "margin": "0 auto"
+    },
+    "Screens": {
+      "SplashScreen": {
+        "Header": {
+          "rightBadge": {
+            "text": "100% Tanpa Potongan"
+          }
+        },
+        "Content": {
+          "flex": 1,
+          "Section": {
+            "total": {},
+            "countBar": {},
+            "pencairanCard": {
+              "hariIni": {
+                "jumlahCair": {},
+                "jumlahBelumCair": {}
+              }
+            }
+          }
+        },
+        "BottomAction": {
+          "components": {
+            "Masuk": {
+              "type": "button"
+            }
+          }
+        },
+        "background": {
+          "img": {
+            "src": "https://awsimages.detik.net.id/community/media/visual/2024/07/19/willie-salim-2_34.jpeg?w=1200"
+          }
+        }
+      },
+      "LoginScreen": {
+        "Header": {},
+        "Content": {
+          "flex": 1,
+          "scrollable": true,
+          "components": {
+            "Phone": {
+              "type": "input",
+              "inputType": "tel",
+              "required": true
+            }
+          }
+        },
+        "BottomAction": {
+          "components": {
+            "Masuk": {
+              "type": "button"
+            }
+          }
+        }
+      },
+      "AppScreen": {
+        "Header": {
+          "components": {
+            "Logo": {},
+            "notificationBtn": {
+              "type": "button"
+            },
+            "profileBtn": {
+              "type": "button",
+              "page": "ProfilePage"
+            }
+          }
+        },
+        "Content": {
+          "flex": 1,
+          "scrollable": true,
+          "Pages": {
+            "DashboardPage": {
+              "Sections": {
+                "TotalBalanceSection": {
+                  "TotalBalance": 200000000,
+                  "Badge": "100% Tanpa Potongan",
+                  "Progress": 50,
+                  "Disbursed": 100000000,
+                  "Remaining": 100000000,
+                  "Action": {
+                    "label": "Tarik Dana Hadiah",
+                    "page": "CairkanPage"
+                  }
+                },
+                "WinnerAnnouncementSection": {
+                  "Badge": "Bukti Penerima Resmi",
+                  "Quota": 10,
+                  "Title": "Bukti yang sudah menerima hadiah dari kami",
+                  "Description": "Hanya 10 orang tercepat yang kami cari untuk menerima bantuan dari kami."
+                },
+                "WinnerInfoBannerSection": {
+                  "Title": "Terpilih Sebagai Pemenang?",
+                  "Description": "Segera isi data rekening atau e-wallet Anda di menu Cairkan.",
+                  "PrizeAmount": 20000000,
+                  "page": "CairkanPage"
+                },
+                "DisbursementHistorySection": {
+                  "Title": "Riwayat Pencairan Terbaru",
+                  "TotalTransactions": 6,
+                  "Search": {
+                    "type": "input",
+                    "placeholder": "Cari nama pemenang, bank, atau nomor resi"
+                  },
+                  "Transactions": [
+                    {
+                      "Name": "Nurul Aisyah",
+                      "Method": "DANA",
+                      "Account": "6677",
+                      "Date": "04 Des 2026",
+                      "Receipt": "TRX-849208",
+                      "Amount": 20000000,
+                      "Status": "Cair",
+                      "Action": "openReceiptModal"
+                    },
+                    {
+                      "Name": "Rina Marlina",
+                      "Method": "DANA",
+                      "Account": "7890",
+                      "Date": "03 Des 2026",
+                      "Receipt": "TRX-849207",
+                      "Amount": 20000000,
+                      "Status": "Cair",
+                      "Action": "openReceiptModal"
+                    },
+                    {
+                      "Name": "Dimas Pratama",
+                      "Method": "BCA",
+                      "Account": "2311",
+                      "Date": "02 Des 2026",
+                      "Receipt": "TRX-849206",
+                      "Amount": 20000000,
+                      "Status": "Cair",
+                      "Action": "openReceiptModal"
+                    },
+                    {
+                      "Name": "Siti Nurhaliza",
+                      "Method": "BRI",
+                      "Account": "9821",
+                      "Date": "02 Des 2026",
+                      "Receipt": "TRX-849205",
+                      "Amount": 20000000,
+                      "Status": "Cair",
+                      "Action": "openReceiptModal"
+                    },
+                    {
+                      "Name": "Fajar Hidayat",
+                      "Method": "GoPay",
+                      "Account": "3344",
+                      "Date": "01 Des 2026",
+                      "Receipt": "TRX-849204",
+                      "Amount": 20000000,
+                      "Status": "Cair",
+                      "Action": "openReceiptModal"
+                    },
+                    {
+                      "Name": "Hendra Wijaya",
+                      "Method": "ShopeePay",
+                      "Account": "3322",
+                      "Date": "04 Des 2026",
+                      "Receipt": "TRX-849201",
+                      "Amount": 20000000,
+                      "Status": "Diproses Admin"
+                    }
+                  ]
+                }
+              }
+            },
+            "CairkanPage": {
+              "Sections": {},
+              "Section": {
+                "section": "claim",
+                "banner": {
+                  "title": "Terpilih Sebagai Pemenang?",
+                  "message": "Segera isi data rekening atau e-wallet Anda di menu Cairkan agar dana hadiah langsung diproses.",
+                  "prize_amount": "Rp 20.000.000"
+                },
+                "form": {
+                  "title": "Formulir Pencairan Hadiah",
+                  "prize_amount": "Rp 20.000.000",
+                  "fields": [
+                    {
+                      "name": "claim_name",
+                      "label": "Nama Lengkap Sesuai Rekening",
+                      "type": "text",
+                      "placeholder": "Contoh: Rina Marlina",
+                      "required": true
+                    },
+                    {
+                      "name": "claim_method",
+                      "label": "Tujuan Transfer",
+                      "type": "select",
+                      "required": true,
+                      "options": {
+                        "E-Wallet": [
+                          "DANA",
+                          "GoPay",
+                          "OVO",
+                          "ShopeePay",
+                          "LinkAja"
+                        ],
+                        "Transfer Bank": [
+                          "BCA",
+                          "BRI",
+                          "Mandiri",
+                          "BNI",
+                          "BSI",
+                          "SeaBank"
+                        ]
+                      }
+                    },
+                    {
+                      "name": "claim_account",
+                      "label": "No. Rekening / HP",
+                      "type": "number",
+                      "placeholder": "0812xxxx",
+                      "required": true,
+                      "numeric_only": true
+                    },
+                    {
+                      "name": "claim_wa",
+                      "label": "Nomor WhatsApp Konfirmasi",
+                      "type": "tel",
+                      "placeholder": "081234567890",
+                      "required": true,
+                      "numeric_only": true
+                    }
+                  ],
+                  "submit": {
+                    "label": "Ajukan Pencairan Sekarang",
+                    "action": "handleClaimSubmit"
+                  }
+                }
+              }
+            },
+            "TestimoniPage": {
+              "Sections": {},
+              "Section": {
+                "banner": {
+                  "title": "Terpilih Sebagai Pemenang?",
+                  "description": "Segera isi data rekening atau e-wallet Anda di menu Cairkan agar dana hadiah langsung diproses.",
+                  "prize_amount": "Rp 20.000.000"
+                },
+                "form": {
+                  "title": "Formulir Pencairan Hadiah",
+                  "prize_amount": "Rp 20.000.000",
+                  "fields": [
+                    {
+                      "id": "claim-name",
+                      "name": "full_name",
+                      "label": "Nama Lengkap Sesuai Rekening",
+                      "type": "text",
+                      "placeholder": "Contoh: Rina Marlina",
+                      "required": true
+                    },
+                    {
+                      "id": "claim-method",
+                      "name": "transfer_method",
+                      "label": "Tujuan Transfer",
+                      "type": "select",
+                      "required": true,
+                      "options": {
+                        "E-Wallet": [
+                          "DANA",
+                          "GoPay",
+                          "OVO",
+                          "ShopeePay",
+                          "LinkAja"
+                        ],
+                        "Transfer Bank": [
+                          "BCA",
+                          "BRI",
+                          "Mandiri",
+                          "BNI",
+                          "BSI",
+                          "SeaBank"
+                        ]
+                      }
+                    },
+                    {
+                      "id": "claim-account",
+                      "name": "account_number",
+                      "label": "No. Rekening / HP",
+                      "type": "number",
+                      "placeholder": "0812xxxx",
+                      "required": true,
+                      "numeric_only": true
+                    },
+                    {
+                      "id": "claim-wa",
+                      "name": "whatsapp_number",
+                      "label": "Nomor WhatsApp Konfirmasi",
+                      "type": "tel",
+                      "placeholder": "081234567890",
+                      "required": true,
+                      "numeric_only": true
+                    }
+                  ],
+                  "submit": {
+                    "text": "Ajukan Pencairan Sekarang",
+                    "action": "handleClaimSubmit"
+                  }
+                }
+              }
+            },
+            "TestiVideoPage": {
+              "Sections": {},
+              "Section": {
+                "section": "testivideo",
+                "title": "Galeri Testi Video Resmi",
+                "description": "Rekaman video pemenang",
+                "total_video": 4,
+                "filters": [
+                  "ALL",
+                  "REAKSI",
+                  "MUTASI"
+                ],
+                "form": {
+                  "fields": [
+                    "winner_name",
+                    "location",
+                    "category",
+                    "amount",
+                    "video_file",
+                    "caption"
+                  ],
+                  "categories": [
+                    "REAKSI",
+                    "MUTASI"
+                  ]
+                },
+                "videos": [
+                  {
+                    "id": "VID-01",
+                    "name": "Rina Marlina",
+                    "location": "Makassar",
+                    "method": "DANA",
+                    "category": "REAKSI",
+                    "duration": "00:42",
+                    "amount": "Rp 20.000.000",
+                    "date": "03 Des 2026",
+                    "caption": "Alhamdulillah dana DANA sudah masuk."
+                  },
+                  {
+                    "id": "VID-02",
+                    "name": "Dimas Pratama",
+                    "location": "Jakarta Selatan",
+                    "method": "BCA",
+                    "category": "MUTASI",
+                    "duration": "00:35",
+                    "amount": "Rp 20.000.000",
+                    "date": "02 Des 2026",
+                    "caption": "Bukti mutasi m-Banking BCA."
+                  },
+                  {
+                    "id": "VID-03",
+                    "name": "Siti Nurhaliza",
+                    "location": "Surabaya",
+                    "method": "BRI",
+                    "category": "REAKSI",
+                    "duration": "00:58",
+                    "amount": "Rp 20.000.000",
+                    "date": "02 Des 2026",
+                    "caption": "Terima kasih, dana hadiah sudah diterima."
+                  },
+                  {
+                    "id": "VID-04",
+                    "name": "Fajar Hidayat",
+                    "location": "Bandung",
+                    "method": "GoPay",
+                    "category": "MUTASI",
+                    "duration": "00:29",
+                    "amount": "Rp 20.000.000",
+                    "date": "01 Des 2026",
+                    "caption": "Bukti riwayat transaksi GoPay."
+                  }
+                ]
+              }
+            },
+            "ProfilePage": {
+              "Sections": {}
+            }
+          }
+        },
+        "BottomNav": {
+          "DashboardBtn": {
+            "type": "button",
+            "page": "DashboardPage"
+          },
+          "cairkanBtn": {
+            "type": "button",
+            "page": "CairkanPage"
+          },
+          "TesimoniBtn": {
+            "type": "button",
+            "page": "TestimoniPage"
+          },
+          "TestimoniVideoBtn": {
+            "type": "button",
+            "page": "TestiVideoPage"
+          }
+        }
+      },
+      "StandaloneScreen": {}
+    },
+    "Overlay": {
+      "BottomSheet": {}
+    }
+  }
+}
