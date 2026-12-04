@@ -642,7 +642,17 @@
           throw new Error('Browser tidak mengaktifkan mode fullscreen.');
         }
 
-        navigateScreen('LoginScreen');
+        const savedPhone = localStorage.getItem('colly_phone') || '';
+        const cleanedSavedPhone = savedPhone.replace(/\D/g, '');
+
+        if (cleanedSavedPhone.length >= 9) {
+          state.phoneNumber = savedPhone;
+          restorePhoneInClaimForms(cleanedSavedPhone);
+          navigateScreen('AppScreen');
+        } else {
+          if (savedPhone) localStorage.removeItem('colly_phone');
+          navigateScreen('LoginScreen');
+        }
       } catch (err) {
         error.textContent = err && err.message
           ? err.message
@@ -754,8 +764,18 @@
       lucide.createIcons();
     }
 
+    // Restore the authenticated phone number in claim forms.
+    function restorePhoneInClaimForms(cleanedPhone) {
+      const wa1 = document.getElementById('cairkan-wa');
+      const wa2 = document.getElementById('testimoni-wa');
+      if (wa1) wa1.value = cleanedPhone;
+      if (wa2) wa2.value = cleanedPhone;
+    }
+
     // Logout
     function logoutSession() {
+      localStorage.removeItem('colly_phone');
+      state.phoneNumber = '';
       state.page = 'DashboardPage';
       navigateScreen('SplashScreen');
     }
@@ -1375,12 +1395,10 @@
 
         errorEl.classList.add('hidden');
         state.phoneNumber = phoneInput;
+        localStorage.setItem('colly_phone', phoneInput);
 
         // Pre-fill WhatsApp fields in both forms
-        const wa1 = document.getElementById('cairkan-wa');
-        const wa2 = document.getElementById('testimoni-wa');
-        if (wa1) wa1.value = cleaned;
-        if (wa2) wa2.value = cleaned;
+        restorePhoneInClaimForms(cleaned);
 
         navigateScreen('AppScreen');
         showToast('Berhasil masuk ke portal Giveaway Willie Salim');
