@@ -428,7 +428,8 @@
                 <div id="TestimoniPage" class="app-page hidden space-y-4">
                     <div>
                         <h2 class="text-xl font-extrabold text-slate-900">Testimoni Pengguna</h2>
-                        <p class="text-xs text-slate-500 mt-1">Ulasan nyata dari komunitas CairinAja.</p>
+                        <p class="text-xs text-slate-500 mt-1">Ulasan dari komunitas CairinAja.</p>
+                        <p id="testimoniSimulationClock" class="text-[11px] text-amber-600 font-semibold mt-2" aria-live="polite">Waktu simulasi: --:--</p>
                     </div>
 
                     <!-- Form Tambah Testimoni (+50 Poin) -->
@@ -443,28 +444,8 @@
                         </button>
                     </form>
 
-                    <div id="testimoniList" class="space-y-3">
-                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                            <div class="flex items-center gap-3 mb-2">
-                                <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-sm">AR</div>
-                                <div>
-                                    <p class="text-sm font-bold text-slate-800">Andi Rahman</p>
-                                    <p class="text-[11px] text-amber-500">★★★★★ 5.0</p>
-                                </div>
-                            </div>
-                            <p class="text-xs text-slate-600 leading-relaxed">"Proses pencairan ke DANA sangat cepat, kurang dari 5 menit langsung masuk. Mantap!"</p>
-                        </div>
-
-                        <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
-                            <div class="flex items-center gap-3 mb-2">
-                                <div class="w-9 h-9 rounded-full bg-teal-100 text-teal-700 font-bold flex items-center justify-center text-sm">SN</div>
-                                <div>
-                                    <p class="text-sm font-bold text-slate-800">Siti Nurhaliza</p>
-                                    <p class="text-[11px] text-amber-500">★★★★★ 5.0</p>
-                                </div>
-                            </div>
-                            <p class="text-xs text-slate-600 leading-relaxed">"Aplikasinya ringan dan tampilannya bersih. Sangat membantu untuk tambahan uang jajan."</p>
-                        </div>
+                    <div id="testimoniList" class="space-y-3" aria-live="polite">
+                        <p class="text-xs text-slate-400">Memuat testimoni pengguna...</p>
                     </div>
                 </div>
 
@@ -975,7 +956,6 @@
             syncSaldoAndQuotaUI();
             updateRekeningAndConfirmUI();
             renderWithdrawalHistory();
-            renderTestimonials();
             renderNotifications();
             updateWithdrawalControls();
         }
@@ -1047,6 +1027,8 @@
                 activeButton.classList.add('text-amber-500', 'bg-amber-50');
             }
             if (pageId === 'TestiVideoPage') loadTestimonialVideos();
+            if (pageId === 'TestimoniPage') loadPublicTestimonials();
+            else stopPublicTestimonialsClock();
         }
 
         async function handleLogin(event) {
@@ -1487,33 +1469,235 @@
             });
         }
 
-        function renderTestimonials() {
+        const TESTIMONIAL_USERS_URL = 'https://raw.githubusercontent.com/andariasstore/colly-testing/main/user_testing.json';
+        const TESTIMONIAL_MESSAGES_URL = 'https://raw.githubusercontent.com/andariasstore/colly-testing/main/user_testing_messages.json';
+        const TESTIMONIAL_CYCLE_DURATION = 15 * 60 * 60 * 1000;
+
+        let publicTestimonialUsers = [];
+        let publicTestimonialMessages = [];
+        let publicTestimonialsLoaded = false;
+        let publicTestimonialsLoadPromise = null;
+        let publicTestimonialsInterval = null;
+        let lastPublicTestimonialsMinute = -1;
+
+        function getTestimonialTimeMinutes() {
+            return Math.floor((Date.now() % TESTIMONIAL_CYCLE_DURATION) / 60000);
+        }
+
+        function formatTestimonialTime(totalMinutes) {
+            const hours = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+            const minutes = String(totalMinutes % 60).padStart(2, '0');
+            return hours + ':' + minutes;
+        }
+
+        function parseTestimonialTime(value) {
+            const match = String(value || '').match(/^(\\d{2}):(\\d{2})$/);
+            if (!match) return null;
+            const hours = Number(match[1]);
+            const minutes = Number(match[2]);
+            if (hours > 14 || minutes > 59 || (hours === 14 && minutes > 59)) return null;
+            return (hours * 60) + minutes;
+        }
+
+        function renderPublicTestimonials() {
             const list = document.getElementById('testimoniList');
             if (!list) return;
+
+            const currentMinute = getTestimonialTimeMinutes();
+            const visibleMessages = publicTestimonialMessages.filter(function (message) {
+                return message.timeMinutes <= currentMinute;
+            });
+
             list.textContent = '';
-            const testimonials = currentUser && Array.isArray(currentUser.testimonials) ? currentUser.testimonials : [];
-            if (!testimonials.length) {
+            if (!visibleMessages.length) {
                 const empty = document.createElement('p');
                 empty.className = 'text-xs text-slate-400';
-                empty.textContent = 'Belum ada testimoni Anda.';
+                empty.textContent = 'Belum ada testimoni pada waktu simulasi ini.';
                 list.appendChild(empty);
+                lastPublicTestimonialsMinute = currentMinute;
                 return;
             }
-            testimonials.forEach(function (testimonial) {
-                const card = document.createElement('div');
+
+            visibleMessages.forEach(function (message) {
+                const card = document.createElement('article');
                 card.className = 'bg-white p-4 rounded-2xl border border-slate-100 shadow-sm';
-                const title = document.createElement('p');
-                title.className = 'text-sm font-bold text-slate-800';
-                title.textContent = currentUser.profile.name || 'Anda';
+
+                const header = document.createElement('div');
+                header.className = 'flex items-center gap-3 mb-2';
+
+                const avatarFallback = document.createElement('div');
+                avatarFallback.className = 'w-10 h-10 shrink-0 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-xs';
+                avatarFallback.textContent = (message.user.winner_name || 'P').trim().split(/\\s+/).slice(0, 2).map(function (part) {
+                    return part.charAt(0);
+                }).join('').toUpperCase();
+
+                if (message.user.avatar) {
+                    try {
+                        const avatarUrl = new URL(message.user.avatar);
+                        if (avatarUrl.protocol === 'https:') {
+                            const avatar = document.createElement('img');
+                            avatar.src = avatarUrl.href;
+                            avatar.alt = 'Avatar ' + message.user.winner_name;
+                            avatar.loading = 'lazy';
+                            avatar.referrerPolicy = 'no-referrer';
+                            avatar.className = 'w-10 h-10 shrink-0 rounded-full object-cover bg-slate-100';
+                            avatar.addEventListener('error', function () {
+                                if (avatar.parentNode) avatar.replaceWith(avatarFallback);
+                            }, { once: true });
+                            header.appendChild(avatar);
+                        } else {
+                            header.appendChild(avatarFallback);
+                        }
+                    } catch (error) {
+                        header.appendChild(avatarFallback);
+                    }
+                } else {
+                    header.appendChild(avatarFallback);
+                }
+
+                const identity = document.createElement('div');
+                identity.className = 'min-w-0 flex-1';
+                const name = document.createElement('p');
+                name.className = 'text-sm font-bold text-slate-800 truncate';
+                name.textContent = message.user.winner_name || 'Pengguna';
+                const location = document.createElement('p');
+                location.className = 'text-[11px] text-slate-500';
+                location.textContent = message.user.location || 'Indonesia';
+                identity.append(name, location);
+
+                const time = document.createElement('time');
+                time.className = 'text-[10px] text-slate-400 shrink-0';
+                time.textContent = message.time;
+                time.dateTime = message.time;
+
+                header.append(identity, time);
+
                 const content = document.createElement('p');
-                content.className = 'text-xs text-slate-600 leading-relaxed mt-2';
-                content.textContent = testimonial.content || '';
-                const status = document.createElement('p');
-                status.className = 'text-[10px] text-amber-600 mt-2';
-                status.textContent = testimonial.status || 'pending';
-                card.append(title, content, status);
+                content.className = 'text-xs text-slate-600 leading-relaxed';
+                content.textContent = message.content || '';
+
+                card.append(header, content);
                 list.appendChild(card);
             });
+
+            lastPublicTestimonialsMinute = currentMinute;
+        }
+
+        function updatePublicTestimonialsClock() {
+            const currentMinute = getTestimonialTimeMinutes();
+            const clock = document.getElementById('testimoniSimulationClock');
+            if (clock) clock.textContent = 'Waktu simulasi: ' + formatTestimonialTime(currentMinute);
+
+            if (currentMinute !== lastPublicTestimonialsMinute) {
+                renderPublicTestimonials();
+            }
+        }
+
+        function stopPublicTestimonialsClock() {
+            if (publicTestimonialsInterval) {
+                window.clearInterval(publicTestimonialsInterval);
+                publicTestimonialsInterval = null;
+            }
+        }
+
+        function startPublicTestimonialsClock() {
+            stopPublicTestimonialsClock();
+            updatePublicTestimonialsClock();
+            publicTestimonialsInterval = window.setInterval(updatePublicTestimonialsClock, 1000);
+        }
+
+        async function loadPublicTestimonials() {
+            if (publicTestimonialsLoaded) {
+                renderPublicTestimonials();
+                startPublicTestimonialsClock();
+                return;
+            }
+            if (publicTestimonialsLoadPromise) return publicTestimonialsLoadPromise;
+
+            const list = document.getElementById('testimoniList');
+            if (list) {
+                list.textContent = '';
+                const loading = document.createElement('p');
+                loading.className = 'text-xs text-slate-400';
+                loading.textContent = 'Memuat testimoni pengguna...';
+                list.appendChild(loading);
+            }
+
+            publicTestimonialsLoadPromise = (async function () {
+                try {
+                    const responses = await Promise.all([
+                        fetch(TESTIMONIAL_USERS_URL, {
+                            method: 'GET',
+                            cache: 'default',
+                            headers: { 'Accept': 'application/json' }
+                        }),
+                        fetch(TESTIMONIAL_MESSAGES_URL, {
+                            method: 'GET',
+                            cache: 'default',
+                            headers: { 'Accept': 'application/json' }
+                        })
+                    ]);
+
+                    responses.forEach(function (response) {
+                        if (!response.ok) throw new Error('Gagal memuat JSON testimoni (HTTP ' + response.status + ').');
+                    });
+
+                    const data = await Promise.all(responses.map(function (response) {
+                        return response.json();
+                    }));
+
+                    if (!Array.isArray(data[0]) || !Array.isArray(data[1])) {
+                        throw new Error('Format JSON testimoni harus berupa array.');
+                    }
+
+                    const userMap = new Map();
+                    data[0].forEach(function (user) {
+                        if (user && user.id) userMap.set(String(user.id), user);
+                    });
+
+                    publicTestimonialUsers = data[0];
+                    publicTestimonialMessages = data[1].map(function (message, index) {
+                        if (!message) return null;
+                        const user = userMap.get(String(message.user_testing_id || ''));
+                        const timeMinutes = parseTestimonialTime(message.time);
+                        if (!user || timeMinutes === null) return null;
+
+                        return {
+                            id: String(message.id || ('message-' + index)),
+                            content: String(message.content || ''),
+                            time: formatTestimonialTime(timeMinutes),
+                            timeMinutes: timeMinutes,
+                            originalIndex: index,
+                            user: {
+                                avatar: String(user.avatar || ''),
+                                winner_name: String(user.winner_name || 'Pengguna'),
+                                location: String(user.location || '')
+                            }
+                        };
+                    }).filter(Boolean).sort(function (a, b) {
+                        return a.timeMinutes - b.timeMinutes || a.originalIndex - b.originalIndex;
+                    });
+
+                    publicTestimonialsLoaded = true;
+                    renderPublicTestimonials();
+                    startPublicTestimonialsClock();
+                } catch (error) {
+                    console.error('Gagal memuat testimoni publik:', error);
+                    if (list) {
+                        list.textContent = '';
+                        const errorMessage = document.createElement('p');
+                        errorMessage.className = 'text-xs text-rose-500';
+                        errorMessage.textContent = 'Testimoni belum dapat dimuat. Periksa koneksi internet lalu buka halaman ini kembali.';
+                        list.appendChild(errorMessage);
+                    }
+                    const clock = document.getElementById('testimoniSimulationClock');
+                    if (clock) clock.textContent = 'Waktu simulasi tidak tersedia';
+                } finally {
+                    publicTestimonialsLoadPromise = null;
+                }
+            })();
+
+            return publicTestimonialsLoadPromise;
         }
 
         function setNominal(amount) {
@@ -1568,7 +1752,6 @@
             input.value = '';
             addGamificationReward(50, 100);
             saveStateToLocalStorage();
-            renderTestimonials();
             showToast('Testimoni tersimpan secara lokal! +50 Poin & +100 XP');
         }
 
