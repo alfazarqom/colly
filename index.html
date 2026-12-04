@@ -20,7 +20,6 @@
     body {
       width: 100%;
       height: 100%;
-      min-height: 100%;
       touch-action: pan-x pan-y;
     }
 
@@ -30,13 +29,6 @@
 
     #app-shell {
       height: 100%;
-      min-height: 100%;
-    }
-
-    #screen-splash,
-    #screen-login,
-    #screen-app {
-      min-height: 100%;
     }
     @keyframes fadeIn {
       from { opacity: 0; transform: translate(-50%, -10px); }
@@ -54,10 +46,10 @@
     }
   </style>
 </head>
-<body class="h-full min-h-full w-full bg-slate-900 flex justify-center selection:bg-amber-400 selection:text-slate-950">
+<body class="h-full w-full bg-slate-900 flex justify-center selection:bg-amber-400 selection:text-slate-950">
 
   <!-- Centered App Viewport: maxWidth 500px, flex column -->
-  <div id="app-shell" class="w-full h-full min-h-full max-w-[500px] bg-slate-50 flex flex-col relative shadow-2xl overflow-x-hidden">
+  <div id="app-shell" class="w-full h-full max-w-[500px] bg-slate-50 flex flex-col relative shadow-2xl overflow-x-hidden">
 
     <!-- Global Toast Feedback -->
     <div id="toast-container" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[90%] max-w-[440px] animate-fade-in">
@@ -70,7 +62,7 @@
     <!-- ====================================================================
          SCREEN 1: SPLASH SCREEN
          ==================================================================== -->
-    <div id="screen-splash" class="relative flex-1 flex flex-col justify-between min-h-full bg-slate-950 text-white overflow-hidden">
+    <div id="screen-splash" class="relative flex-1 flex flex-col justify-between bg-slate-950 text-white overflow-hidden">
       <!-- Background Image with Gradient Overlay -->
       <img
         src="https://awsimages.detik.net.id/community/media/visual/2024/07/19/willie-salim-2_34.jpeg?w=1200"
@@ -157,23 +149,32 @@
         </div>
       </main>
 
-      <!-- BottomAction: Masuk -->
-      <div class="relative z-10 p-5 pt-0">
-        <button
-          type="button"
-          onclick="navigateScreen('LoginScreen')"
-          class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-black text-base shadow-xl shadow-amber-500/30 hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2"
-        >
-          <span>Masuk</span>
-          <i data-lucide="arrow-right" class="w-5 h-5"></i>
-        </button>
+      <!-- BottomAction: Splash loading and Masuk -->
+      <div class="relative z-10 p-5 pt-0 space-y-3">
+        <div id="splash-loading" class="flex items-center justify-center gap-2 py-4 text-amber-300" role="status" aria-live="polite">
+          <span class="w-5 h-5 rounded-full border-2 border-amber-300/30 border-t-amber-300 animate-spin"></span>
+          <span class="text-sm font-semibold">Menyiapkan aplikasi...</span>
+        </div>
+        <div id="fullscreen-error" class="hidden rounded-xl border border-rose-400/40 bg-rose-500/15 px-4 py-3 text-center text-xs font-semibold text-rose-200" role="alert">
+          Fullscreen tidak dapat diaktifkan. Silakan coba lagi melalui tombol Masuk.
+        </div>
+        <div id="splash-enter-action" class="hidden">
+          <button
+            type="button"
+            onclick="enterApplication()"
+            class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-slate-950 font-black text-base shadow-xl shadow-amber-500/30 hover:brightness-105 active:scale-[0.98] transition flex items-center justify-center gap-2"
+          >
+            <span>Masuk</span>
+            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+          </button>
+        </div>
       </div>
     </div>
 
     <!-- ====================================================================
          SCREEN 2: LOGIN SCREEN
          ==================================================================== -->
-    <div id="screen-login" class="hidden flex-1 flex flex-col min-h-full bg-slate-50">
+    <div id="screen-login" class="hidden flex-1 flex flex-col bg-slate-50">
       <!-- Header -->
       <header class="p-5 flex items-center justify-between bg-white border-b border-slate-100">
         <button
@@ -249,7 +250,7 @@
     <!-- ====================================================================
          SCREEN 3: APP SCREEN (Dashboard, Cairkan, Testimoni, Video, Profile)
          ==================================================================== -->
-    <div id="screen-app" class="hidden flex-1 flex flex-col min-h-full bg-slate-50">
+    <div id="screen-app" class="hidden flex-1 flex flex-col bg-slate-50">
       <!-- App Header: Logo, notificationBtn, profileBtn -->
       <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/70 px-4 py-3.5 flex items-center justify-between">
         <button
@@ -293,7 +294,7 @@
       </header>
 
       <!-- Scrollable Main Content -->
-      <main class="flex-1 overflow-y-auto px-4 pt-4 pb-28 space-y-5">
+      <main class="flex-1 overflow-y-auto px-4 pt-4 pb-4 space-y-5">
 
         <!-- ==============================================================
              PAGE 1: DASHBOARD PAGE
@@ -552,7 +553,7 @@
            BOTTOM NAVIGATION BAR
            DashboardBtn, cairkanBtn, TesimoniBtn, TestimoniVideoBtn
            ================================================================ -->
-      <nav id="bottom-nav" class="fixed bottom-0 w-full max-w-[500px] z-30 bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 grid grid-cols-4 gap-1"></nav>
+      <nav id="bottom-nav" class="w-full bg-white/95 backdrop-blur-md border-t border-slate-200/80 px-2 py-2 grid grid-cols-4 gap-1"></nav>
     </div>
 
     <!-- ====================================================================
@@ -599,6 +600,69 @@
       videoFilter: 'ALL'
     };
 
+    // Splash and Fullscreen lifecycle
+    let splashTimer = null;
+    let isEnteringFullscreen = false;
+
+    function startSplashSequence() {
+      if (splashTimer) clearTimeout(splashTimer);
+
+      const loading = document.getElementById('splash-loading');
+      const enterAction = document.getElementById('splash-enter-action');
+      const error = document.getElementById('fullscreen-error');
+
+      loading.classList.remove('hidden');
+      enterAction.classList.add('hidden');
+      error.classList.add('hidden');
+
+      splashTimer = setTimeout(() => {
+        if (state.screen !== 'SplashScreen') return;
+        loading.classList.add('hidden');
+        enterAction.classList.remove('hidden');
+        lucide.createIcons();
+        splashTimer = null;
+      }, 5000);
+    }
+
+    async function enterApplication() {
+      if (isEnteringFullscreen || state.screen !== 'SplashScreen') return;
+
+      isEnteringFullscreen = true;
+      const error = document.getElementById('fullscreen-error');
+      error.classList.add('hidden');
+
+      try {
+        if (!document.documentElement.requestFullscreen) {
+          throw new Error('Fullscreen API tidak didukung browser ini.');
+        }
+
+        await document.documentElement.requestFullscreen();
+
+        if (!document.fullscreenElement) {
+          throw new Error('Browser tidak mengaktifkan mode fullscreen.');
+        }
+
+        navigateScreen('LoginScreen');
+      } catch (err) {
+        error.textContent = err && err.message
+          ? err.message
+          : 'Fullscreen gagal diaktifkan. Silakan coba lagi.';
+        error.classList.remove('hidden');
+      } finally {
+        isEnteringFullscreen = false;
+      }
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      if (
+        !document.fullscreenElement &&
+        (state.screen === 'LoginScreen' || state.screen === 'AppScreen')
+      ) {
+        closeBottomSheet();
+        navigateScreen('SplashScreen');
+      }
+    });
+
     // Format IDR Currency
     function formatIDR(amount) {
       return new Intl.NumberFormat('id-ID', {
@@ -639,10 +703,19 @@
 
     // Screen Navigation
     function navigateScreen(screenName) {
+      if (splashTimer) {
+        clearTimeout(splashTimer);
+        splashTimer = null;
+      }
+
       state.screen = screenName;
       document.getElementById('screen-splash').classList.toggle('hidden', screenName !== 'SplashScreen');
       document.getElementById('screen-login').classList.toggle('hidden', screenName !== 'LoginScreen');
       document.getElementById('screen-app').classList.toggle('hidden', screenName !== 'AppScreen');
+
+      if (screenName === 'SplashScreen') {
+        startSplashSequence();
+      }
 
       if (screenName === 'AppScreen') {
         navigatePage(state.page);
@@ -1328,6 +1401,7 @@
 
       updateBalances();
       lucide.createIcons();
+      navigateScreen('SplashScreen');
     });
   </script>
   <script>
