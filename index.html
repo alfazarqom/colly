@@ -900,6 +900,19 @@
                 currentUser.profile.name.trim() && isRekeningComplete());
         }
 
+        function canInteractWithTestimonials() {
+            if (!currentUser || !currentUser.phone) {
+                showToast('Silakan masuk terlebih dahulu untuk berkomentar atau menyukai testimoni.');
+                return false;
+            }
+            if (!isProfileComplete()) {
+                showToast('Lengkapi nama dan seluruh informasi rekening sebelum berkomentar atau menyukai testimoni.');
+                navigateToPage('ProfileSetupPage');
+                return false;
+            }
+            return true;
+        }
+
         function addNotification(title, message, type) {
             if (!currentUser) return;
             if (!Array.isArray(currentUser.notifications)) currentUser.notifications = [];
@@ -1709,10 +1722,7 @@
                 likeButton.setAttribute('aria-label', (isLiked ? 'Batalkan suka' : 'Sukai') + ' testimoni');
                 likeButton.textContent = '♥ ' + (likeState.auto + likeState.likedBy.size) + ' Suka';
                 likeButton.addEventListener('click', function () {
-                    if (!currentUser || !currentUser.phone) {
-                        showToast('Masuk untuk menyukai testimoni.');
-                        return;
-                    }
+                    if (!canInteractWithTestimonials()) return;
                     if (likeState.likedBy.has(userKey)) likeState.likedBy.delete(userKey);
                     else likeState.likedBy.add(userKey);
                     const liked = likeState.likedBy.has(userKey);
@@ -1898,7 +1908,7 @@
 
         function submitTestimoni(event) {
             event.preventDefault();
-            if (!currentUser) return;
+            if (!canInteractWithTestimonials()) return;
             const input = document.getElementById('testimoniInput');
             const content = input.value.trim();
             if (!content) return;
