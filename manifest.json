@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "CairinAja - Aplikasi Rewards & Testimoni",
-  "short_name": "CairinAja",
-  "description": "Platform rewards, pencairan saldo cepat, dan ulasan komunitas terpercaya.",
+  "name": "Willie Salim Giveaway",
+  "short_name": "WSG",
+  "description": "Giveaway, informasi hadiah, dan komunitas Willie Salim.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
