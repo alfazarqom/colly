@@ -4,13 +4,13 @@
     {
       "phone": "6281234567890",
       "profile": {
-        "name": null,
-        "avatar_url": null
+        "name": "Jason",
+        "avatar_url": "https://i.pravatar.cc/300?img=12"
       },
       "bank_account": {
-        "bank_name": null,
-        "bank_account_holder": null,
-        "bank_account_number": null
+        "bank_name": "BCA",
+        "bank_account_holder": "Jason",
+        "bank_account_number": "1234567890"
       },
       "balance": 1250000,
       "points": 1420,
@@ -20,15 +20,172 @@
         "check_in_claimed": false
       },
       "admin_confirmation": {
-        "status": false,
-        "admin_name": null,
-        "admin_note": null
+        "status": true,
+        "admin_name": "Admin Colly",
+        "admin_note": "Akun telah diverifikasi."
       },
-      "withdrawal_history": [],
-      "testimonials": [],
-      "notifications": [],
-      "created_at": null,
-      "updated_at": null
+      "withdrawal_history": [
+        {
+          "id": "WD-001",
+          "date": "2026-12-01T10:30:00Z",
+          "type": "withdrawal",
+          "amount": 250000,
+          "status": "success"
+        },
+        {
+          "id": "WD-002",
+          "date": "2026-12-03T14:15:00Z",
+          "type": "deposit",
+          "amount": 500000,
+          "status": "success"
+        }
+      ],
+      "testimonials": [
+        {
+          "id": "TEST-001",
+          "date": "2026-12-02T08:00:00Z",
+          "category": "REAKSI",
+          "content": "Terima kasih Colly, hadiah sudah saya terima!",
+          "video_url": "https://example.com/videos/testimoni-001.mp4",
+          "status": "approved"
+        }
+      ],
+      "notifications": [
+        {
+          "id": "NOTIF-001",
+          "title": "Penarikan Berhasil",
+          "message": "Penarikan Rp250.000 berhasil diproses.",
+          "date": "2026-12-01T10:35:00Z",
+          "type": "success",
+          "is_read": true
+        }
+      ],
+      "created_at": "2026-11-20T08:00:00Z",
+      "updated_at": "2026-12-05T00:00:00Z"
+    },
+    {
+      "phone": "6289876543210",
+      "profile": {
+        "name": "Sarah",
+        "avatar_url": "https://i.pravatar.cc/300?img=47"
+      },
+      "bank_account": {
+        "bank_name": "BRI",
+        "bank_account_holder": "Sarah Putri",
+        "bank_account_number": "9876543210"
+      },
+      "balance": 875000,
+      "points": 980,
+      "gamification": {
+        "xp": 420,
+        "level": 2,
+        "check_in_claimed": true
+      },
+      "admin_confirmation": {
+        "status": true,
+        "admin_name": "Admin Colly",
+        "admin_note": "Verifikasi rekening berhasil."
+      },
+      "withdrawal_history": [
+        {
+          "id": "WD-003",
+          "date": "2026-12-02T09:00:00Z",
+          "type": "deposit",
+          "amount": 300000,
+          "status": "success"
+        },
+        {
+          "id": "WD-004",
+          "date": "2026-12-04T13:20:00Z",
+          "type": "withdrawal",
+          "amount": 150000,
+          "status": "pending"
+        }
+      ],
+      "testimonials": [
+        {
+          "id": "TEST-002",
+          "date": "2026-12-03T11:00:00Z",
+          "category": "MUTASI",
+          "content": "Proses pencairannya cepat dan mudah.",
+          "video_url": "https://example.com/videos/testimoni-002.mp4",
+          "status": "approved"
+        }
+      ],
+      "notifications": [
+        {
+          "id": "NOTIF-002",
+          "title": "Check-in Berhasil",
+          "message": "Kamu mendapatkan poin dari check-in harian.",
+          "date": "2026-12-04T08:00:00Z",
+          "type": "success",
+          "is_read": true
+        }
+      ],
+      "created_at": "2026-11-22T09:00:00Z",
+      "updated_at": "2026-12-05T00:00:00Z"
+    },
+    {
+      "phone": "6281122233344",
+      "profile": {
+        "name": "Michael",
+        "avatar_url": "https://i.pravatar.cc/300?img= men"
+      },
+      "bank_account": {
+        "bank_name": "BNI",
+        "bank_account_holder": "Michael Tan",
+        "bank_account_number": "1122334455"
+      },
+      "balance": 2150000,
+      "points": 2350,
+      "gamification": {
+        "xp": 1150,
+        "level": 5,
+        "check_in_claimed": false
+      },
+      "admin_confirmation": {
+        "status": false,
+        "admin_name": "Admin Colly",
+        "admin_note": "Menunggu verifikasi rekening."
+      },
+      "withdrawal_history": [
+        {
+          "id": "WD-005",
+          "date": "2026-12-01T15:30:00Z",
+          "type": "deposit",
+          "amount": 1000000,
+          "status": "success"
+        },
+        {
+          "id": "WD-006",
+          "date": "2026-12-04T16:00:00Z",
+          "type": "withdrawal",
+          "amount": 350000,
+          "status": "failed"
+        }
+      ],
+      "testimonials": [
+        {
+          "id": "TEST-003",
+          "date": "2026-12-04T12:00:00Z",
+          "category": "REAKSI",
+          "content": "Pengalaman menggunakan Colly sangat menyenangkan.",
+          "video_url": "https://example.com/videos/testimoni-003.mp4",
+          "status": "pending"
+        }
+      ],
+      "notifications": [
+        {
+          "id": "NOTIF-003",
+          "title": "Verifikasi Rekening",
+          "message": "Silakan tunggu proses verifikasi rekening.",
+          "date": "2026-12-04T16:05:00Z",
+          "type": "info",
+          "is_read": false
+        }
+      ],
+      "created_at": "2026-11-25T10:00:00Z",
+      "updated_at": "2026-12-05T00:00:00Z"
     }
   ]
 }
