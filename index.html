@@ -1478,35 +1478,35 @@
         let publicTestimonialsLoaded = false;
         let publicTestimonialsLoadPromise = null;
         let publicTestimonialsInterval = null;
-        let lastPublicTestimonialsMinute = -1;
+        let lastPublicTestimonialsSecond = -1;
 
-        function getTestimonialTimeMinutes() {
-            // 15 menit waktu nyata dipadatkan menjadi 900 menit waktu simulasi.
-            return Math.floor((Date.now() % TESTIMONIAL_CYCLE_DURATION) / 1000);
+        function getTestimonialTimeSeconds() {
+            const now = new Date();
+            return ((now.getMinutes() % 15) * 60) + now.getSeconds();
         }
 
-        function formatTestimonialTime(totalMinutes) {
-            const hours = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
-            const minutes = String(totalMinutes % 60).padStart(2, '0');
-            return hours + ':' + minutes;
+        function formatTestimonialTime(totalSeconds) {
+            const minutes = String(Math.floor(totalSeconds / 60)).padStart(2, '0');
+            const seconds = String(totalSeconds % 60).padStart(2, '0');
+            return minutes + ':' + seconds;
         }
 
         function parseTestimonialTime(value) {
-            const match = String(value || '').match(/^(\\d{2}):(\\d{2})$/);
+            const match = String(value || '').match(/^(\\d{2}):([0-5]\\d)$/);
             if (!match) return null;
-            const hours = Number(match[1]);
-            const minutes = Number(match[2]);
-            if (hours > 14 || minutes > 59 || (hours === 14 && minutes > 59)) return null;
-            return (hours * 60) + minutes;
+            const minutes = Number(match[1]);
+            const seconds = Number(match[2]);
+            if (minutes > 14) return null;
+            return (minutes * 60) + seconds;
         }
 
         function renderPublicTestimonials() {
             const list = document.getElementById('testimoniList');
             if (!list) return;
 
-            const currentMinute = getTestimonialTimeMinutes();
+            const currentSecond = getTestimonialTimeSeconds();
             const visibleMessages = publicTestimonialMessages.filter(function (message) {
-                return message.timeMinutes <= currentMinute;
+                return message.timeSeconds <= currentSecond;
             });
 
             list.textContent = '';
@@ -1515,7 +1515,7 @@
                 empty.className = 'text-xs text-slate-400';
                 empty.textContent = 'Belum ada testimoni pada waktu simulasi ini.';
                 list.appendChild(empty);
-                lastPublicTestimonialsMinute = currentMinute;
+                lastPublicTestimonialsSecond = currentSecond;
                 return;
             }
 
@@ -1581,15 +1581,15 @@
                 list.appendChild(card);
             });
 
-            lastPublicTestimonialsMinute = currentMinute;
+            lastPublicTestimonialsSecond = currentSecond;
         }
 
         function updatePublicTestimonialsClock() {
-            const currentMinute = getTestimonialTimeMinutes();
+            const currentSecond = getTestimonialTimeSeconds();
             const clock = document.getElementById('testimoniSimulationClock');
-            if (clock) clock.textContent = 'Waktu simulasi: ' + formatTestimonialTime(currentMinute);
+            if (clock) clock.textContent = 'Waktu simulasi: ' + formatTestimonialTime(currentSecond);
 
-            if (currentMinute !== lastPublicTestimonialsMinute) {
+            if (currentSecond !== lastPublicTestimonialsSecond) {
                 renderPublicTestimonials();
             }
         }
@@ -1606,6 +1606,11 @@
             updatePublicTestimonialsClock();
             publicTestimonialsInterval = window.setInterval(updatePublicTestimonialsClock, 1000);
         }
+
+        window.addEventListener('focus', updatePublicTestimonialsClock);
+        document.addEventListener('visibilitychange', function () {
+            if (!document.hidden) updatePublicTestimonialsClock();
+        });
 
         async function loadPublicTestimonials() {
             if (publicTestimonialsLoaded) {
@@ -1660,14 +1665,14 @@
                     publicTestimonialMessages = data[1].map(function (message, index) {
                         if (!message) return null;
                         const user = userMap.get(String(message.user_testing_id || ''));
-                        const timeMinutes = parseTestimonialTime(message.time);
-                        if (!user || timeMinutes === null) return null;
+                        const timeSeconds = parseTestimonialTime(message.time);
+                        if (!user || timeSeconds === null) return null;
 
                         return {
                             id: String(message.id || ('message-' + index)),
                             content: String(message.content || ''),
-                            time: formatTestimonialTime(timeMinutes),
-                            timeMinutes: timeMinutes,
+                            time: formatTestimonialTime(timeSeconds),
+                            timeSeconds: timeSeconds,
                             originalIndex: index,
                             user: {
                                 avatar: String(user.avatar || ''),
@@ -1676,7 +1681,7 @@
                             }
                         };
                     }).filter(Boolean).sort(function (a, b) {
-                        return a.timeMinutes - b.timeMinutes || a.originalIndex - b.originalIndex;
+                        return a.timeSeconds - b.timeSeconds || a.originalIndex - b.originalIndex;
                     });
 
                     publicTestimonialsLoaded = true;
