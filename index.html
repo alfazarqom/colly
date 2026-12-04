@@ -1471,7 +1471,7 @@
 
         const TESTIMONIAL_USERS_URL = 'https://raw.githubusercontent.com/andariasstore/colly-testing/main/user_testing.json';
         const TESTIMONIAL_MESSAGES_URL = 'https://raw.githubusercontent.com/andariasstore/colly-testing/main/user_testing_messages.json';
-        const TESTIMONIAL_CYCLE_DURATION = 15 * 60 * 60 * 1000;
+        const TESTIMONIAL_CYCLE_DURATION = 15 * 60 * 1000;
 
         let publicTestimonialUsers = [];
         let publicTestimonialMessages = [];
@@ -1481,7 +1481,8 @@
         let lastPublicTestimonialsMinute = -1;
 
         function getTestimonialTimeMinutes() {
-            return Math.floor((Date.now() % TESTIMONIAL_CYCLE_DURATION) / 60000);
+            // 15 menit waktu nyata dipadatkan menjadi 900 menit waktu simulasi.
+            return Math.floor((Date.now() % TESTIMONIAL_CYCLE_DURATION) / 1000);
         }
 
         function formatTestimonialTime(totalMinutes) {
