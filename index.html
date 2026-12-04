@@ -1215,7 +1215,7 @@
             const history = currentUser.withdrawal_history || [];
             const rejectedRefs = new Set(history.filter(function (item) { return item.status === 'rejected' && item.reference_id; }).map(function (item) { return item.reference_id; }));
             return history.filter(function (item) {
-                return item.type === 'withdrawal' && item.status === 'pending' && !rejectedRefs.has(item.id);
+                return item.type === 'withdrawal' && item.status === 'pending' && item.timeout_managed === true && item.balance_reserved === true && !rejectedRefs.has(item.id);
             });
         }
 
