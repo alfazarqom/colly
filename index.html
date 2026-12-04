@@ -467,16 +467,17 @@
                     </div>
 
                     <div id="videosState" class="hidden rounded-2xl border border-slate-100 bg-white p-5 text-center text-xs text-slate-500" role="status" aria-live="polite"></div>
-                    <div id="videosList" class="grid grid-cols-1 gap-4"></div>
+                    <div id="videosList" class="grid grid-cols-2 gap-3 sm:gap-4 items-start"></div>
 
-                    <div id="videoPlayerModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 p-4 flex-col items-center justify-center">
-                        <div class="w-full max-w-lg space-y-3">
-                            <div class="flex items-center justify-between gap-3 text-white">
-                                <h3 id="videoPlayerTitle" class="font-bold text-sm truncate">Video Testimoni</h3>
-                                <button type="button" onclick="closeVideoPlayer()" class="shrink-0 rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold">Tutup</button>
+                    <div id="videoPlayerModal" class="hidden fixed inset-0 z-50 bg-black p-3 flex-col items-center justify-center" role="dialog" aria-modal="true" aria-label="Pemutar video testimoni">
+                        <button type="button" onclick="closeVideoPlayer()" class="absolute top-4 right-4 z-10 rounded-full bg-white/15 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm" aria-label="Tutup video">Tutup Video</button>
+                        <div class="w-full max-w-lg flex flex-col items-center gap-2">
+                            <video id="testimonialVideoPlayer" class="w-full max-h-[78vh] rounded-xl bg-black object-contain" playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback" aria-label="Video testimoni"></video>
+                            <div class="w-full flex items-center gap-3 text-xs text-white">
+                                <span id="videoCurrentTime" class="shrink-0 tabular-nums">0:00</span>
+                                <input id="videoSeekBar" type="range" min="0" max="1000" value="0" step="1" class="min-w-0 flex-1 accent-emerald-500" aria-label="Posisi video">
+                                <span id="videoDuration" class="shrink-0 tabular-nums">0:00</span>
                             </div>
-                            <video id="testimonialVideoPlayer" class="w-full max-h-[70vh] rounded-2xl bg-black" controls playsinline preload="metadata"></video>
-                            <p id="videoPlayerCaption" class="text-xs text-slate-200"></p>
                         </div>
                     </div>
                 </div>
@@ -1625,15 +1626,15 @@
                 playButton.addEventListener('click', function () { openVideoPlayer(video); });
 
                 const details = document.createElement('div');
-                details.className = 'p-3.5 space-y-1';
+                details.className = 'p-2.5 sm:p-3 space-y-1 min-w-0';
                 const winner = document.createElement('h3');
-                winner.className = 'font-bold text-sm text-slate-800';
+                winner.className = 'font-bold text-xs sm:text-sm text-slate-800 line-clamp-2';
                 winner.textContent = video.winner_name || 'Pemenang';
                 const meta = document.createElement('p');
-                meta.className = 'text-xs text-slate-500';
+                meta.className = 'text-[10px] sm:text-xs text-slate-500 line-clamp-1';
                 meta.textContent = [video.location, video.category].filter(Boolean).join(' • ');
                 const caption = document.createElement('p');
-                caption.className = 'text-xs text-slate-600 leading-relaxed pt-1';
+                caption.className = 'text-[10px] sm:text-xs text-slate-600 leading-relaxed pt-1 line-clamp-2';
                 caption.textContent = video.caption || '';
 
                 details.append(winner, meta, caption);
@@ -1699,6 +1700,26 @@
             }
         }
 
+        function formatVideoTime(seconds) {
+            if (!Number.isFinite(seconds) || seconds < 0) return '0:00';
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = Math.floor(seconds % 60);
+            return minutes + ':' + String(remainingSeconds).padStart(2, '0');
+        }
+
+        function updateVideoProgress() {
+            const player = document.getElementById('testimonialVideoPlayer');
+            const seekBar = document.getElementById('videoSeekBar');
+            const currentTime = document.getElementById('videoCurrentTime');
+            const duration = document.getElementById('videoDuration');
+            if (!player) return;
+            if (currentTime) currentTime.textContent = formatVideoTime(player.currentTime);
+            if (duration) duration.textContent = formatVideoTime(player.duration);
+            if (seekBar && Number.isFinite(player.duration) && player.duration > 0 && !seekBar.matches(':active')) {
+                seekBar.value = String(Math.round((player.currentTime / player.duration) * 1000));
+            }
+        }
+
         function openVideoPlayer(video) {
             if (!video || !isSafeMediaUrl(video.video_url)) {
                 showToast('Sumber video tidak valid.');
@@ -1707,8 +1728,7 @@
 
             const modal = document.getElementById('videoPlayerModal');
             const player = document.getElementById('testimonialVideoPlayer');
-            const title = document.getElementById('videoPlayerTitle');
-            const caption = document.getElementById('videoPlayerCaption');
+            const seekBar = document.getElementById('videoSeekBar');
             if (!modal || !player) return;
 
             player.pause();
@@ -1716,16 +1736,16 @@
             player.load();
             player.src = video.video_url;
             player.dataset.videoId = video.id;
-            player.dataset.videoTitle = video.winner_name;
-            if (title) title.textContent = video.winner_name || 'Video Testimoni';
-            if (caption) caption.textContent = video.caption || '';
+            player.dataset.videoTitle = video.winner_name || 'Video Testimoni';
+            if (seekBar) seekBar.value = '0';
+            updateVideoProgress();
             modal.classList.remove('hidden');
             modal.classList.add('flex');
 
             const playAttempt = player.play();
             if (playAttempt && typeof playAttempt.catch === 'function') {
                 playAttempt.catch(function () {
-                    showToast('Tekan tombol Play pada video untuk memulai pemutaran.');
+                    // Autoplay may be blocked by browser policy. Tap the video itself to play.
                 });
             }
         }
@@ -1737,6 +1757,7 @@
                 player.pause();
                 player.removeAttribute('src');
                 player.load();
+                delete player.dataset.videoId;
             }
             if (modal) {
                 modal.classList.add('hidden');
@@ -1877,7 +1898,33 @@
         });
 
         const testimonialPlayer = document.getElementById('testimonialVideoPlayer');
-        if (testimonialPlayer) testimonialPlayer.addEventListener('play', rewardForVideoPlayback);
+        if (testimonialPlayer) {
+            testimonialPlayer.controls = false;
+            testimonialPlayer.addEventListener('play', rewardForVideoPlayback);
+            testimonialPlayer.addEventListener('play', function () { testimonialPlayer.setAttribute('data-playing', 'true'); });
+            testimonialPlayer.addEventListener('pause', function () { testimonialPlayer.removeAttribute('data-playing'); });
+            testimonialPlayer.addEventListener('timeupdate', updateVideoProgress);
+            testimonialPlayer.addEventListener('loadedmetadata', updateVideoProgress);
+            testimonialPlayer.addEventListener('durationchange', updateVideoProgress);
+            testimonialPlayer.addEventListener('click', function () {
+                if (testimonialPlayer.paused) {
+                    const attempt = testimonialPlayer.play();
+                    if (attempt && typeof attempt.catch === 'function') attempt.catch(function () {});
+                } else {
+                    testimonialPlayer.pause();
+                }
+            });
+        }
+
+        const videoSeekBar = document.getElementById('videoSeekBar');
+        if (videoSeekBar) {
+            videoSeekBar.addEventListener('input', function () {
+                const player = document.getElementById('testimonialVideoPlayer');
+                if (!player || !Number.isFinite(player.duration) || player.duration <= 0) return;
+                player.currentTime = (Number(videoSeekBar.value) / 1000) * player.duration;
+                updateVideoProgress();
+            });
+        }
 
         syncSaldoAndQuotaUI();
         updateRekeningAndConfirmUI();
