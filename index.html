@@ -627,37 +627,43 @@
         </div>
 
 
-        <!-- Modal informasi dan konfirmasi kepada Admin -->
-        <div id="AdminConfirmModal" class="hidden fixed inset-0 z-50 max-w-[500px] mx-auto bg-slate-900/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
-            <div class="bg-white w-full rounded-3xl p-5 shadow-2xl space-y-4">
-                <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <!-- BottomSheet pilihan kanal Konfirmasi ke Admin -->
+        <div id="AdminConfirmModal" class="hidden fixed inset-0 z-50 max-w-[500px] mx-auto bg-slate-900/55 backdrop-blur-sm flex items-end justify-center" onclick="closeAdminConfirmModal()" role="presentation">
+            <section class="bg-white w-full rounded-t-3xl p-5 pb-7 shadow-2xl space-y-4 animate-[slideUp_180ms_ease-out]" role="dialog" aria-modal="true" aria-labelledby="adminConfirmTitle" onclick="event.stopPropagation()">
+                <div class="flex justify-center">
+                    <span class="w-10 h-1.5 rounded-full bg-slate-200" aria-hidden="true"></span>
+                </div>
+                <div class="flex items-start justify-between gap-3">
                     <div>
-                        <h3 class="font-bold text-slate-900 text-base">Konfirmasi ke Admin</h3>
-                        <p class="text-[11px] text-slate-500">Informasi tindak lanjut akun dan penarikan.</p>
+                        <h3 id="adminConfirmTitle" class="font-bold text-slate-900 text-base">Konfirmasi ke Admin</h3>
+                        <p class="text-xs text-slate-500 mt-1">Pilih kanal untuk menghubungi admin.</p>
                     </div>
-                    <button type="button" onclick="closeAdminConfirmModal()" class="p-1.5 rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200" aria-label="Tutup">
+                    <button type="button" onclick="closeAdminConfirmModal()" class="p-2 -mt-1 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200" aria-label="Tutup">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
                     </button>
                 </div>
-                <div id="adminConfirmMessage" class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 leading-relaxed">
-                    Silakan hubungi admin melalui kanal resmi untuk informasi lebih lanjut.
+                <div class="space-y-3">
+                    <a href="https://web.facebook.com/profile.php?id=100093047418363" target="_blank" rel="noopener noreferrer" onclick="closeAdminConfirmModal()" class="w-full flex items-center gap-3 p-4 rounded-2xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50 active:scale-[0.99] transition-all">
+                        <span class="w-11 h-11 rounded-xl bg-blue-600 text-white flex items-center justify-center text-2xl font-extrabold" aria-hidden="true">f</span>
+                        <span class="flex-1 text-left">
+                            <span class="block text-sm font-bold text-slate-900">Via Facebook Page</span>
+                            <span class="block text-xs text-slate-500 mt-0.5">Kunjungi halaman Facebook admin</span>
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m-1-6L10 14M19 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6"/></svg>
+                    </a>
+                    <a href="https://m.me/100093047418363" target="_blank" rel="noopener noreferrer" onclick="closeAdminConfirmModal()" class="w-full flex items-center gap-3 p-4 rounded-2xl border border-slate-200 hover:border-blue-300 hover:bg-blue-50 active:scale-[0.99] transition-all">
+                        <span class="w-11 h-11 rounded-xl bg-sky-500 text-white flex items-center justify-center" aria-hidden="true">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.145 2 11.257c0 2.91 1.45 5.5 3.72 7.19V22l3.4-1.87c.91.25 1.88.38 2.88.38 5.523 0 10-4.145 10-9.253S17.523 2 12 2zm1 12.45-2.55-2.72-4.97 2.72 5.47-5.8 2.61 2.72 4.91-2.72-5.47 5.8z"/></svg>
+                        </span>
+                        <span class="flex-1 text-left">
+                            <span class="block text-sm font-bold text-slate-900">Via Messenger</span>
+                            <span class="block text-xs text-slate-500 mt-0.5">Kirim pesan langsung kepada admin</span>
+                        </span>
+                        <svg class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M14 3h7v7m-1-6L10 14M19 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h6"/></svg>
+                    </a>
                 </div>
-                <form onsubmit="submitAdminConfirmation(event)" class="space-y-3">
-                    <div>
-                        <label for="adminNamaInput" class="block text-xs font-semibold text-slate-700 mb-1">Nama Anda</label>
-                        <input id="adminNamaInput" type="text" maxlength="80" placeholder="Masukkan nama" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs">
-                    </div>
-                    <div>
-                        <label for="adminCatatanInput" class="block text-xs font-semibold text-slate-700 mb-1">Catatan konfirmasi</label>
-                        <textarea id="adminCatatanInput" rows="3" maxlength="500" placeholder="Tuliskan informasi yang ingin dikonfirmasi kepada admin" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs"></textarea>
-                    </div>
-                    <p class="text-[10px] text-slate-500">Catatan ini hanya disimpan di perangkat Anda. Form ini tidak mengirim pesan dan tidak dapat membuka blokir tanpa verifikasi admin.</p>
-                    <div class="flex gap-2">
-                        <button type="button" onclick="closeAdminConfirmModal()" class="flex-1 py-3 bg-slate-100 text-slate-700 font-bold text-xs rounded-xl">Tutup</button>
-                        <button type="submit" class="flex-1 py-3 bg-emerald-600 text-white font-bold text-xs rounded-xl">Simpan Catatan</button>
-                    </div>
-                </form>
-            </div>
+                <p class="text-[10px] text-slate-400 text-center leading-relaxed">Status konfirmasi akun hanya berubah setelah admin melakukan verifikasi.</p>
+            </section>
         </div>
 
         <!-- Toast Message -->
@@ -1777,39 +1783,17 @@
         }
 
         function openAdminConfirmModal() {
-            const message = document.getElementById('adminConfirmMessage');
-            if (message && currentUser && currentUser.withdrawal_control.blocked) {
-                message.textContent = 'Penarikan akun ini diblokir setelah permintaan sebelumnya ditolak. Hubungi admin melalui kanal resmi yang disediakan aplikasi untuk memperoleh informasi lebih lanjut. Status blokir tidak dapat dibuka dari halaman ini.';
-            } else if (message) {
-                message.textContent = 'Silakan gunakan kanal resmi admin untuk meminta informasi mengenai akun Anda. Pengajuan ini belum diverifikasi oleh admin.';
-            }
-            document.getElementById('AdminConfirmModal').classList.remove('hidden');
+            const bottomSheet = document.getElementById('AdminConfirmModal');
+            if (!bottomSheet) return;
+            bottomSheet.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
         }
 
         function closeAdminConfirmModal() {
-            document.getElementById('AdminConfirmModal').classList.add('hidden');
-        }
-
-        function submitAdminConfirmation(event) {
-            event.preventDefault();
-            if (!currentUser) return;
-            const name = document.getElementById('adminNamaInput').value.trim();
-            const note = document.getElementById('adminCatatanInput').value.trim();
-            if (!name || !note) {
-                showToast('Isi nama dan catatan terlebih dahulu.');
-                return;
-            }
-            currentUser.admin_confirmation = Object.assign({}, currentUser.admin_confirmation, {
-                status: false,
-                admin_name: null,
-                admin_note: note,
-                contact_request_name: name,
-                contact_request_at: new Date().toISOString()
-            });
-            addNotification('Catatan konfirmasi disimpan', 'Catatan tersimpan di perangkat ini dan belum dikirim atau diverifikasi oleh admin.', 'info');
-            saveStateToLocalStorage();
-            closeAdminConfirmModal();
-            showToast('Catatan tersimpan di perangkat. Silakan hubungi admin melalui kanal resmi.');
+            const bottomSheet = document.getElementById('AdminConfirmModal');
+            if (!bottomSheet) return;
+            bottomSheet.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
         }
 
         function updateProfileFromExistingFields() {
