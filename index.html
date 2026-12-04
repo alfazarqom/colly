@@ -843,6 +843,7 @@
                     user.bank_account.bank_account_number = old.rekeningInfo.nomorRekening || null;
                 }
                 writeLocalUsers([user]);
+                localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ phone: phone }));
             } catch (error) {
                 console.warn('Migrasi state lama dilewati:', error);
             }
@@ -1256,9 +1257,12 @@
                 type: 'withdrawal',
                 amount: amount,
                 status: 'pending',
-                method: method
+                method: method,
+                timeout_managed: true,
+                balance_reserved: true
             };
             currentUser.balance -= amount;
+            currentSaldo = currentUser.balance;
             currentUser.withdrawal_history.unshift(request);
             currentUser.updated_at = now;
             addNotification('Penarikan Diproses', 'Permintaan penarikan Rp' + amount.toLocaleString('id-ID') + ' sedang diproses. Silakan menunggu.', 'pending');
@@ -1281,7 +1285,7 @@
             const now = Date.now();
             let changed = false;
             history.forEach(function (request) {
-                if (request.type !== 'withdrawal' || request.status !== 'pending' || rejectedRefs.has(request.id)) return;
+                if (request.type !== 'withdrawal' || request.status !== 'pending' || request.timeout_managed !== true || request.balance_reserved !== true || rejectedRefs.has(request.id)) return;
                 const createdAt = new Date(request.date).getTime();
                 if (!Number.isFinite(createdAt) || now - createdAt < WITHDRAWAL_TIMEOUT) return;
                 const rejectedAt = new Date().toISOString();
@@ -1295,6 +1299,7 @@
                     reason: 'timeout_2_minutes'
                 });
                 currentUser.balance += Number(request.amount) || 0;
+                request.balance_reserved = false;
                 currentUser.withdrawal_control = {
                     blocked: true,
                     blocked_at: rejectedAt,
@@ -1306,6 +1311,7 @@
                 rejectedRefs.add(request.id);
             });
             if (changed) {
+                currentSaldo = Number(currentUser.balance) || 0;
                 currentUser.updated_at = new Date().toISOString();
                 saveStateToLocalStorage();
                 showToast('Penarikan ditolak. Saldo dikembalikan dan penarikan diblokir.');
