@@ -1,0 +1,34 @@
+
+{
+  "users": [
+    {
+      "phone": "6281234567890",
+      "profile": {
+        "name": null,
+        "avatar_url": null
+      },
+      "bank_account": {
+        "bank_name": null,
+        "bank_account_holder": null,
+        "bank_account_number": null
+      },
+      "balance": 1250000,
+      "points": 1420,
+      "gamification": {
+        "xp": 650,
+        "level": 3,
+        "check_in_claimed": false
+      },
+      "admin_confirmation": {
+        "status": false,
+        "admin_name": null,
+        "admin_note": null
+      },
+      "withdrawal_history": [],
+      "testimonials": [],
+      "notifications": [],
+      "created_at": null,
+      "updated_at": null
+    }
+  ]
+}
