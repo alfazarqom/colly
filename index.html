@@ -465,37 +465,17 @@
                         <p class="text-xs text-slate-500 mt-1">Tonton cerita sukses pencairan dari member kami.</p>
                     </div>
 
-                    <div class="space-y-4">
-                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                            <div class="aspect-video bg-slate-900 relative flex items-center justify-center group cursor-pointer" onclick="watchVideo('Cara Cairkan Saldo Pertama Kali')">
-                                <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-                                    <svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M8 5v14l11-7z"/>
-                                    </svg>
-                                </div>
-                                <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-md font-bold">+25 Poin</span>
-                                <span class="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md font-medium">01:24</span>
-                            </div>
-                            <div class="p-3.5">
-                                <h3 class="font-bold text-sm text-slate-800">Cara Cairkan Saldo Pertama Kali</h3>
-                                <p class="text-xs text-slate-500 mt-1">Oleh Budi Santoso • 1.2rb ditonton</p>
-                            </div>
-                        </div>
+                    <div id="videosState" class="hidden rounded-2xl border border-slate-100 bg-white p-5 text-center text-xs text-slate-500" role="status" aria-live="polite"></div>
+                    <div id="videosList" class="grid grid-cols-1 gap-4"></div>
 
-                        <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-                            <div class="aspect-video bg-slate-800 relative flex items-center justify-center group cursor-pointer" onclick="watchVideo('Tips Kumpulkan Poin Harian')">
-                                <div class="w-14 h-14 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform">
-                                    <svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24">
-                                        <path d="M8 5v14l11-7z"/>
-                                    </svg>
-                                </div>
-                                <span class="absolute top-2 left-2 bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-md font-bold">+25 Poin</span>
-                                <span class="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md font-medium">02:10</span>
+                    <div id="videoPlayerModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 p-4 flex-col items-center justify-center">
+                        <div class="w-full max-w-lg space-y-3">
+                            <div class="flex items-center justify-between gap-3 text-white">
+                                <h3 id="videoPlayerTitle" class="font-bold text-sm truncate">Video Testimoni</h3>
+                                <button type="button" onclick="closeVideoPlayer()" class="shrink-0 rounded-xl bg-white/15 px-3 py-2 text-xs font-semibold">Tutup</button>
                             </div>
-                            <div class="p-3.5">
-                                <h3 class="font-bold text-sm text-slate-800">Tips Kumpulkan Poin Harian</h3>
-                                <p class="text-xs text-slate-500 mt-1">Oleh Rina Wijaya • 890 ditonton</p>
-                            </div>
+                            <video id="testimonialVideoPlayer" class="w-full max-h-[70vh] rounded-2xl bg-black" controls playsinline preload="metadata"></video>
+                            <p id="videoPlayerCaption" class="text-xs text-slate-200"></p>
                         </div>
                     </div>
                 </div>
@@ -691,6 +671,7 @@
         const USERS_STORAGE_KEY = 'cairinaja_local_users';
         const SESSION_STORAGE_KEY = 'cairinaja_session';
         const USERS_URL = 'https://raw.githubusercontent.com/alfazarqom/colly/refs/heads/main/users.json';
+        const VIDEOS_URL = 'https://opensheet.elk.sh/1k52TaJtThmP4y1bqyuvZDf1I-IjbWWbGPkLIb6C9qjs/Videos';
         const MAX_SALDO = 20000000;
         const TOTAL_KUOTA_TERPILIH = 10;
         const WITHDRAWAL_TIMEOUT = 120000;
@@ -792,6 +773,7 @@
             user.admin_confirmation = Object.assign({ status: false, admin_name: null, admin_note: null }, source && source.admin_confirmation || {});
             user.withdrawal_history = Array.isArray(source && source.withdrawal_history) ? source.withdrawal_history.slice() : [];
             user.testimonials = Array.isArray(source && source.testimonials) ? source.testimonials.slice() : [];
+            user.video_rewards = Array.isArray(source && source.video_rewards) ? source.video_rewards.slice() : [];
             user.notifications = Array.isArray(source && source.notifications) ? source.notifications.slice() : [];
             user.balance = Number.isFinite(Number(source && source.balance)) ? Number(source.balance) : 0;
             user.points = Number.isFinite(Number(source && source.points)) ? Number(source.points) : 0;
@@ -1047,6 +1029,7 @@
                 activeButton.classList.remove('text-slate-400');
                 activeButton.classList.add('text-emerald-600', 'bg-emerald-50');
             }
+            if (pageId === 'TestiVideoPage') loadTestimonialVideos();
         }
 
         async function handleLogin(event) {
@@ -1572,9 +1555,200 @@
             showToast('Testimoni tersimpan secara lokal! +50 Poin & +100 XP');
         }
 
-        function watchVideo(title) {
+        let testimonialVideos = [];
+        let testimonialVideosLoaded = false;
+        let testimonialVideosLoading = false;
+
+        function setVideosState(message, show) {
+            const state = document.getElementById('videosState');
+            if (!state) return;
+            state.textContent = message || '';
+            state.classList.toggle('hidden', !show);
+        }
+
+        function isSafeMediaUrl(value) {
+            try {
+                const parsed = new URL(String(value || ''), window.location.href);
+                return parsed.protocol === 'https:' || parsed.protocol === 'http:';
+            } catch (error) {
+                return false;
+            }
+        }
+
+        function renderTestimonialVideos() {
+            const list = document.getElementById('videosList');
+            if (!list) return;
+            list.textContent = '';
+
+            if (!testimonialVideos.length) {
+                setVideosState('Belum ada video testimoni yang tersedia.', true);
+                return;
+            }
+
+            setVideosState('', false);
+            testimonialVideos.forEach(function (video) {
+                const card = document.createElement('article');
+                card.className = 'bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden';
+
+                const playButton = document.createElement('button');
+                playButton.type = 'button';
+                playButton.className = 'relative block w-full aspect-video bg-slate-900 text-left overflow-hidden group';
+                playButton.setAttribute('aria-label', 'Putar video ' + (video.winner_name || 'testimoni'));
+
+                const thumbnail = document.createElement('img');
+                thumbnail.className = 'absolute inset-0 w-full h-full object-cover';
+                thumbnail.alt = 'Thumbnail video testimoni ' + (video.winner_name || '');
+                thumbnail.loading = 'lazy';
+                if (isSafeMediaUrl(video.thumbnail_url)) thumbnail.src = video.thumbnail_url;
+                thumbnail.onerror = function () { thumbnail.style.display = 'none'; };
+
+                const playOverlay = document.createElement('span');
+                playOverlay.className = 'absolute inset-0 flex items-center justify-center bg-slate-950/20 group-hover:bg-slate-950/35 transition-colors';
+                playOverlay.innerHTML = '<span class="w-14 h-14 rounded-full bg-white/25 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform"><svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>';
+
+                const reward = document.createElement('span');
+                reward.className = 'absolute top-2 left-2 bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-md font-bold';
+                reward.textContent = '+25 Poin';
+
+                const duration = document.createElement('span');
+                duration.className = 'absolute bottom-2 right-2 bg-black/75 text-white text-[10px] px-2 py-0.5 rounded-md font-medium';
+                duration.textContent = video.duration || '';
+
+                playButton.append(thumbnail, playOverlay, reward, duration);
+                playButton.addEventListener('click', function () { openVideoPlayer(video); });
+
+                const details = document.createElement('div');
+                details.className = 'p-3.5 space-y-1';
+                const winner = document.createElement('h3');
+                winner.className = 'font-bold text-sm text-slate-800';
+                winner.textContent = video.winner_name || 'Pemenang';
+                const meta = document.createElement('p');
+                meta.className = 'text-xs text-slate-500';
+                meta.textContent = [video.location, video.category].filter(Boolean).join(' • ');
+                const caption = document.createElement('p');
+                caption.className = 'text-xs text-slate-600 leading-relaxed pt-1';
+                caption.textContent = video.caption || '';
+
+                details.append(winner, meta, caption);
+                card.append(playButton, details);
+                list.appendChild(card);
+            });
+        }
+
+        async function loadTestimonialVideos(forceRefresh) {
+            if (testimonialVideosLoading) return;
+            if (testimonialVideosLoaded && !forceRefresh) {
+                renderTestimonialVideos();
+                return;
+            }
+
+            testimonialVideosLoading = true;
+            setVideosState('Memuat video testimoni...', true);
+            const list = document.getElementById('videosList');
+            if (list) list.textContent = '';
+
+            try {
+                const response = await fetch(VIDEOS_URL, {
+                    method: 'GET',
+                    cache: 'no-store',
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!response.ok) throw new Error('OpenSheet gagal (HTTP ' + response.status + ').');
+
+                const data = await response.json();
+                if (!Array.isArray(data)) throw new Error('Format data Videos harus berupa array JSON.');
+
+                testimonialVideos = data.filter(function (item) {
+                    return item && isSafeMediaUrl(item.video_url);
+                }).map(function (item) {
+                    return {
+                        id: String(item.id || item.video_url),
+                        winner_name: String(item.winner_name || 'Pemenang'),
+                        location: String(item.location || ''),
+                        category: String(item.category || ''),
+                        video_url: String(item.video_url),
+                        thumbnail_url: isSafeMediaUrl(item.thumbnail_url) ? String(item.thumbnail_url) : '',
+                        duration: String(item.duration || ''),
+                        caption: String(item.caption || '')
+                    };
+                });
+
+                testimonialVideosLoaded = true;
+                renderTestimonialVideos();
+                if (!testimonialVideos.length) setVideosState('Data tersedia, tetapi belum ada video dengan URL yang valid.', true);
+            } catch (error) {
+                console.error('Gagal memuat video testimoni:', error);
+                setVideosState('Video gagal dimuat. Periksa koneksi lalu coba lagi.', true);
+                if (list) {
+                    const retry = document.createElement('button');
+                    retry.type = 'button';
+                    retry.className = 'mt-3 px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold';
+                    retry.textContent = 'Coba Lagi';
+                    retry.addEventListener('click', function () { loadTestimonialVideos(true); });
+                    document.getElementById('videosState').appendChild(retry);
+                }
+            } finally {
+                testimonialVideosLoading = false;
+            }
+        }
+
+        function openVideoPlayer(video) {
+            if (!video || !isSafeMediaUrl(video.video_url)) {
+                showToast('Sumber video tidak valid.');
+                return;
+            }
+
+            const modal = document.getElementById('videoPlayerModal');
+            const player = document.getElementById('testimonialVideoPlayer');
+            const title = document.getElementById('videoPlayerTitle');
+            const caption = document.getElementById('videoPlayerCaption');
+            if (!modal || !player) return;
+
+            player.pause();
+            player.removeAttribute('src');
+            player.load();
+            player.src = video.video_url;
+            player.dataset.videoId = video.id;
+            player.dataset.videoTitle = video.winner_name;
+            if (title) title.textContent = video.winner_name || 'Video Testimoni';
+            if (caption) caption.textContent = video.caption || '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            const playAttempt = player.play();
+            if (playAttempt && typeof playAttempt.catch === 'function') {
+                playAttempt.catch(function () {
+                    showToast('Tekan tombol Play pada video untuk memulai pemutaran.');
+                });
+            }
+        }
+
+        function closeVideoPlayer() {
+            const modal = document.getElementById('videoPlayerModal');
+            const player = document.getElementById('testimonialVideoPlayer');
+            if (player) {
+                player.pause();
+                player.removeAttribute('src');
+                player.load();
+            }
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        }
+
+        function rewardForVideoPlayback() {
+            const player = document.getElementById('testimonialVideoPlayer');
+            if (!player || !currentUser) return;
+            const videoId = player.dataset.videoId;
+            if (!videoId) return;
+
+            if (!Array.isArray(currentUser.video_rewards)) currentUser.video_rewards = [];
+            if (currentUser.video_rewards.includes(videoId)) return;
+
+            currentUser.video_rewards.push(videoId);
             addGamificationReward(25, 50);
-            showToast('Menonton "' + title + '" (+25 Poin & +50 XP)');
+            showToast('Video dimulai: +25 Poin & +50 XP');
         }
 
         function copyReferral() {
@@ -1673,6 +1847,9 @@
                 scheduleWithdrawalTimeouts();
             }
         });
+
+        const testimonialPlayer = document.getElementById('testimonialVideoPlayer');
+        if (testimonialPlayer) testimonialPlayer.addEventListener('play', rewardForVideoPlayback);
 
         syncSaldoAndQuotaUI();
         updateRekeningAndConfirmUI();
