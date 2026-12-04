@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>CairinAja - Aplikasi Rewards & Testimoni</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -18,6 +18,7 @@
             padding: 0;
             height: 100%;
             -webkit-tap-highlight-color: transparent;
+            touch-action: pan-x pan-y;
         }
         /* Custom scrollbar for scrollable content */
         .custom-scroll::-webkit-scrollbar {
@@ -1839,5 +1840,40 @@
         updateRekeningAndConfirmUI();
         initializeApp();
     </script>
+
+    <script>
+        // Best-effort zoom prevention while preserving normal page scrolling.
+        (function () {
+            var lastTouchEnd = 0;
+            var interactiveSelector = 'a, button, input, select, textarea, label, video, audio, [role="button"], [contenteditable="true"]';
+
+            function preventGestureZoom(event) {
+                if (event.cancelable) event.preventDefault();
+            }
+
+            document.addEventListener('gesturestart', preventGestureZoom, { passive: false });
+            document.addEventListener('gesturechange', preventGestureZoom, { passive: false });
+            document.addEventListener('gestureend', preventGestureZoom, { passive: false });
+
+            document.addEventListener('touchend', function (event) {
+                var target = event.target;
+                if (target && target.closest && target.closest(interactiveSelector)) {
+                    lastTouchEnd = event.timeStamp;
+                    return;
+                }
+
+                var now = event.timeStamp;
+                if (now - lastTouchEnd <= 300) {
+                    if (event.cancelable) event.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, { passive: false });
+
+            document.addEventListener('wheel', function (event) {
+                if (event.ctrlKey && event.cancelable) event.preventDefault();
+            }, { passive: false });
+        })();
+    </script>
+
 </body>
 </html>
