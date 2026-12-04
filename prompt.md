@@ -1,220 +1,479 @@
 # PROMPT.md — Colly / Giveaway Willie Salim
 
-> Sumber spesifikasi: `App.json` versi 2.6 pada branch `main`.
-> Dokumen ini adalah prompt implementasi aplikasi. Nilai contoh di `App.json` tidak boleh dianggap sebagai data transaksi atau bukti pemenang sungguhan.
+> **Dokumen:** Master prompt implementasi aplikasi web HTML statis.
+> **Sumber UI:** `App.json` versi 2.6 pada branch `main`.
+> **Sumber data:** Lima endpoint GET Google Sheets melalui OpenSheet yang tercantum pada Bagian 6.
+> **Status data:** Pengguna menyatakan data Google Sheets adalah data resmi dan telah diverifikasi.
+> **Tujuan dokumen:** Menjadi instruksi implementasi aplikasi. Jangan mengubah `App.json` kecuali diminta secara terpisah.
+
+---
 
 ## 1. Peran dan tujuan
 
-Bertindak sebagai senior React engineer, UI/UX designer, dan application architect. Bangun aplikasi web mobile-first berdasarkan struktur layar dan komponen pada `App.json`.
+Bertindak sebagai senior frontend engineer, UI/UX designer, dan application architect. Bangun aplikasi **Giveaway Willie Salim** sebagai aplikasi web statis berdasarkan struktur layar pada `App.json` versi 2.6 dan keputusan requirement dalam dokumen ini.
 
-Nama aplikasi pada spesifikasi: **Giveaway Willie Salim**.
+Aplikasi harus dapat dijalankan sebagai static site tanpa server aplikasi khusus. Gunakan:
 
-Tujuan implementasi adalah menyediakan antarmuka informasi giveaway, dashboard, pengajuan klaim hadiah, riwayat pencairan, galeri testimoni video, dan profil pengguna. Jangan menyatakan aplikasi ini resmi, berafiliasi, atau mendapat persetujuan dari Willie Salim maupun pihak lain kecuali bukti otorisasi resmi memang disediakan oleh pemilik proyek.
+- HTML5 semantik.
+- CSS3.
+- Vanilla JavaScript (ES6+).
+- Fetch API untuk membaca data GET.
+- Browser `localStorage` hanya untuk data lokal yang secara eksplisit diizinkan dalam dokumen ini.
 
-## 2. Aturan utama dan batasan kejujuran
+**Jangan gunakan React, JSX, Vue, Angular, Next.js, atau framework frontend lain.** Jangan menambahkan build step atau dependency yang tidak diperlukan. Jika repository sudah memiliki pola static HTML yang relevan, pertahankan dan sesuaikan secara minimal.
 
-1. Jangan membuat, mengarang, atau memalsukan pemenang, transaksi, bukti transfer, nomor resi, testimoni, video, statistik pencairan, kuota, atau klaim pembayaran.
-2. Semua data contoh dalam `App.json` (termasuk nominal Rp20.000.000, total Rp200.000.000, nama, tanggal, metode transfer, dan nomor transaksi) wajib diperlakukan sebagai **placeholder/demo** sampai tersedia sumber data backend yang sah dan dapat diverifikasi.
-3. Jika data masih statis, tampilkan label yang jelas seperti **Data Demo** atau gunakan empty state. Jangan menyajikannya seolah-olah transaksi atau penerima hadiah nyata.
-4. Jangan menggunakan foto, logo, nama, atau identitas pihak ketiga untuk menyiratkan dukungan/afiliasi tanpa izin. Jika hak penggunaan aset belum dikonfirmasi, gunakan placeholder visual yang netral.
-5. Jangan meminta password, PIN, OTP, CVV, akses akun bank/e-wallet, atau biaya administrasi untuk mengklaim hadiah.
-6. Formulir klaim hanya boleh digunakan dalam program yang sah dan telah diverifikasi. Jelaskan tujuan pengumpulan data, dasar pemrosesan, masa penyimpanan, dan kanal bantuan sebelum pengguna mengirim data.
-7. Jangan menyimpan nomor rekening, nomor WhatsApp, atau data keuangan di `localStorage`, `sessionStorage`, URL, log, atau analytics. Kirim hanya melalui backend aman setelah kontrak API dan mekanisme perlindungan data disediakan.
-8. Jangan membuat status pencairan otomatis menjadi berhasil. Status harus berasal dari sumber backend yang berwenang.
-9. Jangan mengarang endpoint, kredensial, database, atau integrasi pembayaran. Jika belum tersedia, buat UI dengan mock data yang diberi label demo dan jelaskan batasannya.
-10. Jangan menghapus atau mengubah struktur bisnis yang dinyatakan dalam `App.json` tanpa alasan teknis yang dijelaskan.
+Tujuan aplikasi:
+- Splash screen dan login nomor telepon.
+- Dashboard ringkasan giveaway dan riwayat transaksi.
+- Form pengajuan pencairan.
+- Galeri testimoni teks.
+- Galeri video.
+- Profil pengguna yang dapat diedit.
+- Panel notifikasi di dalam aplikasi.
 
-## 3. Teknologi dan layout
+Jangan menyatakan aplikasi berafiliasi, disponsori, atau memperoleh persetujuan dari Willie Salim maupun pihak lain kecuali bukti otorisasi resmi tersedia. Data yang dinyatakan resmi oleh pemilik proyek tidak dengan sendirinya membuktikan afiliasi atau endorsement pihak ketiga.
 
-- Framework: React.
-- Buat antarmuka responsif dengan pendekatan mobile-first.
-- Lebar konten utama maksimum 500px dan berada di tengah pada layar desktop.
-- Layout utama menggunakan kolom vertikal, lebar 100%, dan tinggi minimum mengikuti viewport.
-- Konten halaman dapat di-scroll; header dan navigasi harus tetap mudah diakses.
-- Gunakan komponen reusable dan pemisahan tanggung jawab yang jelas.
-- Pertahankan kompatibilitas dengan struktur repository yang sudah ada. Periksa konfigurasi dan dependensi sebelum memilih tooling atau mengubah file proyek.
-- Jangan menambahkan framework, library, backend, atau layanan eksternal baru tanpa kebutuhan yang jelas.
+## 2. Aturan implementasi utama
 
-## 4. Alur aplikasi dan autentikasi
+1. Jadikan `App.json` v2.6 sebagai referensi struktur UI dan navigasi, tetapi ikuti keputusan final pada prompt ini jika terdapat perbedaan.
+2. Jangan membuat data pemenang, transaksi, nominal, tanggal, testimoni, video, notifikasi, atau statistik sendiri.
+3. Data untuk Dashboard, Transaction, Testimonials, Notifications, dan Videos harus dibaca dari endpoint GET yang ditetapkan pada Bagian 6.
+4. Perlakukan data dari kelima sheet tersebut sebagai **data resmi** sesuai konfirmasi pemilik proyek. Jangan menambahkan label DEMO pada data yang berhasil dimuat dari endpoint tersebut.
+5. Jangan mengganti, mengisi, atau melengkapi field API dengan nilai rekaan. Jika suatu field kosong atau tidak tersedia, sembunyikan bagian yang bergantung padanya atau tampilkan placeholder/empty state yang jujur.
+6. Jangan mengubah data API di sisi klien untuk membuat klaim pembayaran atau status pemenang terlihat lebih baik. Normalisasi hanya untuk kebutuhan format dan tampilan.
+7. Jangan mengklaim pengajuan pencairan berhasil karena saat ini hanya tersedia endpoint GET. Tidak ada endpoint POST/PUT untuk mengirim pengajuan.
+8. Jangan meminta password, PIN, OTP, CVV, kredensial bank/e-wallet, atau biaya administrasi untuk mengklaim hadiah.
+9. Jangan menyimpan nomor rekening, nomor akun e-wallet, nomor WhatsApp, PIN, OTP, password, token autentikasi, atau data finansial di `localStorage`, `sessionStorage`, URL, console, atau analytics.
+10. Jangan mengarang endpoint, backend, database, sistem pembayaran, mekanisme autentikasi server, atau hak akses admin.
+11. Jangan membuat upload video. Fitur upload pada `App.json` dihapus dari implementasi sesuai keputusan pengguna.
+12. Jangan menambahkan halaman, fitur, atau interaksi di luar requirement kecuali benar-benar diperlukan untuk fungsi dasar dan tidak mengubah alur bisnis.
 
-### 4.1 SplashScreen
+## 3. Teknologi, struktur file, dan layout
 
-- Tampilkan identitas aplikasi dan badge **100% Tanpa Potongan** hanya jika klaim tersebut telah diverifikasi dan disetujui pemilik program. Jika belum, jangan tampilkan sebagai fakta.
-- Tampilkan ringkasan total, count bar, serta ringkasan pencairan hari ini hanya dari data sah. Untuk mode demo, beri label Data Demo.
-- Sediakan tombol **Masuk** menuju LoginScreen.
-- Background image dari `App.json` adalah referensi, bukan izin penggunaan. Gunakan hanya jika hak penggunaannya telah dipastikan; selain itu gunakan visual netral.
+### 3.1 Teknologi
 
-### 4.2 LoginScreen
+- HTML5, CSS3, Vanilla JavaScript.
+- Gunakan Fetch API untuk request HTTP GET.
+- Tidak menggunakan React atau framework frontend.
+- Tidak memerlukan backend aplikasi untuk menampilkan data GET.
+- Jangan menambahkan library eksternal jika dapat diselesaikan dengan browser API standar.
+- Jika memakai icon, prioritaskan inline SVG sederhana atau karakter/icon yang tersedia tanpa dependency tambahan.
 
-- Sediakan input nomor telepon bertipe `tel` dan validasi input.
-- Tombol **Masuk** memvalidasi nomor telepon dan menjalankan alur autentikasi yang benar.
-- Sesuai requirement aplikasi, setelah login berhasil nomor telepon dapat disimpan di `localStorage` untuk mengenali sesi/perangkat dan melakukan autologin pada kunjungan berikutnya.
-- Saat data sesi valid ditemukan, lewati LoginScreen dan arahkan pengguna langsung ke AppScreen.
-- Jangan menyimpan password, OTP, token sensitif, data rekening, atau informasi keuangan di `localStorage`.
-- Nomor telepon saja bukan bukti autentikasi. Untuk produksi, implementasikan verifikasi OTP atau mekanisme autentikasi aman melalui backend. Jika backend belum tersedia, tandai login sebagai mode demo dan jangan mengklaim identitas pengguna telah terverifikasi.
-- Sediakan mekanisme logout yang membersihkan data sesi lokal.
+### 3.2 Struktur proyek
 
-### 4.3 AppScreen
+Periksa struktur repository terlebih dahulu. Pertahankan struktur yang sudah ada bila sesuai. Jika belum tersedia struktur yang layak, gunakan struktur sederhana seperti:
 
-Struktur:
-- Header: Logo, notification button, profile button.
-- Content: halaman aktif.
-- BottomNav: Dashboard, Cairkan, Testimoni, Testimoni Video.
+```text
+/
+├── index.html
+├── assets/
+│   ├── css/
+│   │   └── style.css
+│   ├── js/
+│   │   ├── api.js
+│   │   ├── storage.js
+│   │   ├── app.js
+│   │   └── components.js
+│   └── images/
+└── prompt.md
+```
 
-Navigasi harus bekerja dan mempertahankan state halaman dengan benar. Tombol profil membuka ProfilePage.
+Struktur di atas adalah rekomendasi, bukan kewajiban untuk memecah file jika repository atau kebutuhan deployment lebih cocok menggunakan satu `index.html`. Pastikan hasil dapat di-host sebagai static site (termasuk GitHub Pages) dan gunakan relative paths untuk aset lokal. Jangan mengasumsikan aplikasi berjalan di domain root.
 
-## 5. Detail halaman
+### 3.3 Layout dan responsivitas
 
-### 5.1 DashboardPage
+- Mobile-first.
+- Lebar aplikasi 100% dengan `max-width: 500px`, berada di tengah pada layar lebar.
+- Tinggi minimum mengikuti viewport.
+- Gunakan layout kolom vertikal.
+- Pastikan halaman nyaman pada viewport 320px sampai desktop.
+- Hindari horizontal overflow.
+- Gunakan semantic HTML, label form, focus state, keyboard navigation, dan tap target yang nyaman.
+- Bottom navigation berada pada shell aplikasi sesuai struktur `App.json`; pastikan konten tidak tertutup navigasi.
 
-Buat bagian berikut sesuai urutan:
+## 4. Arsitektur layar dan navigasi
+
+Struktur utama:
+
+- `SplashScreen`
+- `LoginScreen`
+- `AppScreen`
+  - Header: Logo, NotificationButton, ProfileButton.
+  - Content: satu halaman aktif.
+  - BottomNav: Dashboard, Cairkan, Testimoni, Testimoni Video.
+- `StandaloneScreen`: siapkan struktur reusable, tetapi jangan tampilkan atau aktifkan sampai ada kebutuhan yang ditentukan.
+- `BottomSheet`: siapkan struktur reusable, tetapi jangan tampilkan atau aktifkan sampai ada kebutuhan yang ditentukan.
+
+Halaman dalam AppScreen:
+1. `DashboardPage`
+2. `CairkanPage`
+3. `TestimoniPage`
+4. `TestiVideoPage`
+5. `ProfilePage`
+
+Aturan navigasi:
+- BottomNav berpindah di antara Dashboard, Cairkan, Testimoni, dan Testimoni Video.
+- ProfileButton membuka ProfilePage.
+- Sediakan cara kembali dari ProfilePage ke halaman aplikasi sebelumnya atau Dashboard.
+- NotificationButton membuka dan menutup NotificationPanel tanpa berpindah halaman.
+- Navigasi harus bekerja pada refresh dan direct hosting; jangan bergantung pada konfigurasi server-side routing.
+- Gunakan satu state navigasi yang konsisten. Jangan membuat beberapa halaman aktif sekaligus.
+
+## 5. Detail layar dan fitur
+
+### 5.1 SplashScreen
+
+- Tampilkan nama aplikasi.
+- Tampilkan badge/tagline dari data Dashboard jika field tersedia.
+- Tampilkan ringkasan total dan informasi pencairan yang berasal dari endpoint Dashboard.
+- Sediakan tombol **Masuk**.
+- Jika pengguna memiliki sesi lokal yang valid menurut aturan Bagian 7, lewati LoginScreen dan arahkan ke AppScreen.
+- Background image dari `App.json` hanya boleh digunakan jika aset dapat diakses dan hak penggunaannya telah dipastikan. Jika tidak, gunakan background netral. Jangan mengandalkan URL gambar eksternal yang tidak stabil.
+
+### 5.2 LoginScreen
+
+- Sediakan input nomor telepon dengan `type="tel"`, `inputmode="tel"`, dan label yang jelas.
+- Validasi nomor telepon secara wajar tanpa mengubah angka awal.
+- Tombol **Masuk** menyimpan nomor telepon untuk pengenalan sesi lokal dan mengarahkan pengguna ke AppScreen.
+- Simpan nomor telepon hanya sesuai keputusan autologin pengguna. Jangan menyimpan password, OTP, token, atau data finansial.
+- Jelaskan secara internal dalam kode/dokumentasi bahwa login nomor telepon lokal ini **bukan autentikasi identitas di server**. Jangan mengklaim nomor telepon telah diverifikasi.
+- Jika data sesi rusak atau tidak valid, bersihkan sesi dan tampilkan LoginScreen.
+- Logout harus menghapus sesi login lokal.
+
+### 5.3 DashboardPage
+
+Gunakan data dari endpoint `Dashboard` dan `Transaction`.
 
 **TotalBalanceSection**
-- Total hadiah, badge, progress, jumlah dicairkan, dan sisa dana.
-- Tombol **Tarik Dana Hadiah** menuju CairkanPage.
-- Semua angka harus berasal dari data yang terverifikasi; data statis hanya boleh muncul sebagai demo.
+- Tampilkan total saldo, total disalurkan, sisa saldo, progress, dan nominal hadiah berdasarkan field aktual dari Dashboard.
+- Tampilkan tagline/badge jika tersedia.
+- Progress bar harus dihitung atau dipetakan secara konsisten dari nilai API. Batasi nilai visual antara 0–100 tanpa mengubah data sumber.
+- Tombol **Tarik Dana Hadiah** membuka CairkanPage.
 
 **WinnerAnnouncementSection**
-- Badge, kuota, judul, dan deskripsi pengumuman.
-- Jangan menyebut daftar atau kuota penerima sebagai fakta jika belum ada data resmi.
+- Pertahankan komponen pengumuman dan kuota dari desain `App.json` jika data yang dibutuhkan tersedia.
+- Jangan menambah klaim kuota atau status pemenang yang tidak bersumber dari data resmi.
 
 **WinnerInfoBannerSection**
-- Informasi langkah klaim dan nominal hadiah.
-- Tombol/tautan menuju CairkanPage.
-- Hindari bahasa yang memberi kesan pengguna sudah pasti menang sebelum statusnya diverifikasi.
+- Tampilkan informasi nominal dan petunjuk pengajuan hanya jika field sumber tersedia.
+- Tombol menuju CairkanPage.
+- Jangan menyatakan pengguna tertentu telah menang tanpa status yang secara eksplisit mendukung klaim tersebut.
 
 **DisbursementHistorySection**
-- Tampilkan riwayat pencairan dari sumber backend yang berwenang.
-- Sediakan pencarian berdasarkan nama, metode, atau nomor referensi yang aman ditampilkan.
-- Setiap item dapat membuka ReceiptModal jika data bukti tersedia dan telah diverifikasi.
-- Tampilkan status secara eksplisit, misalnya Menunggu, Diproses, Berhasil, atau Gagal, sesuai status backend.
-- Jangan membuat bukti transaksi atau nomor resi palsu. Jangan tampilkan nomor rekening/telepon lengkap.
+- Ambil data dari endpoint `Transaction`.
+- Tampilkan nama pemenang, metode, empat digit terakhir akun, nominal, status, tanggal, dan ID transaksi sesuai field yang tersedia.
+- Sediakan pencarian berdasarkan nama, metode, dan ID transaksi.
+- Jangan tampilkan nomor rekening atau akun lengkap.
+- Pemetaan status tampilan:
+  - `paid` → **Cair**
+  - Status lain → tampilkan label yang sesuai berdasarkan nilai aktual; jangan otomatis mengubah status lain menjadi berhasil.
+- Jika tidak ada data, tampilkan empty state.
+- Jika request gagal, tampilkan error state dan tombol coba lagi.
+- ReceiptModal hanya boleh tersedia bila API kelak menyediakan URL atau data bukti yang benar-benar valid. Jangan membuat bukti transfer atau modal bukti palsu.
 
-### 5.2 CairkanPage
+### 5.4 CairkanPage
 
-Buat halaman pengajuan klaim dengan:
-- Banner informasi program dan nominal hadiah.
-- Form berjudul **Formulir Pencairan Hadiah**.
-- Field nama lengkap sesuai rekening.
-- Pilihan tujuan transfer yang dikelompokkan:
-  - E-Wallet: DANA, GoPay, OVO, ShopeePay, LinkAja.
-  - Transfer Bank: BCA, BRI, Mandiri, BNI, BSI, SeaBank.
-- Field nomor rekening/nomor akun tujuan.
-- Field nomor WhatsApp konfirmasi.
-- Tombol **Ajukan Pencairan Sekarang**.
+Buat form UI sesuai `App.json` dengan field:
 
-Validasi:
-- Semua field wajib diisi sesuai ketentuan program.
-- Validasi nomor telepon dan nomor rekening tanpa mengubah atau menghilangkan digit awal.
-- Tampilkan ringkasan dan persetujuan pengguna sebelum pengiriman.
-- Sertakan pemberitahuan privasi dan tujuan penggunaan data.
-- Cegah pengiriman ganda dan tampilkan loading, sukses, serta error state.
-- Jangan mengirim atau menyimpan data ke layanan eksternal yang belum dikonfigurasi dan diverifikasi.
-- Dalam mode tanpa backend, tampilkan bahwa pengajuan belum benar-benar dikirim.
+- Nama lengkap sesuai rekening.
+- Metode pencairan, dikelompokkan:
+  - E-wallet: DANA, GoPay, OVO, ShopeePay, LinkAja.
+  - Bank: BCA, BRI, Mandiri, BNI, BSI, SeaBank.
+- Nomor rekening/nomor akun tujuan.
+- Nomor WhatsApp.
 
-### 5.3 TestimoniPage
+Ketentuan input:
+- Nomor rekening/akun gunakan `type="text"` dan `inputmode="numeric"`, bukan `type="number"`, agar angka nol di depan tidak hilang.
+- Nomor WhatsApp gunakan input telepon dan validasi yang sesuai.
+- Jangan menampilkan nilai form sensitif ke console atau URL.
+- Jangan menyimpan data form ke browser storage.
+- Tampilkan penjelasan tujuan pengumpulan data dan peringatan agar pengguna tidak pernah memberikan PIN, OTP, password, atau kredensial akun.
+- Tombol **Ajukan Pencairan Sekarang** hanya boleh melakukan validasi sisi klien dan menampilkan informasi bahwa pengiriman belum tersedia.
+- Karena belum ada endpoint POST/submit yang ditentukan, jangan mengirim data ke endpoint GET, jangan berpura-pura mengirim, dan jangan menampilkan status “berhasil diajukan”.
+- Siapkan service boundary untuk integrasi submit di masa mendatang, tetapi jangan mengarang URL atau payload API.
 
-Di `App.json`, konten `TestimoniPage` saat ini berisi struktur form klaim yang hampir sama dengan `CairkanPage`. Ini merupakan duplikasi/ketidaksesuaian spesifikasi.
+### 5.5 TestimoniPage
 
-Penanganan:
-- Jangan menggandakan form pencairan pada halaman Testimoni.
-- Jadikan halaman ini sebagai halaman testimoni teks hanya jika tersedia testimoni asli, izin publikasi, dan sumber yang dapat diverifikasi.
-- Jika belum ada konten sah, tampilkan empty state yang jujur.
-- Jangan mengarang kutipan, identitas, foto, atau cerita penerima hadiah.
+- Halaman ini adalah **galeri testimoni teks dari para pemenang**.
+- Jangan menampilkan form pencairan pada halaman ini.
+- Ambil data dari endpoint `Testimonials`.
+- Setiap card dapat menampilkan nama pemenang, lokasi, isi testimoni, dan tanggal sesuai field API.
+- Jangan menambah foto atau identitas lain yang tidak tersedia di API.
+- Jangan membuat, memperbaiki, atau menulis ulang isi testimoni.
+- Jika response kosong, tampilkan empty state.
+- Jika request gagal, tampilkan error state dan tombol coba lagi.
 
-### 5.4 TestiVideoPage
+### 5.6 TestiVideoPage
 
-- Judul: **Galeri Testi Video Resmi** hanya boleh digunakan jika video dan status resminya telah diverifikasi. Jika belum, gunakan judul netral **Galeri Video**.
-- Deskripsi: rekaman video pemenang hanya jika benar-benar tersedia dan telah mendapat izin publikasi.
-- Sediakan filter ALL, REAKSI, dan MUTASI.
-- Kategori video: REAKSI dan MUTASI.
-- Setiap item dapat memuat nama publik yang telah mendapat izin, lokasi umum, metode pembayaran bila relevan, kategori, durasi, nominal, tanggal, dan caption.
-- Jangan mengarang video atau metadata. Jika belum ada aset, tampilkan empty state.
-- Form upload/admin tidak boleh diasumsikan tersedia untuk pengguna umum hanya karena field upload tercantum pada `App.json`. Implementasikan hanya jika ada requirement role dan backend admin yang sah.
-- Pastikan kontrol pemutaran video, loading, error, dan aksesibilitas berfungsi.
+- Halaman ini hanya berupa **galeri video**.
+- Tidak ada form upload, input file, atau fitur unggah untuk pengguna maupun admin.
+- Ambil data dari endpoint `Videos`.
+- Pertahankan filter kategori:
+  - ALL
+  - REAKSI
+  - MUTASI
+- Gunakan nilai `category` dari API untuk filtering.
+- Tampilkan field yang tersedia, seperti winner_name, location, category, video_url, thumbnail_url, duration, caption, dan created_at.
+- Jangan membuat URL video, thumbnail, durasi, caption, atau metadata.
+- Validasi bahwa `video_url` adalah URL HTTP/HTTPS sebelum digunakan.
+- Jika video URL kosong atau tidak valid, jangan render player rusak; tampilkan fallback yang informatif.
+- Gunakan elemen HTML5 `video` dengan kontrol pemutaran. Gunakan thumbnail hanya jika URL valid.
+- Jika data kosong, tampilkan empty state.
+- Jika request gagal, tampilkan error state dan tombol coba lagi.
+- Judul “Galeri Testi Video Resmi” boleh digunakan sesuai data resmi proyek, tetapi jangan menambahkan klaim afiliasi atau endorsement pihak ketiga.
 
-### 5.5 ProfilePage
+### 5.7 ProfilePage
 
-- Sediakan tampilan profil dasar dan nomor telepon yang disamarkan.
-- Sediakan logout.
-- Jangan menampilkan atau menyimpan informasi sensitif yang tidak diperlukan.
-- Jika data profil belum tersedia dari backend, gunakan empty state.
+- Tampilkan profil pengguna dengan field:
+  - Nama pengguna.
+  - Nomor telepon.
+  - Informasi akun non-sensitif.
+- Pengguna dapat mengedit nama dan informasi akun yang aman.
+- Nomor telepon berasal dari sesi lokal login; jangan mengizinkan perubahan nomor tanpa alur verifikasi yang memang belum tersedia.
+- Simpan nama dan informasi profil non-sensitif ke `localStorage`.
+- Profil harus tetap tersedia setelah halaman dimuat ulang pada browser/perangkat yang sama.
+- Jangan menyimpan nomor rekening, akun e-wallet, nomor WhatsApp untuk pencairan, password, PIN, OTP, atau token.
+- Sediakan tombol simpan dan feedback berhasil/gagal untuk penyimpanan lokal.
+- Sediakan tombol **Keluar** untuk menghapus sesi login lokal. Tentukan secara jelas apakah profil lokal tetap disimpan setelah logout; secara default, hapus sesi tetapi jangan menghapus profil non-sensitif kecuali pengguna memilih menghapus data profil.
+- Jangan mengklaim profil tersinkronisasi ke server.
 
-## 6. Komponen dan interaksi
+### 5.8 NotificationPanel
 
-Implementasikan komponen yang diperlukan, setidaknya:
-- AppShell
-- SplashScreen
-- LoginScreen
-- AppHeader
-- DashboardPage
-- CairkanPage
-- TestimoniPage
-- TestiVideoPage
-- ProfilePage
-- BottomNav
-- FormField
-- SelectField
-- TransactionItem
-- ReceiptModal
-- NotificationPanel
-- LoadingState
-- ErrorState
-- EmptyState
-- Toast/feedback component
+- NotificationButton membuka panel daftar notifikasi di dalam aplikasi.
+- Ambil data dari endpoint `Notifications`.
+- Field yang digunakan: `id`, `title`, `message`, `is_read`, dan `created_at`.
+- Data OpenSheet dapat mengirim `is_read` sebagai string, misalnya `"TRUE"` atau `"FALSE"`. Normalisasikan dengan aman:
+  - boolean `true` atau string `"true"` → sudah dibaca.
+  - boolean `false` atau string `"false"` → belum dibaca.
+  - nilai kosong/tidak dikenal → jangan mengasumsikan sudah dibaca; tangani sebagai status tidak diketahui atau belum dibaca secara konsisten.
+- Tampilkan indikator belum dibaca dan jumlah badge jika memungkinkan.
+- Pengguna dapat menandai notifikasi sebagai telah dibaca secara lokal pada sesi/perangkat tersebut.
+- Karena endpoint yang tersedia hanya GET, perubahan status baca **tidak boleh dikirim atau ditulis kembali ke Google Sheets**. Simpan status baca lokal secara terpisah dengan key berdasarkan ID notifikasi.
+- Jangan mengubah nilai asli response API.
+- Panel dapat ditutup melalui tombol close, klik area luar bila sesuai, dan tombol Escape.
+- Jika daftar kosong, tampilkan empty state. Jika request gagal, tampilkan error state dan tombol coba lagi.
 
-Ketentuan interaksi:
-- Semua tombol, tab, filter, form, modal, dan navigasi harus memiliki aksi nyata.
-- Hindari tombol dekoratif yang tidak berfungsi.
-- Modal dapat ditutup dengan tombol close dan perilaku keyboard yang wajar.
-- Form memiliki validasi inline dan pesan error yang mudah dipahami.
-- Gunakan semantic HTML, label input, focus state, dan dukungan keyboard.
-- Format mata uang Rupiah menggunakan format Indonesia.
-- Format tanggal menggunakan locale Indonesia.
-- Tangani loading, empty, error, dan success state pada setiap bagian yang mengambil data.
+### 5.9 StandaloneScreen dan BottomSheet
 
-## 7. Data model dan integrasi
+- Siapkan struktur reusable dasar.
+- Jangan tampilkan keduanya dalam UI saat ini.
+- Jangan membuat trigger atau fitur yang belum ditentukan.
+- Komponen harus mudah diaktifkan jika kebutuhan baru ditetapkan.
 
-`App.json` mendeskripsikan UI, bukan kontrak backend. Karena itu:
-- Pisahkan data layer dari komponen UI.
-- Buat interface/service boundary untuk autentikasi, dashboard summary, riwayat transaksi, klaim, profil, dan galeri.
-- Jangan mengarang endpoint atau skema database.
-- Gunakan mock repository lokal hanya untuk pengembangan UI dan beri label Data Demo.
-- Jangan mencampur data demo dengan data produksi.
-- Jangan menyatakan klaim atau pencairan berhasil sebelum server mengonfirmasi.
-- Terapkan validasi dan otorisasi di backend; validasi frontend bukan pengganti keamanan server.
-- Minimalkan data pribadi yang ditampilkan dan dikumpulkan.
+## 6. Kontrak API GET — OpenSheet
 
-## 8. Visual direction
+Gunakan URL berikut secara persis. Semua request adalah **HTTP GET** dan menghasilkan JSON.
 
-- Mobile-first, rapi, modern, mudah dipahami.
-- Prioritaskan hierarki informasi, keterbacaan, kontras, dan konsistensi komponen.
-- Gunakan card untuk ringkasan, riwayat, dan banner.
-- Gunakan spacing konsisten dan ukuran tap target yang nyaman.
-- Hindari desain yang meniru identitas pihak ketiga atau menciptakan kesan endorsement yang belum terbukti.
-- Jangan menampilkan urgency palsu, countdown palsu, klaim “pasti menang”, atau tekanan untuk segera memberikan data keuangan.
+### 6.1 Dashboard
 
-## 9. Kualitas, keamanan, dan verifikasi
+```text
+https://opensheet.elk.sh/1k52TaJtThmP4y1bqyuvZDf1I-IjbWWbGPkLIb6C9qjs/Dashboard
+```
 
-Sebelum menyatakan implementasi selesai:
-1. Periksa struktur repository, package manager, scripts, konfigurasi build, dan file yang sudah ada.
-2. Jangan menimpa konfigurasi atau file existing tanpa alasan.
-3. Pastikan aplikasi dapat dijalankan dan dibuild menggunakan scripts repository.
-4. Uji seluruh navigasi dan interaksi utama.
-5. Uji validasi form, input nomor yang memiliki angka nol di depan, loading/error/success, serta pencegahan submit ganda.
-6. Uji autologin dan logout, termasuk kondisi localStorage kosong, rusak, atau sesi tidak valid.
-7. Pastikan data demo selalu diberi label dan tidak tercampur dengan data produksi.
-8. Pastikan tidak ada rahasia, token, atau data keuangan yang ditulis ke browser storage atau log.
-9. Laporkan hasil build/test secara faktual. Jangan mengklaim test lulus jika belum dijalankan.
+Digunakan oleh SplashScreen dan DashboardPage.
 
-## 10. Output yang diharapkan
+Field yang telah diidentifikasi dari response:
+- `app_name` atau field nama aplikasi yang tersedia pada response aktual.
+- `tagline` atau field tagline yang tersedia.
+- `total_balance`
+- `total_disbursed`
+- `total_remaining`
+- `progress`
+- `prize_amount`
+- `winner_quota`
 
-Hasilkan aplikasi React yang:
-- Mengikuti arsitektur layar dan alur `App.json` versi 2.6.
-- Mengimplementasikan SplashScreen, LoginScreen, AppScreen, DashboardPage, CairkanPage, TestimoniPage, TestiVideoPage, ProfilePage, dan BottomNav.
-- Mendukung pengenalan sesi lokal dan autologin sesuai batasan keamanan di atas.
-- Memiliki UI responsif dengan lebar maksimum 500px.
-- Menggunakan data demo yang ditandai secara transparan sampai backend resmi tersedia.
-- Tidak memalsukan pemenang, transaksi, testimoni, afiliasi, atau status pembayaran.
+Penting: periksa nama key aktual pada response endpoint saat implementasi. Jangan mengasumsikan alias field di atas jika response menggunakan nama kolom berbeda. Buat mapping terpusat berdasarkan key yang benar-benar dikembalikan.
 
-**Instruksi terakhir:** baca seluruh repository sebelum coding. Pertahankan teknologi dan pola yang sudah digunakan. Implementasikan hanya hal yang dapat dibuktikan dari spesifikasi atau repository; catat asumsi dan gap secara eksplisit, lalu verifikasi hasilnya.
+### 6.2 Transaction
+
+```text
+https://opensheet.elk.sh/1k52TaJtThmP4y1bqyuvZDf1I-IjbWWbGPkLIb6C9qjs/Transaction
+```
+
+Struktur record yang telah diperiksa:
+
+```json
+{
+  "id": "TRX-849208",
+  "winner_name": "Nurul Aisyah",
+  "method": "DANA",
+  "account_last4": "6677",
+  "amount": "20000000",
+  "status": "paid",
+  "created_at": "2026-12-04T10:00:00+08:00"
+}
+```
+
+Gunakan key aktual dari API. `amount` dapat berupa string numerik; parse hanya untuk formatting dan perhitungan tampilan. Pertahankan ID dan digit akun sebagaimana diterima.
+
+### 6.3 Testimonials
+
+```text
+https://opensheet.elk.sh/1k52TaJtThmP4y1bqyuvZDf1I-IjbWWbGPkLIb6C9qjs/Testimonials
+```
+
+Struktur record yang telah diperiksa:
+
+```json
+{
+  "id": "TEST-001",
+  "winner_name": "Nurul Aisyah",
+  "location": "Makassar",
+  "content": "Contoh isi testimoni.",
+  "created_at": "2026-12-04T10:00:00+08:00"
+}
+```
+
+Render sebagai galeri testimoni teks saja. Isi response adalah sumber konten; jangan mengarang konten tambahan.
+
+### 6.4 Notifications
+
+```text
+https://opensheet.elk.sh/1k52TaJtThmP4y1bqyuvZDf1I-IjbWWbGPkLIb6C9qjs/Notifications
+```
+
+Struktur record yang telah diperiksa:
+
+```json
+{
+  "id": "NOTIF-001",
+  "title": "Informasi aplikasi",
+  "message": "Contoh pemberitahuan.",
+  "is_read": "FALSE",
+  "created_at": "2026-12-05T08:00:00+08:00"
+}
+```
+
+Perhatikan bahwa `is_read` dapat diterima sebagai string. Normalisasikan sesuai aturan NotificationPanel. Perubahan status baca hanya lokal; tidak ada operasi write ke Google Sheets.
+
+### 6.5 Videos
+
+```text
+https://opensheet.elk.sh/1k52TaJtThmP4y1bqyuvZDf1I-IjbWWbGPkLIb6C9qjs/Videos
+```
+
+Struktur record yang telah diperiksa:
+
+```json
+{
+  "id": "VID-001",
+  "winner_name": "Rina Marlina",
+  "location": "Makassar",
+  "category": "REAKSI",
+  "video_url": "https://example.com/video.mp4",
+  "thumbnail_url": "https://example.com/thumbnail.jpg",
+  "duration": "0:42",
+  "caption": "Contoh video testimoni.",
+  "created_at": "2026-12-03T10:00:00+08:00"
+}
+```
+
+Gunakan response aktual. Contoh URL di atas hanya menjelaskan bentuk field; jangan hardcode URL contoh sebagai sumber video. Video hanya dapat diputar jika URL aktual valid dan dapat diakses.
+
+### 6.6 Ketentuan umum integrasi
+
+Buat satu modul/service API terpusat, misalnya `api.js`, yang:
+- Menyimpan kelima URL dalam satu konfigurasi.
+- Menggunakan `fetch(url, { method: "GET" })`.
+- Memeriksa `response.ok`.
+- Menangani timeout jika implementasi menggunakan mekanisme yang kompatibel dengan target browser.
+- Memeriksa dan mem-parse JSON dengan penanganan error.
+- Mendukung response berbentuk array record. Untuk Dashboard, tangani response satu record dalam array maupun object tunggal secara aman.
+- Tidak menganggap response kosong sebagai error server.
+- Menangani koneksi gagal, JSON invalid, dan response dengan struktur tidak sesuai.
+- Tidak melakukan request berulang tanpa alasan. Gunakan cache in-memory ringan selama sesi bila sesuai.
+- Menyediakan fungsi refresh/retry untuk tiap bagian.
+- Tidak pernah mengirim POST/PUT/PATCH/DELETE ke OpenSheet.
+- Tidak memasukkan data pribadi pengguna ke query string.
+- Tidak menaruh credential atau secret di frontend.
+
+Gunakan `Promise.allSettled` atau pendekatan setara agar kegagalan satu endpoint tidak menghalangi halaman lain yang datanya berhasil dimuat. Tampilkan loading/error state per bagian, bukan mengosongkan seluruh aplikasi akibat satu request gagal.
+
+OpenSheet membaca data yang dipublikasikan melalui Google Sheets. Jangan menganggap endpoint ini sebagai sistem autentikasi atau database privat. Jangan menyimpan data rahasia di spreadsheet yang dipublikasikan.
+
+## 7. Aturan localStorage dan sesi
+
+Gunakan `localStorage` hanya untuk:
+- Nomor telepon yang dipakai untuk pengenalan sesi lokal/autologin sesuai keputusan pengguna.
+- Nama profil dan informasi profil non-sensitif yang dapat diedit.
+- Status notifikasi yang sudah dibaca pada perangkat lokal.
+- Preferensi UI non-sensitif bila memang diperlukan.
+
+Gunakan key yang memiliki prefix aplikasi, misalnya:
+- `colly_session`
+- `colly_profile`
+- `colly_notification_reads`
+
+Jangan menyimpan data klaim pencairan atau informasi keuangan. Tangani JSON localStorage yang rusak dengan try/catch dan fallback yang aman. Jangan menampilkan data profil pengguna lain jika sesi pada perangkat berubah.
+
+Nomor telepon lokal hanya untuk kenyamanan pengalaman pengguna. Tanpa backend OTP/auth, aplikasi tidak dapat membuktikan bahwa pemilik perangkat adalah pemilik nomor tersebut. Jangan menyebut mekanisme ini sebagai login aman atau verifikasi identitas.
+
+## 8. UI, format, dan aksesibilitas
+
+- Pertahankan karakter visual dari `App.json` dengan tampilan mobile-first yang bersih, modern, dan konsisten.
+- Gunakan card untuk ringkasan, transaksi, testimoni, dan item video.
+- Gunakan warna, spacing, radius, tipografi, dan shadow secara konsisten.
+- Gunakan format Rupiah Indonesia, misalnya `Rp20.000.000`.
+- Format tanggal dengan locale `id-ID`; pertahankan tanggal yang valid dan tangani tanggal kosong/tidak valid.
+- Jangan menampilkan `NaN`, `undefined`, atau string tanggal invalid.
+- Gunakan textContent atau DOM APIs yang aman untuk memasukkan teks dari API. Jangan menyisipkan konten API mentah melalui `innerHTML` tanpa sanitasi.
+- Validasi URL gambar/video dan hanya izinkan protokol HTTP/HTTPS.
+- Pastikan kontras warna, focus indicator, label input, alt text, dan keyboard interaction.
+- Sediakan loading skeleton/spinner yang sederhana, empty state, error state, dan tombol coba lagi.
+- Semua tombol dan kontrol yang terlihat harus memiliki aksi yang jelas. Jangan membuat tombol dekoratif yang tampak aktif tetapi tidak bekerja.
+
+## 9. Keamanan dan privasi
+
+1. Jangan simpan data finansial atau data klaim di browser storage.
+2. Jangan log nomor telepon, nomor rekening, WhatsApp, atau isi form ke console.
+3. Jangan gunakan data API untuk menyusun HTML melalui interpolasi string yang tidak aman.
+4. Jangan meminta PIN, OTP, password, CVV, atau biaya administrasi.
+5. Jangan membuat klaim “pasti menang”, countdown palsu, urgency palsu, atau status pembayaran palsu.
+6. Jangan menyamarkan kegagalan request sebagai data kosong atau data berhasil.
+7. Jangan menganggap CORS atau ketersediaan endpoint selalu terjamin; tangani kegagalan jaringan secara informatif.
+8. Jangan menyatakan data telah tersinkronisasi jika hanya disimpan lokal.
+9. Jangan membuat endpoint submit klaim atau update notifikasi yang belum disediakan.
+10. Jangan menambahkan analytics atau tracking yang mengumpulkan data pribadi.
+
+## 10. Verifikasi dan kriteria selesai
+
+Sebelum menyatakan pekerjaan selesai:
+
+1. Periksa seluruh repository, struktur file, konfigurasi GitHub Pages, workflow deployment, dan aset yang sudah ada.
+2. Jangan mengubah `App.json` atau file lain yang tidak diperlukan.
+3. Pastikan aplikasi menggunakan HTML/CSS/Vanilla JavaScript, bukan React.
+4. Pastikan kelima URL GET didefinisikan persis dan dipanggil melalui service API terpusat.
+5. Uji parsing Dashboard baik sebagai object maupun array berisi satu record.
+6. Uji transaksi, testimonials, notifications, dan videos sebagai array.
+7. Uji nilai `is_read` berupa string `"TRUE"`, `"FALSE"`, boolean, dan nilai kosong.
+8. Uji status transaksi `paid` dan status lain tanpa mengubah makna status.
+9. Uji filter video ALL, REAKSI, dan MUTASI.
+10. Uji pencarian riwayat transaksi.
+11. Uji validasi form CairkanPage dan pastikan tidak ada klaim submit berhasil.
+12. Uji edit/simpan profil dan persistensi localStorage.
+13. Uji autologin, logout, sesi kosong, dan localStorage dengan JSON rusak.
+14. Uji panel notifikasi, status baca lokal, dan perilaku tutup panel.
+15. Uji endpoint gagal satu per satu dan pastikan halaman lain tetap berfungsi.
+16. Uji responsive pada lebar 320px, 390px, 500px, dan desktop.
+17. Uji relative asset paths dan deployment pada subpath GitHub Pages.
+18. Jalankan pemeriksaan yang tersedia di repository. Jangan mengklaim test atau build berhasil jika tidak benar-benar dijalankan.
+19. Laporkan file yang berubah, fitur yang selesai, hasil pengujian, serta batasan integrasi yang masih ada.
+
+## 11. Output yang diharapkan
+
+Hasil implementasi harus berupa aplikasi **HTML statis** dengan:
+- SplashScreen dan LoginScreen.
+- Autologin lokal sesuai batasan keamanan.
+- Dashboard dinamis dari endpoint Dashboard dan Transaction.
+- CairkanPage dengan form UI tanpa submit palsu.
+- TestimoniPage berupa galeri testimoni teks.
+- TestiVideoPage berupa galeri video tanpa upload.
+- ProfilePage yang dapat diedit dan disimpan lokal.
+- NotificationPanel dengan status baca lokal.
+- Struktur reusable StandaloneScreen dan BottomSheet yang belum ditampilkan.
+- Responsive layout maksimum 500px.
+- Loading, empty, error, retry, dan success feedback yang sesuai.
+- Integrasi GET OpenSheet yang terpusat dan aman.
+- Tidak ada data API yang dibuat-buat atau di-hardcode sebagai pengganti data resmi.
+
+**Instruksi terakhir untuk AI implementer:** baca `App.json` dan seluruh repository sebelum coding. Gunakan prompt ini sebagai requirement implementasi final. Jangan mengubah `App.json`. Jangan mengubah atau menambah backend. Jangan mengarang endpoint write. Implementasikan secara minimal, pertahankan konfigurasi deployment yang ada, dan verifikasi hasilnya sebelum melaporkan selesai.
