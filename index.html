@@ -13,7 +13,7 @@
     <style>
         html, body {
             font-family: 'Inter', sans-serif;
-            background-color: #f1f5f9;
+            background-color: #f8fafc;
             margin: 0;
             padding: 0;
             height: 100%;
@@ -41,13 +41,13 @@
         }
     </style>
 </head>
-<body class="text-slate-800 antialiased">
+<body class="text-slate-900 antialiased">
 
     <!-- App.Layout: display: flex, flex: column, width: 100%, maxWidth: 500px, minHeight: 100%, margin: 0 auto -->
     <div id="app" class="flex flex-col w-full max-w-[500px] h-full min-h-full mx-auto bg-white shadow-2xl relative overflow-hidden">
 
         <!-- ==================== 1. SPLASH SCREEN ==================== -->
-        <section id="SplashScreen" class="flex flex-col flex-1 h-full min-h-0 bg-emerald-900 bg-cover bg-center text-white transition-opacity duration-300" style="background-image: linear-gradient(rgba(2, 44, 34, 0.68), rgba(2, 44, 34, 0.78)), url('https://awsimages.detik.net.id/community/media/visual/2024/07/19/willie-salim-2_34.jpeg?w=900'); background-size: cover; background-position: center;">
+        <section id="SplashScreen" class="flex flex-col flex-1 h-full min-h-0 bg-slate-950 bg-cover bg-center text-white transition-opacity duration-300" style="background-image: linear-gradient(rgba(2, 6, 23, 0.68), rgba(2, 6, 23, 0.82)), url('https://awsimages.detik.net.id/community/media/visual/2024/07/19/willie-salim-2_34.jpeg?w=900'); background-size: cover; background-position: center;">
             <!-- Header -->
             <header class="p-4 flex justify-between items-center shrink-0">
                 <span class="text-xs font-medium bg-white/15 px-2.5 py-1 rounded-full backdrop-blur-sm">v2.1</span>
@@ -58,7 +58,7 @@
                 <!-- Logo -->
                 <div class="relative mb-6">
                     <div class="absolute inset-0 bg-white/20 rounded-3xl animate-pulse-ring"></div>
-                    <div class="relative w-24 h-24 bg-white rounded-3xl shadow-xl flex items-center justify-center text-emerald-600">
+                    <div class="relative w-24 h-24 bg-white rounded-3xl shadow-xl flex items-center justify-center text-amber-500">
                         <svg class="w-12 h-12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
@@ -76,7 +76,7 @@
 
             <!-- BottomAction -->
             <footer class="p-6 pb-8 shrink-0">
-                <button id="splashMasukBtn" onclick="handleSplashMasuk()" class="hidden w-full py-4 bg-white text-emerald-700 font-bold rounded-2xl shadow-lg hover:bg-emerald-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
+                <button id="splashMasukBtn" onclick="handleSplashMasuk()" class="hidden w-full py-4 bg-white text-amber-700 font-bold rounded-2xl shadow-lg hover:bg-amber-50 active:scale-[0.98] transition-all flex items-center justify-center gap-2">
                     <span>Masuk</span>
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
@@ -100,7 +100,7 @@
             <!-- Content (flex: 1, scrollable: true) -->
             <main class="flex-1 min-h-0 overflow-y-auto custom-scroll p-6 flex flex-col justify-center">
                 <div class="mb-8">
-                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center mb-4">
+                    <div class="w-12 h-12 bg-amber-100 text-amber-500 rounded-2xl flex items-center justify-center mb-4">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/>
                         </svg>
@@ -120,7 +120,7 @@
                                 required 
                                 placeholder="812-3456-7890"
                                 pattern="[0-9\-\s]{8,15}"
-                                class="w-full pl-16 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all shadow-sm"
+                                class="w-full pl-16 pr-4 py-3.5 bg-white border border-slate-200 rounded-2xl text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition-all shadow-sm"
                             >
                         </div>
                         <p class="text-xs text-slate-400 mt-2">Contoh: 81234567890 (Minimal 8 digit)</p>
@@ -130,7 +130,7 @@
 
             <!-- BottomAction -->
             <footer class="p-6 bg-white border-t border-slate-100 shrink-0">
-                <button type="submit" form="loginForm" class="w-full py-4 bg-emerald-600 text-white font-bold rounded-2xl shadow-lg shadow-emerald-600/25 hover:bg-emerald-700 active:scale-[0.98] transition-all">
+                <button type="submit" form="loginForm" class="w-full py-4 bg-amber-500 text-white font-bold rounded-2xl shadow-lg shadow-amber-500/25 hover:bg-amber-700 active:scale-[0.98] transition-all">
                     Masuk
                 </button>
             </footer>
@@ -142,7 +142,7 @@
             <header class="px-5 py-3.5 bg-white border-b border-slate-100 flex items-center justify-between shrink-0 z-20">
                 <!-- Logo -->
                 <div class="flex items-center gap-2.5 cursor-pointer" onclick="navigateToPage('DashboardPage')">
-                    <div class="w-9 h-9 bg-emerald-600 rounded-xl flex items-center justify-center text-white shadow-sm">
+                    <div class="w-9 h-9 bg-amber-500 rounded-xl flex items-center justify-center text-white shadow-sm">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
@@ -161,8 +161,8 @@
                     </button>
 
                     <!-- profileBtn (page: ProfilePage) -->
-                    <button id="profileBtn" onclick="navigateToPage('ProfilePage')" class="p-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 hover:bg-emerald-100 transition-colors flex items-center gap-1.5" aria-label="Profil">
-                        <div class="w-7 h-7 rounded-lg bg-emerald-600 text-white flex items-center justify-center font-bold text-xs">
+                    <button id="profileBtn" onclick="navigateToPage('ProfilePage')" class="p-1.5 rounded-xl bg-amber-50 border border-emerald-200 text-amber-700 hover:bg-amber-100 transition-colors flex items-center gap-1.5" aria-label="Profil">
+                        <div class="w-7 h-7 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold text-xs">
                             U
                         </div>
                     </button>
@@ -175,8 +175,8 @@
 
                 <!-- ONBOARDING: Profile & Bank Account -->
                 <div id="ProfileSetupPage" class="app-page hidden space-y-5">
-                    <div class="bg-white p-5 rounded-3xl border border-emerald-100 shadow-sm">
-                        <span class="inline-flex px-2.5 py-1 bg-emerald-50 text-emerald-700 text-[10px] font-extrabold uppercase tracking-wider rounded-full">Langkah awal</span>
+                    <div class="bg-white p-5 rounded-3xl border border-amber-100 shadow-sm">
+                        <span class="inline-flex px-2.5 py-1 bg-amber-50 text-amber-700 text-[10px] font-extrabold uppercase tracking-wider rounded-full">Langkah awal</span>
                         <h2 class="text-xl font-extrabold text-slate-900 mt-3">Lengkapi Profil Anda</h2>
                         <p class="text-xs text-slate-500 mt-1">Isi nama dan informasi rekening untuk menyelesaikan pendaftaran.</p>
                         <form id="profileSetupForm" onsubmit="submitProfileSetup(event)" class="space-y-3 mt-5">
@@ -186,14 +186,14 @@
                             </div>
                             <div>
                                 <label for="setupProfileName" class="block text-xs font-semibold text-slate-700 mb-1">Nama lengkap</label>
-                                <input id="setupProfileName" type="text" required maxlength="80" placeholder="Masukkan nama lengkap" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                <input id="setupProfileName" type="text" required maxlength="80" placeholder="Masukkan nama lengkap" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                             </div>
                             <div class="pt-2 border-t border-slate-100">
                                 <h3 class="font-bold text-sm text-slate-800 mb-3">Informasi Rekening</h3>
                                 <div class="space-y-3">
                                     <div>
                                         <label for="setupBankName" class="block text-xs font-semibold text-slate-700 mb-1">Nama bank</label>
-                                        <select id="setupBankName" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <select id="setupBankName" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                                             <option value="">Pilih bank</option>
                                             <option value="BCA">BCA</option>
                                             <option value="BRI">BRI</option>
@@ -207,15 +207,15 @@
                                     </div>
                                     <div>
                                         <label for="setupBankHolder" class="block text-xs font-semibold text-slate-700 mb-1">Nama pemilik rekening</label>
-                                        <input id="setupBankHolder" type="text" required maxlength="80" placeholder="Sesuai nama pada rekening" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <input id="setupBankHolder" type="text" required maxlength="80" placeholder="Sesuai nama pada rekening" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                                     </div>
                                     <div>
                                         <label for="setupBankNumber" class="block text-xs font-semibold text-slate-700 mb-1">Nomor rekening</label>
-                                        <input id="setupBankNumber" type="text" inputmode="numeric" required maxlength="32" placeholder="Masukkan nomor rekening" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <input id="setupBankNumber" type="text" inputmode="numeric" required maxlength="32" placeholder="Masukkan nomor rekening" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                                     </div>
                                 </div>
                             </div>
-                            <button type="submit" class="w-full py-3.5 bg-emerald-600 text-white font-bold rounded-xl shadow-md hover:bg-emerald-700 active:scale-[0.98] transition-all">Simpan Profil & Lanjutkan</button>
+                            <button type="submit" class="w-full py-3.5 bg-amber-500 text-white font-bold rounded-xl shadow-md hover:bg-amber-700 active:scale-[0.98] transition-all">Simpan Profil & Lanjutkan</button>
                         </form>
                     </div>
                 </div>
@@ -223,7 +223,7 @@
                 <!-- PAGE 1: DashboardPage -->
                 <div id="DashboardPage" class="app-page space-y-5">
                     <!-- Saldo Card -->
-                    <div class="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-3xl p-6 text-white shadow-lg shadow-emerald-600/20">
+                    <div class="bg-gradient-to-br from-amber-500 to-slate-800 rounded-3xl p-6 text-white shadow-lg shadow-amber-500/20">
                         <div class="flex justify-between items-start mb-4">
                             <div>
                                 <p class="text-emerald-100 text-xs font-medium uppercase tracking-wider">Saldo Tersedia (Maks. Rp 20.000.000)</p>
@@ -233,10 +233,10 @@
                             <span class="bg-white/20 backdrop-blur-sm text-xs font-semibold px-3 py-1 rounded-full">Aktif</span>
                         </div>
                         <div class="flex gap-3 pt-2">
-                            <button onclick="navigateToPage('CairkanPage')" class="flex-1 py-2.5 bg-white text-emerald-700 font-bold text-sm rounded-xl shadow-sm hover:bg-emerald-50 transition-colors">
+                            <button onclick="navigateToPage('CairkanPage')" class="flex-1 py-2.5 bg-white text-amber-700 font-bold text-sm rounded-xl shadow-sm hover:bg-amber-50 transition-colors">
                                 Cairkan Sekarang
                             </button>
-                            <button onclick="showToast('Riwayat transaksi diperbarui')" class="px-4 py-2.5 bg-emerald-500/40 text-white font-semibold text-sm rounded-xl hover:bg-emerald-500/60 transition-colors">
+                            <button onclick="showToast('Riwayat transaksi diperbarui')" class="px-4 py-2.5 bg-amber-500/40 text-white font-semibold text-sm rounded-xl hover:bg-amber-500/60 transition-colors">
                                 Riwayat
                             </button>
                         </div>
@@ -257,7 +257,7 @@
                             </div>
                         </div>
                         <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
-                            <div id="kuotaBar" class="h-full bg-gradient-to-r from-emerald-500 to-amber-400 rounded-full transition-all duration-500" style="width: 50%"></div>
+                            <div id="kuotaBar" class="h-full bg-gradient-to-r from-amber-500 to-amber-400 rounded-full transition-all duration-500" style="width: 50%"></div>
                         </div>
                         <p class="text-[11px] text-slate-500">
                             Akses saldo hingga <span class="font-semibold text-slate-700">Rp 20.000.000</span> khusus untuk 10 orang terpilih. Saat ini sudah ada <span class="font-semibold text-slate-700">5 orang terpilih</span> dan <span class="font-semibold text-amber-600">tersisa 5 kuota lagi</span>.
@@ -278,7 +278,7 @@
                         </div>
                         <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
                             <p class="text-xs text-slate-500 font-medium">Poin Bonus</p>
-                            <p class="text-lg font-bold text-emerald-600 mt-1"><span id="poinDisplay">1.420</span> Poin</p>
+                            <p class="text-lg font-bold text-amber-500 mt-1"><span id="poinDisplay">1.420</span> Poin</p>
                         </div>
                     </div>
 
@@ -324,16 +324,16 @@
                         <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
                             <div>
                                 <p class="text-xs font-bold text-slate-800">Tonton 1 Video Testimoni</p>
-                                <p class="text-[11px] text-emerald-600 font-semibold">+25 Poin • +50 XP</p>
+                                <p class="text-[11px] text-amber-500 font-semibold">+25 Poin • +50 XP</p>
                             </div>
-                            <button onclick="navigateToPage('TestiVideoPage')" class="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700">Kerjakan</button>
+                            <button onclick="navigateToPage('TestiVideoPage')" class="px-3 py-1.5 bg-amber-500 text-white text-xs font-bold rounded-lg hover:bg-amber-700">Kerjakan</button>
                         </div>
                         <div class="flex items-center justify-between p-3 bg-slate-50 rounded-xl">
                             <div>
                                 <p class="text-xs font-bold text-slate-800">Tulis 1 Ulasan Testimoni</p>
-                                <p class="text-[11px] text-emerald-600 font-semibold">+50 Poin • +100 XP</p>
+                                <p class="text-[11px] text-amber-500 font-semibold">+50 Poin • +100 XP</p>
                             </div>
-                            <button onclick="navigateToPage('TestimoniPage')" class="px-3 py-1.5 bg-emerald-600 text-white text-xs font-bold rounded-lg hover:bg-emerald-700">Kerjakan</button>
+                            <button onclick="navigateToPage('TestimoniPage')" class="px-3 py-1.5 bg-amber-500 text-white text-xs font-bold rounded-lg hover:bg-amber-700">Kerjakan</button>
                         </div>
                     </div>
 
@@ -384,7 +384,7 @@
                     <form id="withdrawalForm" onsubmit="handleCairkan(event)" class="bg-white p-5 rounded-3xl border border-slate-100 shadow-sm space-y-4">
                         <div>
                             <label class="block text-xs font-semibold text-slate-700 mb-2" for="metodeCairkan">Metode Pencairan</label>
-                            <select id="metodeCairkan" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <select id="metodeCairkan" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                                 <option value="BCA">Bank BCA</option>
                                 <option value="BRI">Bank BRI</option>
                                 <option value="Mandiri">Bank Mandiri</option>
@@ -399,13 +399,13 @@
                             <label class="block text-xs font-semibold text-slate-700 mb-2" for="nominalCairkan">Nominal Pencairan (Rp)</label>
                             <input id="nominalCairkan" type="number" min="10000" max="20000000" step="1" required placeholder="Minimal 10.000" class="w-full p-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
                             <div class="grid grid-cols-4 gap-2 mt-2.5">
-                                <button type="button" onclick="setNominal(50000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg">50rb</button>
-                                <button type="button" onclick="setNominal(100000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg">100rb</button>
-                                <button type="button" onclick="setNominal(250000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg">250rb</button>
-                                <button type="button" onclick="setNominal(500000)" class="py-1.5 bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 text-slate-600 text-xs font-semibold rounded-lg">500rb</button>
+                                <button type="button" onclick="setNominal(50000)" class="py-1.5 bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-slate-600 text-xs font-semibold rounded-lg">50rb</button>
+                                <button type="button" onclick="setNominal(100000)" class="py-1.5 bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-slate-600 text-xs font-semibold rounded-lg">100rb</button>
+                                <button type="button" onclick="setNominal(250000)" class="py-1.5 bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-slate-600 text-xs font-semibold rounded-lg">250rb</button>
+                                <button type="button" onclick="setNominal(500000)" class="py-1.5 bg-slate-100 hover:bg-amber-50 hover:text-amber-700 text-slate-600 text-xs font-semibold rounded-lg">500rb</button>
                             </div>
                         </div>
-                        <button id="withdrawalSubmitBtn" type="submit" class="w-full py-3.5 bg-emerald-600 text-white font-bold rounded-xl shadow-md hover:bg-emerald-700 active:scale-[0.98] transition-all">Ajukan Pencairan</button>
+                        <button id="withdrawalSubmitBtn" type="submit" class="w-full py-3.5 bg-amber-500 text-white font-bold rounded-xl shadow-md hover:bg-amber-700 active:scale-[0.98] transition-all">Ajukan Pencairan</button>
                     </form>
                     <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
                         <h3 class="font-bold text-slate-800 text-sm">Riwayat Pencairan</h3>
@@ -426,10 +426,10 @@
                     <form onsubmit="submitTestimoni(event)" class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm space-y-3">
                         <div class="flex items-center justify-between">
                             <h3 class="font-bold text-xs text-slate-800 uppercase tracking-wider">Tulis Testimoni Anda</h3>
-                            <span class="text-[11px] font-bold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full">+50 Poin</span>
+                            <span class="text-[11px] font-bold text-amber-500 bg-amber-50 px-2 py-0.5 rounded-full">+50 Poin</span>
                         </div>
-                        <textarea id="testimoniInput" rows="2" required placeholder="Bagikan pengalaman pencairan Anda..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"></textarea>
-                        <button type="submit" class="w-full py-2.5 bg-emerald-600 text-white font-bold text-xs rounded-xl hover:bg-emerald-700 transition-colors">
+                        <textarea id="testimoniInput" rows="2" required placeholder="Bagikan pengalaman pencairan Anda..." class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                        <button type="submit" class="w-full py-2.5 bg-amber-500 text-white font-bold text-xs rounded-xl hover:bg-amber-700 transition-colors">
                             Kirim Testimoni
                         </button>
                     </form>
@@ -437,7 +437,7 @@
                     <div id="testimoniList" class="space-y-3">
                         <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
                             <div class="flex items-center gap-3 mb-2">
-                                <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-700 font-bold flex items-center justify-center text-sm">AR</div>
+                                <div class="w-9 h-9 rounded-full bg-amber-100 text-amber-700 font-bold flex items-center justify-center text-sm">AR</div>
                                 <div>
                                     <p class="text-sm font-bold text-slate-800">Andi Rahman</p>
                                     <p class="text-[11px] text-amber-500">★★★★★ 5.0</p>
@@ -475,7 +475,7 @@
                             <video id="testimonialVideoPlayer" class="w-full max-h-[78vh] rounded-xl bg-black object-contain" playsinline webkit-playsinline preload="metadata" disablepictureinpicture disableremoteplayback controlslist="nodownload noplaybackrate noremoteplayback" aria-label="Video testimoni"></video>
                             <div class="w-full flex items-center gap-3 text-xs text-white">
                                 <span id="videoCurrentTime" class="shrink-0 tabular-nums">0:00</span>
-                                <input id="videoSeekBar" type="range" min="0" max="1000" value="0" step="1" class="min-w-0 flex-1 accent-emerald-500" aria-label="Posisi video">
+                                <input id="videoSeekBar" type="range" min="0" max="1000" value="0" step="1" class="min-w-0 flex-1 accent-amber-500" aria-label="Posisi video">
                                 <span id="videoDuration" class="shrink-0 tabular-nums">0:00</span>
                             </div>
                         </div>
@@ -485,7 +485,7 @@
                 <!-- PAGE 5: ProfilePage -->
                 <div id="ProfilePage" class="app-page hidden space-y-5">
                     <div class="bg-white p-6 rounded-3xl border border-slate-100 shadow-sm flex flex-col items-center text-center">
-                        <div class="w-20 h-20 rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl font-extrabold mb-3 shadow-md">
+                        <div class="w-20 h-20 rounded-2xl bg-amber-500 text-white flex items-center justify-center text-2xl font-extrabold mb-3 shadow-md">
                             U
                         </div>
                         <h2 id="profileNameDisplay" class="text-lg font-extrabold text-slate-900">Nama Pengguna</h2>
@@ -515,9 +515,9 @@
                     <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between">
                         <div>
                             <p class="text-xs text-slate-500 font-medium">Kode Referral Anda</p>
-                            <p id="referralCode" class="text-sm font-extrabold text-emerald-700 tracking-wider mt-0.5">CAIRIN2026</p>
+                            <p id="referralCode" class="text-sm font-extrabold text-amber-700 tracking-wider mt-0.5">CAIRIN2026</p>
                         </div>
-                        <button onclick="copyReferral()" class="px-3.5 py-2 bg-emerald-50 text-emerald-700 text-xs font-bold rounded-xl hover:bg-emerald-100 transition-colors">
+                        <button onclick="copyReferral()" class="px-3.5 py-2 bg-amber-50 text-amber-700 text-xs font-bold rounded-xl hover:bg-amber-100 transition-colors">
                             Salin
                         </button>
                     </div>
@@ -535,7 +535,7 @@
                             <div class="space-y-2.5">
                                 <div>
                                     <label for="rekeningMetodeInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Metode Pencairan / Rekening Bank</label>
-                                    <select id="rekeningMetodeInput" onchange="syncRekeningInputs(this.value, null)" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <select id="rekeningMetodeInput" onchange="syncRekeningInputs(this.value, null)" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                                         <option value="">Pilih Metode Pencairan / Rekening Bank</option>
                                         <option value="Bank BCA">Bank BCA</option>
                                         <option value="Bank BRI">Bank BRI</option>
@@ -547,13 +547,13 @@
                                 </div>
                                 <div>
                                     <label for="rekeningNamaInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Rekening</label>
-                                    <input id="rekeningNamaInput" type="text" oninput="syncRekeningInputs(null, this.value)" placeholder="Masukkan nama pemilik rekening" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <input id="rekeningNamaInput" type="text" oninput="syncRekeningInputs(null, this.value)" placeholder="Masukkan nama pemilik rekening" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                                 </div>
                                 <div>
                                     <label for="rekeningNomorInput" class="block text-[11px] font-semibold text-slate-600 mb-1">Nomor Rekening</label>
-                                    <input id="rekeningNomorInput" type="text" oninput="syncRekeningInputs(null, null, this.value)" placeholder="Masukkan nomor rekening" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <input id="rekeningNomorInput" type="text" oninput="syncRekeningInputs(null, null, this.value)" placeholder="Masukkan nomor rekening" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
                                 </div>
-                                <button type="button" onclick="saveRekeningInfo()" class="w-full py-2.5 bg-emerald-600 text-white font-bold text-xs rounded-xl hover:bg-emerald-700 transition-colors">
+                                <button type="button" onclick="saveRekeningInfo()" class="w-full py-2.5 bg-amber-500 text-white font-bold text-xs rounded-xl hover:bg-amber-700 transition-colors">
                                     Simpan Informasi Rekening
                                 </button>
                             </div>
@@ -570,7 +570,7 @@
             <!-- BottomNav -->
             <nav class="bg-white border-t border-slate-100 px-2 py-2 grid grid-cols-4 gap-1 shrink-0 z-20">
                 <!-- DashboardBtn -->
-                <button id="DashboardBtn" onclick="navigateToPage('DashboardPage')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-emerald-600 bg-emerald-50 transition-colors">
+                <button id="DashboardBtn" onclick="navigateToPage('DashboardPage')" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl text-amber-500 bg-amber-50 transition-colors">
                     <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
                     </svg>
@@ -1028,14 +1028,14 @@
             if (target) target.classList.remove('hidden');
             const navMap = { DashboardPage: 'DashboardBtn', CairkanPage: 'cairkanBtn', TestimoniPage: 'TesimoniBtn', TestiVideoPage: 'TestimoniVideoBtn', ProfilePage: 'profileBtn' };
             document.querySelectorAll('.nav-btn').forEach(function (button) {
-                button.classList.remove('text-emerald-600', 'bg-emerald-50');
+                button.classList.remove('text-amber-500', 'bg-emerald-50');
                 button.classList.add('text-slate-400');
             });
             const activeId = navMap[pageId];
             const activeButton = activeId && document.getElementById(activeId);
             if (activeButton) {
                 activeButton.classList.remove('text-slate-400');
-                activeButton.classList.add('text-emerald-600', 'bg-emerald-50');
+                activeButton.classList.add('text-amber-500', 'bg-emerald-50');
             }
             if (pageId === 'TestiVideoPage') loadTestimonialVideos();
         }
@@ -1463,7 +1463,7 @@
             }
             notifications.forEach(function (notification) {
                 const card = document.createElement('div');
-                card.className = 'p-3 rounded-xl border ' + (notification.is_read ? 'bg-slate-50 border-slate-100' : 'bg-emerald-50 border-emerald-100');
+                card.className = 'p-3 rounded-xl border ' + (notification.is_read ? 'bg-slate-50 border-slate-100' : 'bg-amber-50 border-amber-100');
                 const title = document.createElement('p');
                 title.className = 'font-semibold text-slate-900';
                 title.textContent = notification.title || 'Notifikasi';
@@ -1615,7 +1615,7 @@
                 playOverlay.innerHTML = '<span class="w-14 h-14 rounded-full bg-white/25 backdrop-blur-md flex items-center justify-center text-white group-hover:scale-110 transition-transform"><svg class="w-7 h-7 ml-1" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>';
 
                 const reward = document.createElement('span');
-                reward.className = 'absolute top-2 left-2 bg-emerald-600 text-white text-[10px] px-2 py-0.5 rounded-md font-bold';
+                reward.className = 'absolute top-2 left-2 bg-amber-500 text-white text-[10px] px-2 py-0.5 rounded-md font-bold';
                 reward.textContent = '+25 Poin';
 
                 const duration = document.createElement('span');
@@ -1690,7 +1690,7 @@
                 if (list) {
                     const retry = document.createElement('button');
                     retry.type = 'button';
-                    retry.className = 'mt-3 px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold';
+                    retry.className = 'mt-3 px-4 py-2 rounded-xl bg-amber-500 text-white font-semibold';
                     retry.textContent = 'Coba Lagi';
                     retry.addEventListener('click', function () { loadTestimonialVideos(true); });
                     document.getElementById('videosState').appendChild(retry);
