@@ -13,5 +13,7 @@ const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .filter(Boolean);
 
 if (scripts.length === 0) throw new Error("No inline application script found");
-scripts.forEach((source, index) => new vm.Script(source, { filename: \`index.html:inline-script-\${index + 1}\` }));
-console.log(\`PASS: users.json valid; parsed \${scripts.length} inline script(s).\`);
+scripts.forEach((source, index) => new vm.Script(source, {
+  filename: "index.html:inline-script-" + (index + 1)
+}));
+console.log("PASS: users.json valid; parsed " + scripts.length + " inline script(s).");
