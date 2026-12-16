@@ -608,10 +608,219 @@
             </nav>
         </section>
 
-        <!-- ==================== 4. STANDALONE SCREEN (Placeholder) ==================== -->
-        <section id="StandaloneScreen" class="hidden flex-col flex-1 h-full min-h-0 bg-white">
-            <main class="flex-1 min-h-0 overflow-y-auto custom-scroll p-6">
-                <!-- Reserved for standalone views -->
+        <!-- ==================== 4. STANDALONE SCREEN (Admin Supabase /#admin) ==================== -->
+        <section id="StandaloneScreen" class="hidden flex-col flex-1 h-full min-h-0 bg-slate-50">
+            <header class="px-5 py-3.5 bg-slate-950 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider">Admin</span>
+                    <h2 class="font-extrabold text-sm tracking-tight">Panel Supabase</h2>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="adminLogoutBtn" type="button" onclick="logoutAdmin()" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/90 hover:bg-rose-500 text-xs font-bold text-white transition-colors">
+                        Keluar
+                    </button>
+                    <button type="button" onclick="exitAdminMode()" class="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-xs font-bold text-white transition-colors">
+                        ← Kembali
+                    </button>
+                </div>
+            </header>
+
+            <div id="adminTabBar" class="hidden bg-white border-b border-slate-200 px-4 py-2 grid grid-cols-2 gap-2 shrink-0">
+                <button id="adminTabVideosBtn" type="button" onclick="switchAdminTab('videos')" class="py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition-all">
+                    Video Testimoni
+                </button>
+                <button id="adminTabUsersBtn" type="button" onclick="switchAdminTab('users')" class="py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all">
+                    Data Users
+                </button>
+            </div>
+
+            <main id="adminContent" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-4 space-y-4">
+                <div id="adminStatusBanner" class="hidden rounded-2xl border p-3 text-xs font-medium" role="status" aria-live="polite"></div>
+
+                <!-- AUTH GATE KHUSUS ADMIN -->
+                <div id="adminAuthGate" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+                    <div class="space-y-1">
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">Akses Terbatas</span>
+                        <h3 id="adminAuthTitle" class="text-base font-extrabold text-slate-900">Masuk Panel Admin</h3>
+                        <p id="adminAuthDesc" class="text-xs text-slate-500">Masukkan password admin untuk mengelola data video testimoni dan pengguna Supabase.</p>
+                    </div>
+
+                    <form id="adminAuthForm" onsubmit="submitAdminAuth(event)" class="space-y-3">
+                        <div>
+                            <label for="adminPasswordInput" class="block text-[11px] font-semibold text-slate-700 mb-1">Password Admin</label>
+                            <input id="adminPasswordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+
+                        <div id="adminPasswordConfirmWrap" class="hidden">
+                            <label for="adminPasswordConfirmInput" class="block text-[11px] font-semibold text-slate-700 mb-1">Konfirmasi Password Admin</label>
+                            <input id="adminPasswordConfirmInput" type="password" minlength="6" autocomplete="new-password" placeholder="Ulangi password admin" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+
+                        <button id="adminAuthSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-extrabold transition-colors">
+                            Masuk ke Panel Admin
+                        </button>
+                    </form>
+                </div>
+
+                <!-- TAB 1: VIDEO TESTIMONI -->
+                <div id="adminVideosPanel" class="hidden space-y-4">
+                    <form id="adminVideoForm" onsubmit="submitAdminVideo(event)" class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <h3 id="adminVideoFormTitle" class="font-bold text-sm text-slate-900">Tambah Video Testimoni</h3>
+                            <button id="adminVideoCancelEditBtn" type="button" onclick="resetAdminVideoForm()" class="hidden text-xs font-semibold text-slate-500 hover:text-slate-800">
+                                Batal Edit
+                            </button>
+                        </div>
+                        <input id="adminVideoEditingId" type="hidden" value="">
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="adminVideoId" class="block text-[11px] font-semibold text-slate-700 mb-1">ID Video (Opsional)</label>
+                                <input id="adminVideoId" type="text" placeholder="Otomatis / VID-007" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label for="adminVideoCategory" class="block text-[11px] font-semibold text-slate-700 mb-1">Kategori</label>
+                                <select id="adminVideoCategory" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="REAKSI">REAKSI</option>
+                                    <option value="MUTASI">MUTASI</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div>
+                                <label for="adminVideoWinnerName" class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Pemenang</label>
+                                <input id="adminVideoWinnerName" type="text" required placeholder="Contoh: Rina Marlina" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label for="adminVideoLocation" class="block text-[11px] font-semibold text-slate-700 mb-1">Lokasi</label>
+                                <input id="adminVideoLocation" type="text" placeholder="Contoh: Makassar" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="adminVideoFileInput" class="text-[11px] font-bold text-amber-900">Upload Video ke Supabase Storage</label>
+                                <span id="adminVideoUploadStatus" class="text-[10px] font-semibold text-amber-700">Maks. 50MB</span>
+                            </div>
+                            <input id="adminVideoFileInput" type="file" accept="video/*" onchange="handleAdminFileUpload(event, 'videos')" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-600">
+                            <div>
+                                <label for="adminVideoUrl" class="block text-[11px] font-semibold text-slate-700 mb-1">URL Video</label>
+                                <input id="adminVideoUrl" type="url" required placeholder="https://..." class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+
+                        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <label for="adminThumbFileInput" class="text-[11px] font-bold text-slate-800">Upload Thumbnail (Opsional)</label>
+                                <span id="adminThumbUploadStatus" class="text-[10px] font-semibold text-slate-500">JPG / PNG / WebP</span>
+                            </div>
+                            <input id="adminThumbFileInput" type="file" accept="image/*" onchange="handleAdminFileUpload(event, 'thumbnails')" class="block w-full text-xs text-slate-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-white hover:file:bg-slate-700">
+                            <div class="grid grid-cols-3 gap-2">
+                                <div class="col-span-2">
+                                    <label for="adminThumbnailUrl" class="block text-[11px] font-semibold text-slate-700 mb-1">URL Thumbnail</label>
+                                    <input id="adminThumbnailUrl" type="url" placeholder="https://..." class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                </div>
+                                <div>
+                                    <label for="adminVideoDuration" class="block text-[11px] font-semibold text-slate-700 mb-1">Durasi</label>
+                                    <input id="adminVideoDuration" type="text" placeholder="0:42" class="w-full p-2.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="adminVideoCaption" class="block text-[11px] font-semibold text-slate-700 mb-1">Caption</label>
+                            <textarea id="adminVideoCaption" rows="2" placeholder="Keterangan singkat testimoni..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+                        </div>
+
+                        <button id="adminVideoSubmitBtn" type="submit" class="w-full py-3 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl shadow-sm hover:bg-amber-600 active:scale-[0.98] transition-all">
+                            Simpan Video ke Supabase
+                        </button>
+                    </form>
+
+                    <div class="space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-xs uppercase tracking-wider text-slate-600">Daftar table video_testimoni (<span id="adminVideosCount">0</span>)</h3>
+                            <button type="button" onclick="loadAdminVideos()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-semibold text-slate-700 hover:bg-slate-100">
+                                Muat Ulang
+                            </button>
+                        </div>
+                        <div id="adminVideosList" class="space-y-2.5"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: DATA USERS -->
+                <div id="adminUsersPanel" class="hidden space-y-4">
+                    <form id="adminUserEditCard" onsubmit="submitAdminUserEdit(event)" class="hidden bg-white p-4 rounded-2xl border border-amber-200 shadow-sm space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-bold text-sm text-slate-900">Edit User Supabase</h3>
+                                <p id="adminEditUserPhoneLabel" class="text-[11px] font-semibold text-amber-700"></p>
+                            </div>
+                            <button type="button" onclick="closeAdminUserEdit()" class="text-xs font-semibold text-slate-500 hover:text-slate-800">Batal</button>
+                        </div>
+                        <input id="adminEditUserPhone" type="hidden" value="">
+
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <div class="col-span-2">
+                                <label for="adminEditUserName" class="block text-[11px] font-semibold text-slate-700 mb-1">Nama Lengkap</label>
+                                <input id="adminEditUserName" type="text" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label for="adminEditUserBalance" class="block text-[11px] font-semibold text-slate-700 mb-1">Saldo (Rp)</label>
+                                <input id="adminEditUserBalance" type="number" min="0" step="1" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label for="adminEditUserPoints" class="block text-[11px] font-semibold text-slate-700 mb-1">Poin</label>
+                                <input id="adminEditUserPoints" type="number" min="0" step="1" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label for="adminEditUserBankName" class="block text-[11px] font-semibold text-slate-700 mb-1">Bank / E-Wallet</label>
+                                <input id="adminEditUserBankName" type="text" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label for="adminEditUserBankHolder" class="block text-[11px] font-semibold text-slate-700 mb-1">Pemilik</label>
+                                <input id="adminEditUserBankHolder" type="text" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label for="adminEditUserBankNumber" class="block text-[11px] font-semibold text-slate-700 mb-1">No. Rek / HP</label>
+                                <input id="adminEditUserBankNumber" type="text" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2.5 pt-1">
+                            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+                                <input id="adminEditUserVerified" type="checkbox" class="accent-amber-500 w-4 h-4">
+                                <span>Terverifikasi Admin</span>
+                            </label>
+                            <label class="flex items-center gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+                                <input id="adminEditUserBlocked" type="checkbox" class="accent-rose-500 w-4 h-4">
+                                <span>Blokir Penarikan</span>
+                            </label>
+                        </div>
+
+                        <div>
+                            <label for="adminEditUserAdminNote" class="block text-[11px] font-semibold text-slate-700 mb-1">Catatan Admin</label>
+                            <input id="adminEditUserAdminNote" type="text" placeholder="Catatan verifikasi admin..." class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        </div>
+
+                        <button id="adminUserSubmitBtn" type="submit" class="w-full py-3 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl shadow-sm hover:bg-amber-600 active:scale-[0.98] transition-all">
+                            Simpan Perubahan User
+                        </button>
+                    </form>
+
+                    <div class="flex items-center gap-2">
+                        <input id="adminUserSearch" type="search" oninput="renderAdminUsers()" placeholder="Cari nama atau nomor telepon..." class="flex-1 p-2.5 bg-white border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <button type="button" onclick="loadAdminUsers()" class="px-3 py-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-100 shrink-0">
+                            Muat Ulang
+                        </button>
+                    </div>
+
+                    <div id="adminUsersList" class="space-y-2.5"></div>
+                </div>
             </main>
         </section>
 
@@ -684,7 +893,9 @@
         const USERS_STORAGE_KEY = 'cairinaja_local_users';
         const SESSION_STORAGE_KEY = 'cairinaja_session';
         const USERS_URL = 'https://raw.githubusercontent.com/alfazarqom/colly/refs/heads/main/users.json';
-        const VIDEOS_URL = 'https://opensheet.elk.sh/1k52TaJtThmP4y1bqyuvZDf1I-IjbWWbGPkLIb6C9qjs/Videos';
+        const SUPABASE_URL = 'https://mvwflakurihhakdrlteg.supabase.co';
+        const SUPABASE_PUBLISHED_KEY = 'sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd';
+        const VIDEOS_URL = SUPABASE_URL + '/functions/v1/get-video-testimoni';
         const MAX_SALDO = 20000000;
         const FIXED_WITHDRAWAL_AMOUNT = 20000000;
         const TOTAL_KUOTA_TERPILIH = 10;
@@ -2298,7 +2509,10 @@
                     response = await fetch(VIDEOS_URL, {
                         method: 'GET',
                         cache: 'no-store',
-                        headers: { 'Accept': 'application/json' }
+                        headers: {
+                            'Accept': 'application/json',
+                            'apikey': SUPABASE_PUBLISHED_KEY
+                        }
                     });
                 }
                 if (!response.ok) throw new Error('Gagal memuat video testimoni (HTTP ' + response.status + ').');
@@ -2530,7 +2744,663 @@
             syncPwaInstallButton();
         });
 
+        function isAdminHash() {
+            const raw = String(window.location.hash || '').trim().toLowerCase();
+            return raw === '#admin' || raw === '#/admin';
+        }
+
+        function setAdminStatus(message, type) {
+            const banner = document.getElementById('adminStatusBanner');
+            if (!banner) return;
+            if (!message) {
+                banner.textContent = '';
+                banner.classList.add('hidden');
+                return;
+            }
+            const toneClass = type === 'error'
+                ? 'rounded-2xl border border-rose-200 bg-rose-50 text-rose-800 p-3 text-xs font-medium'
+                : type === 'success'
+                    ? 'rounded-2xl border border-emerald-200 bg-emerald-50 text-emerald-800 p-3 text-xs font-medium'
+                    : 'rounded-2xl border border-amber-200 bg-amber-50 text-amber-900 p-3 text-xs font-medium';
+            banner.className = toneClass;
+            banner.textContent = message;
+        }
+
+        let adminVideosCache = [];
+        let adminUsersCache = [];
+        let adminActiveTab = 'videos';
+        let adminDeleteArmedId = null;
+        let adminDeleteArmedTimer = null;
+        let adminAuthToken = null;
+        let adminAuthMode = 'login';
+
+        function syncAdminAuthUI(isAuthenticated) {
+            const logoutBtn = document.getElementById('adminLogoutBtn');
+            const tabBar = document.getElementById('adminTabBar');
+            const authGate = document.getElementById('adminAuthGate');
+            const videosPanel = document.getElementById('adminVideosPanel');
+            const usersPanel = document.getElementById('adminUsersPanel');
+
+            if (logoutBtn) logoutBtn.classList.toggle('hidden', !isAuthenticated);
+            if (tabBar) tabBar.classList.toggle('hidden', !isAuthenticated);
+            if (authGate) authGate.classList.toggle('hidden', isAuthenticated);
+
+            if (!isAuthenticated) {
+                if (videosPanel) videosPanel.classList.add('hidden');
+                if (usersPanel) usersPanel.classList.add('hidden');
+                adminVideosCache = [];
+                adminUsersCache = [];
+                resetAdminVideoForm();
+                closeAdminUserEdit();
+            }
+        }
+
+        async function loadAdminAuthStatus() {
+            const titleEl = document.getElementById('adminAuthTitle');
+            const descEl = document.getElementById('adminAuthDesc');
+            const confirmWrap = document.getElementById('adminPasswordConfirmWrap');
+            const confirmInput = document.getElementById('adminPasswordConfirmInput');
+            const passwordInput = document.getElementById('adminPasswordInput');
+            const submitBtn = document.getElementById('adminAuthSubmitBtn');
+
+            try {
+                const response = await fetch('/api/admin/auth/status', {
+                    headers: { Accept: 'application/json' },
+                    cache: 'no-store'
+                });
+                const payload = await response.json().catch(function () { return {}; });
+                adminAuthMode = payload.mode === 'claim' ? 'claim' : 'login';
+            } catch (_) {
+                adminAuthMode = 'login';
+            }
+
+            const isClaim = adminAuthMode === 'claim';
+            if (titleEl) titleEl.textContent = isClaim ? 'Buat Password Admin Pertama' : 'Masuk Panel Admin';
+            if (descEl) {
+                descEl.textContent = isClaim
+                    ? 'Password admin belum diatur. Buat password admin baru (minimal 6 karakter) untuk mengamankan panel ini.'
+                    : 'Masukkan password admin untuk mengelola data video testimoni dan pengguna Supabase.';
+            }
+            if (confirmWrap) confirmWrap.classList.toggle('hidden', !isClaim);
+            if (confirmInput) {
+                confirmInput.required = isClaim;
+                if (!isClaim) confirmInput.value = '';
+            }
+            if (passwordInput) passwordInput.autocomplete = isClaim ? 'new-password' : 'current-password';
+            if (submitBtn) submitBtn.textContent = isClaim ? 'Simpan Password & Masuk' : 'Masuk ke Panel Admin';
+        }
+
+        async function submitAdminAuth(event) {
+            event.preventDefault();
+            const passwordInput = document.getElementById('adminPasswordInput');
+            const confirmInput = document.getElementById('adminPasswordConfirmInput');
+            const submitBtn = document.getElementById('adminAuthSubmitBtn');
+            const password = passwordInput ? passwordInput.value : '';
+            const confirmPassword = confirmInput ? confirmInput.value : '';
+
+            if (password.length < 6) {
+                setAdminStatus('Password admin minimal 6 karakter.', 'error');
+                return;
+            }
+            if (adminAuthMode === 'claim' && password !== confirmPassword) {
+                setAdminStatus('Konfirmasi password tidak cocok.', 'error');
+                return;
+            }
+
+            if (submitBtn) submitBtn.disabled = true;
+            setAdminStatus('Memverifikasi akses admin...', 'info');
+
+            try {
+                const endpoint = adminAuthMode === 'claim' ? '/api/admin/auth/claim' : '/api/admin/auth/login';
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify({ password: password })
+                });
+                const result = await response.json().catch(function () { return {}; });
+                if (!response.ok || !result.token) {
+                    if (response.status === 409) await loadAdminAuthStatus();
+                    throw new Error(result.error || ('Autentikasi admin gagal (HTTP ' + response.status + ').'));
+                }
+
+                adminAuthToken = result.token;
+                if (passwordInput) passwordInput.value = '';
+                if (confirmInput) confirmInput.value = '';
+                setAdminStatus('', 'info');
+                syncAdminAuthUI(true);
+                switchAdminTab(adminActiveTab);
+            } catch (error) {
+                setAdminStatus(error.message || 'Gagal masuk ke panel admin.', 'error');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
+
+        function logoutAdmin() {
+            adminAuthToken = null;
+            syncAdminAuthUI(false);
+            setAdminStatus('Anda telah keluar dari sesi admin.', 'info');
+            loadAdminAuthStatus();
+        }
+
+        async function adminFetch(url, options) {
+            const opts = Object.assign({}, options || {});
+            const headers = new Headers(opts.headers || {});
+            if (adminAuthToken) {
+                headers.set('Authorization', 'Bearer ' + adminAuthToken);
+            }
+            opts.headers = headers;
+            const response = await fetch(url, opts);
+            if (response.status === 401) {
+                adminAuthToken = null;
+                syncAdminAuthUI(false);
+                setAdminStatus('Sesi admin berakhir atau tidak valid. Silakan masuk kembali.', 'error');
+                loadAdminAuthStatus();
+            }
+            return response;
+        }
+
+        function switchAdminTab(tab) {
+            if (!adminAuthToken) return;
+            adminActiveTab = tab === 'users' ? 'users' : 'videos';
+            const videosBtn = document.getElementById('adminTabVideosBtn');
+            const usersBtn = document.getElementById('adminTabUsersBtn');
+            const videosPanel = document.getElementById('adminVideosPanel');
+            const usersPanel = document.getElementById('adminUsersPanel');
+            const activeCls = 'py-2 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 transition-all';
+            const inactiveCls = 'py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200 transition-all';
+
+            if (videosBtn) videosBtn.className = adminActiveTab === 'videos' ? activeCls : inactiveCls;
+            if (usersBtn) usersBtn.className = adminActiveTab === 'users' ? activeCls : inactiveCls;
+            if (videosPanel) videosPanel.classList.toggle('hidden', adminActiveTab !== 'videos');
+            if (usersPanel) usersPanel.classList.toggle('hidden', adminActiveTab !== 'users');
+
+            setAdminStatus('', 'info');
+            if (adminActiveTab === 'videos') loadAdminVideos();
+            else loadAdminUsers();
+        }
+
+        function resetAdminVideoForm() {
+            const form = document.getElementById('adminVideoForm');
+            if (form) form.reset();
+            const editingId = document.getElementById('adminVideoEditingId');
+            const idInput = document.getElementById('adminVideoId');
+            const title = document.getElementById('adminVideoFormTitle');
+            const submitBtn = document.getElementById('adminVideoSubmitBtn');
+            const cancelBtn = document.getElementById('adminVideoCancelEditBtn');
+            const videoStatus = document.getElementById('adminVideoUploadStatus');
+            const thumbStatus = document.getElementById('adminThumbUploadStatus');
+            if (editingId) editingId.value = '';
+            if (idInput) idInput.readOnly = false;
+            if (title) title.textContent = 'Tambah Video Testimoni';
+            if (submitBtn) submitBtn.textContent = 'Simpan Video ke Supabase';
+            if (cancelBtn) cancelBtn.classList.add('hidden');
+            if (videoStatus) videoStatus.textContent = 'Maks. 50MB';
+            if (thumbStatus) thumbStatus.textContent = 'JPG / PNG / WebP';
+        }
+
+        function startAdminVideoEdit(video) {
+            if (!video) return;
+            document.getElementById('adminVideoEditingId').value = video.id || '';
+            const idInput = document.getElementById('adminVideoId');
+            idInput.value = video.id || '';
+            idInput.readOnly = true;
+            document.getElementById('adminVideoWinnerName').value = video.winner_name || '';
+            document.getElementById('adminVideoLocation').value = video.location || '';
+            document.getElementById('adminVideoCategory').value = (video.category || 'REAKSI').toUpperCase();
+            document.getElementById('adminVideoUrl').value = video.video_url || '';
+            document.getElementById('adminThumbnailUrl').value = video.thumbnail_url || '';
+            document.getElementById('adminVideoDuration').value = video.duration || '';
+            document.getElementById('adminVideoCaption').value = video.caption || '';
+            document.getElementById('adminVideoFormTitle').textContent = 'Edit Video (' + (video.id || '') + ')';
+            document.getElementById('adminVideoSubmitBtn').textContent = 'Simpan Perubahan Video';
+            document.getElementById('adminVideoCancelEditBtn').classList.remove('hidden');
+            const content = document.getElementById('adminContent');
+            if (content) content.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function detectLocalVideoDuration(file) {
+            return new Promise(function (resolve) {
+                if (!file || !String(file.type || '').startsWith('video/')) {
+                    resolve('');
+                    return;
+                }
+                const tempVideo = document.createElement('video');
+                const objectUrl = URL.createObjectURL(file);
+                tempVideo.preload = 'metadata';
+                tempVideo.onloadedmetadata = function () {
+                    const formatted = Number.isFinite(tempVideo.duration) && tempVideo.duration > 0
+                        ? formatVideoTime(tempVideo.duration)
+                        : '';
+                    URL.revokeObjectURL(objectUrl);
+                    resolve(formatted);
+                };
+                tempVideo.onerror = function () {
+                    URL.revokeObjectURL(objectUrl);
+                    resolve('');
+                };
+                tempVideo.src = objectUrl;
+            });
+        }
+
+        async function handleAdminFileUpload(event, folder) {
+            const input = event.target;
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+
+            const isThumb = folder === 'thumbnails';
+            const statusEl = document.getElementById(isThumb ? 'adminThumbUploadStatus' : 'adminVideoUploadStatus');
+            const urlInput = document.getElementById(isThumb ? 'adminThumbnailUrl' : 'adminVideoUrl');
+
+            if (file.size > 50 * 1024 * 1024) {
+                setAdminStatus('Ukuran file melebihi batas 50MB.', 'error');
+                input.value = '';
+                return;
+            }
+
+            if (statusEl) statusEl.textContent = 'Mengunggah...';
+            setAdminStatus('Mengunggah ' + file.name + ' ke Supabase Storage...', 'info');
+
+            try {
+                if (!isThumb) {
+                    const durationInput = document.getElementById('adminVideoDuration');
+                    const detectedDuration = await detectLocalVideoDuration(file);
+                    if (detectedDuration && durationInput && !durationInput.value.trim()) {
+                        durationInput.value = detectedDuration;
+                    }
+                }
+
+                const uploadUrl = '/api/admin/upload-video?folder=' + encodeURIComponent(folder) + '&filename=' + encodeURIComponent(file.name);
+                const response = await adminFetch(uploadUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': file.type || (isThumb ? 'image/jpeg' : 'video/mp4') },
+                    body: file
+                });
+                const payload = await response.json().catch(function () { return {}; });
+                if (!response.ok) throw new Error(payload.error || ('Upload gagal (HTTP ' + response.status + ').'));
+
+                if (urlInput && payload.url) urlInput.value = payload.url;
+                if (statusEl) statusEl.textContent = 'Terunggah ✓';
+                setAdminStatus('File berhasil diunggah ke Supabase Storage.', 'success');
+            } catch (error) {
+                console.error('Upload video error:', error);
+                if (statusEl) statusEl.textContent = 'Gagal unggah';
+                setAdminStatus(error.message || 'Gagal mengunggah file.', 'error');
+            }
+        }
+
+        async function submitAdminVideo(event) {
+            event.preventDefault();
+            const editingId = document.getElementById('adminVideoEditingId').value.trim();
+            const submitBtn = document.getElementById('adminVideoSubmitBtn');
+            const payload = {
+                id: document.getElementById('adminVideoId').value.trim(),
+                winner_name: document.getElementById('adminVideoWinnerName').value.trim(),
+                location: document.getElementById('adminVideoLocation').value.trim(),
+                category: document.getElementById('adminVideoCategory').value.trim(),
+                video_url: document.getElementById('adminVideoUrl').value.trim(),
+                thumbnail_url: document.getElementById('adminThumbnailUrl').value.trim(),
+                duration: document.getElementById('adminVideoDuration').value.trim(),
+                caption: document.getElementById('adminVideoCaption').value.trim()
+            };
+
+            if (submitBtn) submitBtn.disabled = true;
+            setAdminStatus(editingId ? 'Menyimpan perubahan video...' : 'Menambahkan video baru ke Supabase...', 'info');
+
+            try {
+                const endpoint = editingId
+                    ? '/api/admin/videos/' + encodeURIComponent(editingId)
+                    : '/api/admin/videos';
+                const response = await adminFetch(endpoint, {
+                    method: editingId ? 'PATCH' : 'POST',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json().catch(function () { return {}; });
+                if (!response.ok) throw new Error(result.error || ('Gagal menyimpan video (HTTP ' + response.status + ').'));
+
+                resetAdminVideoForm();
+                testimonialVideosLoaded = false;
+                await loadAdminVideos();
+                setAdminStatus(editingId ? 'Video testimoni berhasil diperbarui.' : 'Video testimoni baru berhasil ditambahkan.', 'success');
+            } catch (error) {
+                setAdminStatus(error.message || 'Gagal menyimpan data video.', 'error');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
+
+        async function deleteAdminVideo(videoId) {
+            if (!videoId) return;
+            if (adminDeleteArmedId !== videoId) {
+                adminDeleteArmedId = videoId;
+                window.clearTimeout(adminDeleteArmedTimer);
+                adminDeleteArmedTimer = window.setTimeout(function () {
+                    adminDeleteArmedId = null;
+                    renderAdminVideos();
+                }, 4000);
+                renderAdminVideos();
+                return;
+            }
+
+            adminDeleteArmedId = null;
+            window.clearTimeout(adminDeleteArmedTimer);
+            setAdminStatus('Menghapus video ' + videoId + '...', 'info');
+            try {
+                const response = await adminFetch('/api/admin/videos/' + encodeURIComponent(videoId), {
+                    method: 'DELETE',
+                    headers: { Accept: 'application/json' }
+                });
+                const result = await response.json().catch(function () { return {}; });
+                if (!response.ok) throw new Error(result.error || ('Gagal menghapus video (HTTP ' + response.status + ').'));
+
+                testimonialVideosLoaded = false;
+                await loadAdminVideos();
+                setAdminStatus('Video ' + videoId + ' berhasil dihapus.', 'success');
+            } catch (error) {
+                setAdminStatus(error.message || 'Gagal menghapus video.', 'error');
+            }
+        }
+
+        function renderAdminVideos() {
+            const list = document.getElementById('adminVideosList');
+            const count = document.getElementById('adminVideosCount');
+            if (count) count.textContent = String(adminVideosCache.length);
+            if (!list) return;
+            list.textContent = '';
+
+            if (!adminVideosCache.length) {
+                const empty = document.createElement('p');
+                empty.className = 'bg-white p-4 rounded-2xl border border-slate-200 text-xs text-slate-500 text-center';
+                empty.textContent = 'Belum ada data pada table video_testimoni.';
+                list.appendChild(empty);
+                return;
+            }
+
+            adminVideosCache.forEach(function (video) {
+                const card = document.createElement('article');
+                card.className = 'bg-white p-3 rounded-2xl border border-slate-200 shadow-sm flex gap-3 items-start';
+
+                const thumbWrap = document.createElement('div');
+                thumbWrap.className = 'w-16 h-20 rounded-xl bg-slate-900 shrink-0 overflow-hidden flex items-center justify-center text-[10px] font-bold text-slate-400';
+                if (isSafeMediaUrl(video.thumbnail_url)) {
+                    const img = document.createElement('img');
+                    img.src = video.thumbnail_url;
+                    img.alt = video.winner_name || 'Thumbnail';
+                    img.className = 'w-full h-full object-cover';
+                    img.onerror = function () { thumbWrap.textContent = 'VIDEO'; };
+                    thumbWrap.appendChild(img);
+                } else {
+                    thumbWrap.textContent = 'VIDEO';
+                }
+
+                const info = document.createElement('div');
+                info.className = 'min-w-0 flex-1 space-y-1';
+                const topRow = document.createElement('div');
+                topRow.className = 'flex items-center gap-1.5 flex-wrap';
+                const idBadge = document.createElement('span');
+                idBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-700';
+                idBadge.textContent = video.id || '-';
+                const catBadge = document.createElement('span');
+                catBadge.className = 'text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+                catBadge.textContent = video.category || 'REAKSI';
+                topRow.append(idBadge, catBadge);
+
+                const nameEl = document.createElement('p');
+                nameEl.className = 'text-xs font-bold text-slate-900 truncate';
+                nameEl.textContent = video.winner_name || 'Tanpa Nama';
+
+                const metaEl = document.createElement('p');
+                metaEl.className = 'text-[11px] text-slate-500 truncate';
+                metaEl.textContent = [video.location, video.duration].filter(Boolean).join(' • ') || '-';
+
+                const captionEl = document.createElement('p');
+                captionEl.className = 'text-[11px] text-slate-600 line-clamp-2';
+                captionEl.textContent = video.caption || '';
+
+                const actions = document.createElement('div');
+                actions.className = 'flex items-center gap-2 pt-1';
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold hover:bg-amber-100';
+                editBtn.textContent = 'Edit';
+                editBtn.addEventListener('click', function () { startAdminVideoEdit(video); });
+
+                const deleteBtn = document.createElement('button');
+                deleteBtn.type = 'button';
+                const armed = adminDeleteArmedId === video.id;
+                deleteBtn.className = armed
+                    ? 'px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold'
+                    : 'px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold hover:bg-rose-100';
+                deleteBtn.textContent = armed ? 'Konfirmasi Hapus' : 'Hapus';
+                deleteBtn.addEventListener('click', function () { deleteAdminVideo(video.id); });
+
+                actions.append(editBtn, deleteBtn);
+                info.append(topRow, nameEl, metaEl, captionEl, actions);
+                card.append(thumbWrap, info);
+                list.appendChild(card);
+            });
+        }
+
+        async function loadAdminVideos() {
+            if (!adminAuthToken) return;
+            const list = document.getElementById('adminVideosList');
+            if (list && !adminVideosCache.length) {
+                list.textContent = '';
+                const loading = document.createElement('p');
+                loading.className = 'text-xs text-slate-500 text-center py-4';
+                loading.textContent = 'Memuat data video_testimoni...';
+                list.appendChild(loading);
+            }
+            try {
+                const response = await adminFetch('/api/admin/videos', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+                const payload = await response.json().catch(function () { return {}; });
+                if (!response.ok) throw new Error(payload.error || ('Gagal memuat video (HTTP ' + response.status + ').'));
+                adminVideosCache = Array.isArray(payload.data) ? payload.data : [];
+                renderAdminVideos();
+            } catch (error) {
+                setAdminStatus(error.message || 'Gagal memuat video_testimoni.', 'error');
+            }
+        }
+
+        function startAdminUserEdit(user) {
+            if (!user) return;
+            const card = document.getElementById('adminUserEditCard');
+            document.getElementById('adminEditUserPhone').value = user.phone || '';
+            document.getElementById('adminEditUserPhoneLabel').textContent = displayPhone(user.phone || '');
+            document.getElementById('adminEditUserName').value = (user.profile && user.profile.name) || '';
+            document.getElementById('adminEditUserBalance').value = Number(user.balance) || 0;
+            document.getElementById('adminEditUserPoints').value = Number(user.points) || 0;
+            document.getElementById('adminEditUserBankName').value = (user.bank_account && user.bank_account.bank_name) || '';
+            document.getElementById('adminEditUserBankHolder').value = (user.bank_account && user.bank_account.bank_account_holder) || '';
+            document.getElementById('adminEditUserBankNumber').value = (user.bank_account && user.bank_account.bank_account_number) || '';
+            document.getElementById('adminEditUserVerified').checked = Boolean(user.admin_confirmation && user.admin_confirmation.status);
+            document.getElementById('adminEditUserBlocked').checked = Boolean(user.withdrawal_control && user.withdrawal_control.blocked);
+            document.getElementById('adminEditUserAdminNote').value = (user.admin_confirmation && user.admin_confirmation.admin_note) || '';
+            if (card) card.classList.remove('hidden');
+            const content = document.getElementById('adminContent');
+            if (content) content.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function closeAdminUserEdit() {
+            const card = document.getElementById('adminUserEditCard');
+            if (card) card.classList.add('hidden');
+        }
+
+        async function submitAdminUserEdit(event) {
+            event.preventDefault();
+            const phone = document.getElementById('adminEditUserPhone').value.trim();
+            if (!phone) return;
+            const existing = adminUsersCache.find(function (u) { return u.phone === phone; }) || {};
+            const submitBtn = document.getElementById('adminUserSubmitBtn');
+            if (submitBtn) submitBtn.disabled = true;
+
+            const payload = {
+                balance: Number(document.getElementById('adminEditUserBalance').value) || 0,
+                points: Number(document.getElementById('adminEditUserPoints').value) || 0,
+                profile: Object.assign({}, existing.profile || {}, {
+                    name: document.getElementById('adminEditUserName').value.trim() || null
+                }),
+                bank_account: {
+                    bank_name: document.getElementById('adminEditUserBankName').value.trim() || null,
+                    bank_account_holder: document.getElementById('adminEditUserBankHolder').value.trim() || null,
+                    bank_account_number: document.getElementById('adminEditUserBankNumber').value.trim() || null
+                },
+                admin_confirmation: Object.assign({}, existing.admin_confirmation || {}, {
+                    status: document.getElementById('adminEditUserVerified').checked,
+                    admin_name: (existing.admin_confirmation && existing.admin_confirmation.admin_name) || 'Admin WSG',
+                    admin_note: document.getElementById('adminEditUserAdminNote').value.trim() || null
+                }),
+                withdrawal_control: Object.assign({}, existing.withdrawal_control || {}, {
+                    blocked: document.getElementById('adminEditUserBlocked').checked
+                })
+            };
+
+            setAdminStatus('Menyimpan perubahan user...', 'info');
+            try {
+                const response = await adminFetch('/api/admin/users/' + encodeURIComponent(phone), {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json().catch(function () { return {}; });
+                if (!response.ok) throw new Error(result.error || ('Gagal memperbarui user (HTTP ' + response.status + ').'));
+                closeAdminUserEdit();
+                await loadAdminUsers();
+                setAdminStatus('Data user ' + displayPhone(phone) + ' berhasil diperbarui.', 'success');
+            } catch (error) {
+                setAdminStatus(error.message || 'Gagal memperbarui user.', 'error');
+            } finally {
+                if (submitBtn) submitBtn.disabled = false;
+            }
+        }
+
+        function renderAdminUsers() {
+            const list = document.getElementById('adminUsersList');
+            const query = String((document.getElementById('adminUserSearch') && document.getElementById('adminUserSearch').value) || '').trim().toLowerCase();
+            if (!list) return;
+            list.textContent = '';
+
+            const filtered = adminUsersCache.filter(function (user) {
+                if (!query) return true;
+                const name = String((user.profile && user.profile.name) || '').toLowerCase();
+                const phone = String(user.phone || '').toLowerCase();
+                return name.includes(query) || phone.includes(query);
+            });
+
+            if (!filtered.length) {
+                const empty = document.createElement('p');
+                empty.className = 'bg-white p-4 rounded-2xl border border-slate-200 text-xs text-slate-500 text-center';
+                empty.textContent = adminUsersCache.length ? 'Tidak ada user yang cocok.' : 'Belum ada data pada table users.';
+                list.appendChild(empty);
+                return;
+            }
+
+            filtered.forEach(function (user) {
+                const card = document.createElement('article');
+                card.className = 'bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2';
+
+                const header = document.createElement('div');
+                header.className = 'flex items-start justify-between gap-2';
+
+                const left = document.createElement('div');
+                const nameEl = document.createElement('p');
+                nameEl.className = 'text-xs font-bold text-slate-900';
+                nameEl.textContent = (user.profile && user.profile.name) || 'Nama belum diisi';
+                const phoneEl = document.createElement('p');
+                phoneEl.className = 'text-[11px] text-slate-500';
+                phoneEl.textContent = displayPhone(user.phone || '');
+                left.append(nameEl, phoneEl);
+
+                const editBtn = document.createElement('button');
+                editBtn.type = 'button';
+                editBtn.className = 'px-3 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold hover:bg-amber-100';
+                editBtn.textContent = 'Edit';
+                editBtn.addEventListener('click', function () { startAdminUserEdit(user); });
+                header.append(left, editBtn);
+
+                const stats = document.createElement('div');
+                stats.className = 'flex flex-wrap gap-1.5 text-[10px] font-semibold';
+                const saldoBadge = document.createElement('span');
+                saldoBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700';
+                saldoBadge.textContent = 'Saldo: Rp ' + (Number(user.balance) || 0).toLocaleString('id-ID');
+                const poinBadge = document.createElement('span');
+                poinBadge.className = 'px-2 py-0.5 rounded-full bg-amber-50 text-amber-800';
+                poinBadge.textContent = 'Poin: ' + (Number(user.points) || 0).toLocaleString('id-ID');
+                const bankBadge = document.createElement('span');
+                bankBadge.className = 'px-2 py-0.5 rounded-full bg-slate-100 text-slate-700';
+                bankBadge.textContent = (user.bank_account && user.bank_account.bank_name) || 'Belum ada bank';
+                stats.append(saldoBadge, poinBadge, bankBadge);
+
+                card.append(header, stats);
+                list.appendChild(card);
+            });
+        }
+
+        async function loadAdminUsers() {
+            if (!adminAuthToken) return;
+            const list = document.getElementById('adminUsersList');
+            if (list && !adminUsersCache.length) {
+                list.textContent = '';
+                const loading = document.createElement('p');
+                loading.className = 'text-xs text-slate-500 text-center py-4';
+                loading.textContent = 'Memuat data users dari Supabase...';
+                list.appendChild(loading);
+            }
+            try {
+                const response = await adminFetch('/api/admin/users', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+                const payload = await response.json().catch(function () { return {}; });
+                if (!response.ok) throw new Error(payload.error || ('Gagal memuat users (HTTP ' + response.status + ').'));
+                adminUsersCache = Array.isArray(payload.data) ? payload.data : [];
+                renderAdminUsers();
+            } catch (error) {
+                setAdminStatus(error.message || 'Gagal memuat table users.', 'error');
+            }
+        }
+
+        function openAdminPanel() {
+            if (splashTimer) {
+                window.clearTimeout(splashTimer);
+                splashTimer = null;
+            }
+            navigateToScreen('StandaloneScreen');
+            if (adminAuthToken) {
+                syncAdminAuthUI(true);
+                switchAdminTab(adminActiveTab);
+            } else {
+                syncAdminAuthUI(false);
+                setAdminStatus('', 'info');
+                loadAdminAuthStatus();
+            }
+        }
+
+        function exitAdminMode() {
+            if (window.location.hash) {
+                window.location.hash = '';
+            }
+            handleHashRoute();
+        }
+
+        function handleHashRoute() {
+            if (isAdminHash()) {
+                openAdminPanel();
+                return;
+            }
+            const standalone = document.getElementById('StandaloneScreen');
+            if (standalone && !standalone.classList.contains('hidden')) {
+                if (currentUser) enterApp();
+                else showSplashScreen();
+            }
+        }
+
+        window.addEventListener('hashchange', handleHashRoute);
+
         function showSplashScreen() {
+            if (isAdminHash()) {
+                openAdminPanel();
+                return;
+            }
             navigateToScreen('SplashScreen');
             const loading = document.getElementById('splashLoading');
             const masukButton = document.getElementById('splashMasukBtn');
@@ -2543,6 +3413,7 @@
             }
             if (splashTimer) window.clearTimeout(splashTimer);
             splashTimer = window.setTimeout(function () {
+                if (isAdminHash()) return;
                 if (loading) loading.classList.add('hidden');
                 if (masukButton) {
                     masukButton.classList.remove('hidden');
@@ -2569,6 +3440,10 @@
         async function initializeApp() {
             hydrateLegacyState();
             loadStateFromLocalStorage();
+            if (isAdminHash()) {
+                handleHashRoute();
+                return;
+            }
             showSplashScreen();
         }
 
