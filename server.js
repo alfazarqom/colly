@@ -7,10 +7,8 @@ const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 
 const SUPABASE_URL = "https://mvwflakurihhakdrlteg.supabase.co";
-const SUPABASE_PUBLISHED_KEY = "sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd";
 const WS_ADMIN_AUTH_URL = `${SUPABASE_URL}/functions/v1/ws-admin-auth`;
 const CRUD_VIDEO_URL = `${SUPABASE_URL}/functions/v1/crud-video-testimoni`;
-const VIDEO_BUCKET = "video-testimoni";
 
 function isSafeHttpUrl(value) {
   try {
@@ -80,7 +78,16 @@ app.get("/api/get-video-testimoni", async (req, res) => {
   }
 });
 
-const jsonParser = express.json({ limit: "64kb" });
+const rawJsonParser = express.json({ limit: "64kb" });
+function jsonParser(req, res, next) {
+  rawJsonParser(req, res, (err) => {
+    if (!err) return next();
+    if (err.type === "entity.too.large" || err.status === 413) {
+      return res.status(413).json({ error: "Ukuran request melebihi batas 64 KB." });
+    }
+    return res.status(400).json({ error: "Format JSON request tidak valid." });
+  });
+}
 
 app.get("/api/admin/auth/status", (_req, res) => {
   return res.json({
@@ -329,145 +336,6 @@ app.delete("/api/admin/videos/:id", requireBearerToken, async (req, res) => {
   } catch (err) {
     return res.status(502).json({
       error: err instanceof Error ? err.message : "Gagal menghapus video di Supabase.",
-    });
-  }
-});
-
-app.post(
-  "/api/admin/upload-video",
-  requireBearerToken,
-  express.raw({ type: "*/*", limit: "50mb" }),
-  async (req, res) => {
-    const rawName = typeof req.query.filename === "string" ? req.query.filename : "media.mp4";
-    const folder = req.query.folder === "thumbnails" ? "thumbnails" : "videos";
-    const contentType = String(req.headers["content-type"] || "")
-      .split(";")[0]
-      .trim()
-      .toLowerCase();
-
-    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
-      return res.status(400).json({ error: "File tidak boleh kosong." });
-    }
-    if (!contentType.startsWith("video/") && !contentType.startsWith("image/")) {
-      return res.status(400).json({ error: "Tipe file harus berupa video/* atau image/*." });
-    }
-
-    try {
-      const signedRes = await fetch(
-        `${SUPABASE_URL}/functions/v1/admin-panel?resource=signed-upload`,
-        {
-          method: "POST",
-          headers: {
-            Accept: "application/json",
-            "Content-Type": "application/json",
-            apikey: SUPABASE_PUBLISHED_KEY,
-            Authorization: `Bearer ${req.adminToken}`,
-          },
-          body: JSON.stringify({ folder, filename: rawName, contentType }),
-        },
-      );
-
-      if (signedRes.status === 404) {
-        return res.status(501).json({
-          error:
-            "Endpoint upload Storage belum aktif di Supabase. Tempel URL video/thumbnail langsung pada kolom URL Video atau URL Thumbnail.",
-        });
-      }
-
-      const signedPayload = await signedRes.json().catch(() => ({}));
-      if (!signedRes.ok || !signedPayload?.signedUrl) {
-        return res.status(signedRes.status).json({
-          error: signedPayload.error || "Gagal menyiapkan upload Storage di Supabase.",
-        });
-      }
-
-      const putRes = await fetch(signedPayload.signedUrl, {
-        method: "PUT",
-        headers: {
-          "Content-Type": contentType,
-          "x-upsert": "true",
-        },
-        body: req.body,
-      });
-      if (!putRes.ok) {
-        const error = await parseUpstreamError(
-          putRes,
-          `Gagal mengunggah ke Storage (HTTP ${putRes.status}).`,
-        );
-        return res.status(putRes.status).json({ error });
-      }
-      return res.status(201).json({
-        url: signedPayload.publicUrl,
-        path: signedPayload.path,
-        bucket: VIDEO_BUCKET,
-      });
-    } catch (err) {
-      return res.status(502).json({
-        error:
-          err instanceof Error ? err.message : "Gagal mengunggah file ke Supabase Storage.",
-      });
-    }
-  },
-);
-
-app.get("/api/admin/users", requireBearerToken, async (req, res) => {
-  try {
-    const edgeRes = await fetch(`${SUPABASE_URL}/functions/v1/admin-panel?resource=users`, {
-      method: "GET",
-      headers: {
-        Accept: "application/json",
-        apikey: SUPABASE_PUBLISHED_KEY,
-        Authorization: `Bearer ${req.adminToken}`,
-      },
-    });
-    if (edgeRes.status === 404) {
-      return res.status(501).json({
-        error: "Endpoint manajemen users belum diaktifkan pada Edge Function Supabase.",
-      });
-    }
-    const data = await edgeRes.json().catch(() => ({}));
-    if (!edgeRes.ok) {
-      return res.status(edgeRes.status).json({ error: data.error || "Gagal memuat users." });
-    }
-    return res.json({ data: Array.isArray(data.data) ? data.data : [] });
-  } catch (err) {
-    return res.status(502).json({
-      error: err instanceof Error ? err.message : "Gagal memuat data users.",
-    });
-  }
-});
-
-app.patch("/api/admin/users/:phone", requireBearerToken, jsonParser, async (req, res) => {
-  const phone = String(req.params.phone || "").trim();
-  if (!phone) return res.status(400).json({ error: "Nomor telepon user tidak valid." });
-
-  try {
-    const edgeRes = await fetch(
-      `${SUPABASE_URL}/functions/v1/admin-panel?resource=users&phone=${encodeURIComponent(phone)}`,
-      {
-        method: "PATCH",
-        headers: {
-          Accept: "application/json",
-          "Content-Type": "application/json",
-          apikey: SUPABASE_PUBLISHED_KEY,
-          Authorization: `Bearer ${req.adminToken}`,
-        },
-        body: JSON.stringify(req.body || {}),
-      },
-    );
-    if (edgeRes.status === 404) {
-      return res.status(501).json({
-        error: "Endpoint edit users belum diaktifkan pada Edge Function Supabase.",
-      });
-    }
-    const data = await edgeRes.json().catch(() => ({}));
-    if (!edgeRes.ok) {
-      return res.status(edgeRes.status).json({ error: data.error || "Gagal memperbarui user." });
-    }
-    return res.json({ data: data.data });
-  } catch (err) {
-    return res.status(502).json({
-      error: err instanceof Error ? err.message : "Gagal memperbarui user di Supabase.",
     });
   }
 });
