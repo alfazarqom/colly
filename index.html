@@ -218,17 +218,18 @@
                                 <h3 class="font-bold text-sm text-slate-800 mb-3">Informasi Rekening</h3>
                                 <div class="space-y-3">
                                     <div>
-                                        <label for="setupBankName" class="block text-xs font-semibold text-slate-700 mb-1">Nama bank</label>
+                                        <span class="block text-xs font-semibold text-slate-700 mb-1.5">Pilih Metode (Bank / E-Wallet)</span>
+                                        <div class="grid grid-cols-2 gap-2 mb-3" role="group" aria-label="Pilih Bank atau E-Wallet">
+                                            <button id="setupTypeBankBtn" type="button" onclick="selectSetupMethodCategory('bank')" aria-pressed="false" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold hover:bg-amber-50 hover:border-amber-300 transition-all">
+                                                Bank
+                                            </button>
+                                            <button id="setupTypeEwalletBtn" type="button" onclick="selectSetupMethodCategory('ewallet')" aria-pressed="false" class="py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold hover:bg-amber-50 hover:border-amber-300 transition-all">
+                                                E-Wallet
+                                            </button>
+                                        </div>
+                                        <label id="setupBankNameLabel" for="setupBankName" class="block text-xs font-semibold text-slate-700 mb-1">Nama bank / e-wallet</label>
                                         <select id="setupBankName" required class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
-                                            <option value="">Pilih bank</option>
-                                            <option value="BCA">BCA</option>
-                                            <option value="BRI">BRI</option>
-                                            <option value="Mandiri">Mandiri</option>
-                                            <option value="BNI">BNI</option>
-                                            <option value="CIMB Niaga">CIMB Niaga</option>
-                                            <option value="Permata">Permata</option>
-                                            <option value="BSI">BSI</option>
-                                            <option value="Jago">Bank Jago</option>
+                                            <option value="">Pilih Bank atau E-Wallet di atas terlebih dahulu</option>
                                         </select>
                                     </div>
                                     <div>
@@ -717,6 +718,259 @@
             return String(value || '').replace(/^Bank\s+/i, '').trim();
         }
 
+        const INDONESIAN_BANKS = [
+            {
+                group: 'Bank BUMN & Himbara',
+                items: [
+                    { value: 'Mandiri', label: 'Bank Mandiri' },
+                    { value: 'BRI', label: 'Bank Rakyat Indonesia (BRI)' },
+                    { value: 'BNI', label: 'Bank Negara Indonesia (BNI)' },
+                    { value: 'BTN', label: 'Bank Tabungan Negara (BTN)' },
+                    { value: 'BSI', label: 'Bank Syariah Indonesia (BSI)' }
+                ]
+            },
+            {
+                group: 'Bank Swasta Nasional',
+                items: [
+                    { value: 'BCA', label: 'Bank Central Asia (BCA)' },
+                    { value: 'CIMB Niaga', label: 'Bank CIMB Niaga' },
+                    { value: 'Danamon', label: 'Bank Danamon' },
+                    { value: 'Permata', label: 'Bank Permata' },
+                    { value: 'Panin', label: 'Bank Panin' },
+                    { value: 'OCBC NISP', label: 'Bank OCBC NISP' },
+                    { value: 'Maybank', label: 'Bank Maybank Indonesia' },
+                    { value: 'Bank Mega', label: 'Bank Mega' },
+                    { value: 'Bank Sinarmas', label: 'Bank Sinarmas' },
+                    { value: 'BTPN', label: 'Bank BTPN / SMBC Indonesia' },
+                    { value: 'KB Bukopin', label: 'KB Bank (Bukopin)' },
+                    { value: 'UOB', label: 'Bank UOB Indonesia' },
+                    { value: 'HSBC', label: 'HSBC Indonesia' },
+                    { value: 'DBS', label: 'Bank DBS Indonesia' },
+                    { value: 'Commonwealth', label: 'Bank Commonwealth' },
+                    { value: 'Bank Mayapada', label: 'Bank Mayapada' },
+                    { value: 'MNC Bank', label: 'MNC Bank' },
+                    { value: 'Artha Graha', label: 'Bank Artha Graha Internasional' },
+                    { value: 'Bumi Arta', label: 'Bank Bumi Arta' },
+                    { value: 'Bank Capital', label: 'Bank Capital Indonesia' },
+                    { value: 'CCB Indonesia', label: 'China Construction Bank Indonesia (CCBI)' },
+                    { value: 'Bank Ganesha', label: 'Bank Ganesha' },
+                    { value: 'Bank Ina', label: 'Bank Ina Perdana' },
+                    { value: 'Bank Index', label: 'Bank Index Selindo' },
+                    { value: 'Bank Jasa Jakarta', label: 'Bank Jasa Jakarta' },
+                    { value: 'Bank Maspion', label: 'Bank Maspion Indonesia' },
+                    { value: 'Bank Mestika', label: 'Bank Mestika Dharma' },
+                    { value: 'Bank MAS', label: 'Bank Multiarta Sentosa (MAS)' },
+                    { value: 'Bank Nobu', label: 'Bank Nationalnobu (Nobu)' },
+                    { value: 'OK Bank', label: 'Bank Oke Indonesia (OK Bank)' },
+                    { value: 'QNB Indonesia', label: 'Bank QNB Indonesia' },
+                    { value: 'Bank Sampoerna', label: 'Bank Sahabat Sampoerna' },
+                    { value: 'Shinhan Bank', label: 'Bank Shinhan Indonesia' },
+                    { value: 'Bank Victoria', label: 'Bank Victoria International' },
+                    { value: 'Bank Woori Saudara', label: 'Bank Woori Saudara' },
+                    { value: 'Mandiri Taspen', label: 'Bank Mandiri Taspen' },
+                    { value: 'hibank', label: 'Bank Hibank Indonesia' }
+                ]
+            },
+            {
+                group: 'Bank Digital Indonesia',
+                items: [
+                    { value: 'Jago', label: 'Bank Jago' },
+                    { value: 'SeaBank', label: 'SeaBank Indonesia' },
+                    { value: 'Bank Neo Commerce', label: 'Bank Neo Commerce (BNC)' },
+                    { value: 'Blu BCA Digital', label: 'blu by BCA Digital' },
+                    { value: 'Allo Bank', label: 'Allo Bank Indonesia' },
+                    { value: 'Bank Raya', label: 'Bank Raya Indonesia' },
+                    { value: 'Krom Bank', label: 'Krom Bank Indonesia' },
+                    { value: 'Superbank', label: 'Superbank' },
+                    { value: 'LINE Bank', label: 'LINE Bank (KEB Hana)' },
+                    { value: 'Jenius', label: 'Jenius (BTPN)' },
+                    { value: 'Bank Saqu', label: 'Bank Saqu' },
+                    { value: 'MotionBank', label: 'MotionBank (MNC)' }
+                ]
+            },
+            {
+                group: 'Bank Syariah',
+                items: [
+                    { value: 'BCA Syariah', label: 'Bank BCA Syariah' },
+                    { value: 'BTPN Syariah', label: 'Bank BTPN Syariah' },
+                    { value: 'Bank Muamalat', label: 'Bank Muamalat Indonesia' },
+                    { value: 'Bank Mega Syariah', label: 'Bank Mega Syariah' },
+                    { value: 'Panin Dubai Syariah', label: 'Bank Panin Dubai Syariah' },
+                    { value: 'KB Bukopin Syariah', label: 'Bank KB Bukopin Syariah' },
+                    { value: 'Bank Aladin', label: 'Bank Aladin Syariah' },
+                    { value: 'Bank Victoria Syariah', label: 'Bank Victoria Syariah' },
+                    { value: 'Bank Nano Syariah', label: 'Bank Nano Syariah' }
+                ]
+            },
+            {
+                group: 'Bank Pembangunan Daerah (BPD)',
+                items: [
+                    { value: 'Bank DKI', label: 'Bank DKI' },
+                    { value: 'Bank BJB', label: 'Bank BJB (Jawa Barat & Banten)' },
+                    { value: 'Bank BJB Syariah', label: 'Bank BJB Syariah' },
+                    { value: 'Bank Jateng', label: 'Bank Jateng (Jawa Tengah)' },
+                    { value: 'Bank Jatim', label: 'Bank Jatim (Jawa Timur)' },
+                    { value: 'BPD DIY', label: 'Bank BPD DIY' },
+                    { value: 'BPD Bali', label: 'Bank BPD Bali' },
+                    { value: 'Bank Sumut', label: 'Bank Sumut (Sumatera Utara)' },
+                    { value: 'Bank Nagari', label: 'Bank Nagari (Sumatera Barat)' },
+                    { value: 'Bank Riau Kepri', label: 'Bank Riau Kepri Syariah' },
+                    { value: 'Bank Jambi', label: 'Bank Jambi' },
+                    { value: 'Bank Sumsel Babel', label: 'Bank Sumsel Babel' },
+                    { value: 'Bank Bengkulu', label: 'Bank Bengkulu' },
+                    { value: 'Bank Lampung', label: 'Bank Lampung' },
+                    { value: 'Bank Banten', label: 'Bank Banten' },
+                    { value: 'Bank Aceh Syariah', label: 'Bank Aceh Syariah' },
+                    { value: 'Bank NTB Syariah', label: 'Bank NTB Syariah' },
+                    { value: 'Bank NTT', label: 'Bank NTT' },
+                    { value: 'Bank Kalbar', label: 'Bank Kalbar' },
+                    { value: 'Bank Kalteng', label: 'Bank Kalteng' },
+                    { value: 'Bank Kalsel', label: 'Bank Kalsel' },
+                    { value: 'Bank Kaltimtara', label: 'Bank Kaltimtara' },
+                    { value: 'Bank SulutGo', label: 'Bank SulutGo' },
+                    { value: 'Bank Sulteng', label: 'Bank Sulteng' },
+                    { value: 'Bank Sulselbar', label: 'Bank Sulselbar' },
+                    { value: 'Bank Sultra', label: 'Bank Sultra' },
+                    { value: 'Bank Maluku Malut', label: 'Bank Maluku Malut' },
+                    { value: 'Bank Papua', label: 'Bank Papua' }
+                ]
+            }
+        ];
+
+        const INDONESIAN_EWALLETS = [
+            { value: 'DANA', label: 'DANA' },
+            { value: 'GoPay', label: 'GoPay' },
+            { value: 'OVO', label: 'OVO' },
+            { value: 'ShopeePay', label: 'ShopeePay' },
+            { value: 'LinkAja', label: 'LinkAja' },
+            { value: 'LinkAja Syariah', label: 'LinkAja Syariah' },
+            { value: 'AstraPay', label: 'AstraPay' },
+            { value: 'i.saku', label: 'i.saku' },
+            { value: 'Sakuku', label: 'Sakuku (BCA)' },
+            { value: 'DOKU', label: 'DOKU' },
+            { value: 'Virgo', label: 'Virgo' },
+            { value: 'MotionPay', label: 'MotionPay' },
+            { value: 'KasPro', label: 'KasPro' },
+            { value: 'OttoCash', label: 'OttoCash' },
+            { value: 'Finpay', label: 'Finpay Money' },
+            { value: 'TrueMoney', label: 'TrueMoney Indonesia' },
+            { value: 'SpeedCash', label: 'SpeedCash' },
+            { value: 'JakOne Pay', label: 'JakOne Pay' },
+            { value: 'Netzme', label: 'Netzme' },
+            { value: 'SpinPay', label: 'SpinPay' },
+            { value: 'Dipay', label: 'Dipay' },
+            { value: 'PayTren', label: 'PayTren' },
+            { value: 'GudangVoucher', label: 'GudangVoucher' }
+        ];
+
+        let setupMethodCategory = '';
+
+        function detectSetupMethodCategory(methodName) {
+            const wanted = normalizeBankName(methodName);
+            if (!wanted) return '';
+            const isEwallet = INDONESIAN_EWALLETS.some(function (item) {
+                return normalizeBankName(item.value).toLowerCase() === wanted.toLowerCase();
+            });
+            if (isEwallet) return 'ewallet';
+            return 'bank';
+        }
+
+        function ensureMethodOption(selectEl, methodName) {
+            if (!selectEl) return '';
+            const wanted = normalizeBankName(methodName);
+            if (!wanted) return '';
+            let match = Array.from(selectEl.options).find(function (item) {
+                return normalizeBankName(item.value).toLowerCase() === wanted.toLowerCase();
+            });
+            if (!match) {
+                const opt = document.createElement('option');
+                opt.value = methodName;
+                opt.textContent = methodName;
+                selectEl.appendChild(opt);
+                match = opt;
+            }
+            return match.value;
+        }
+
+        function selectSetupMethodCategory(category, preserveCurrentValue) {
+            setupMethodCategory = category === 'bank' || category === 'ewallet' ? category : '';
+            const bankBtn = document.getElementById('setupTypeBankBtn');
+            const ewalletBtn = document.getElementById('setupTypeEwalletBtn');
+            const label = document.getElementById('setupBankNameLabel');
+            const select = document.getElementById('setupBankName');
+            const holderInput = document.getElementById('setupBankHolder');
+            const numberInput = document.getElementById('setupBankNumber');
+
+            const activeClass = 'py-2.5 px-3 rounded-xl border border-amber-500 bg-amber-500 text-slate-950 text-xs font-bold shadow-sm transition-all';
+            const inactiveClass = 'py-2.5 px-3 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 text-xs font-semibold hover:bg-amber-50 hover:border-amber-300 transition-all';
+
+            if (bankBtn) {
+                bankBtn.className = setupMethodCategory === 'bank' ? activeClass : inactiveClass;
+                bankBtn.setAttribute('aria-pressed', String(setupMethodCategory === 'bank'));
+            }
+            if (ewalletBtn) {
+                ewalletBtn.className = setupMethodCategory === 'ewallet' ? activeClass : inactiveClass;
+                ewalletBtn.setAttribute('aria-pressed', String(setupMethodCategory === 'ewallet'));
+            }
+
+            if (!select) return;
+            const previousValue = preserveCurrentValue ? select.value : '';
+            select.textContent = '';
+
+            if (setupMethodCategory === 'bank') {
+                if (label) label.textContent = 'Pilih Bank Indonesia';
+                if (holderInput) holderInput.placeholder = 'Sesuai nama pada rekening';
+                if (numberInput) numberInput.placeholder = 'Masukkan nomor rekening';
+
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = '-- Pilih Bank Indonesia --';
+                select.appendChild(placeholder);
+
+                INDONESIAN_BANKS.forEach(function (group) {
+                    const optgroup = document.createElement('optgroup');
+                    optgroup.label = group.group;
+                    group.items.forEach(function (item) {
+                        const option = document.createElement('option');
+                        option.value = item.value;
+                        option.textContent = item.label;
+                        optgroup.appendChild(option);
+                    });
+                    select.appendChild(optgroup);
+                });
+            } else if (setupMethodCategory === 'ewallet') {
+                if (label) label.textContent = 'Pilih E-Wallet Indonesia';
+                if (holderInput) holderInput.placeholder = 'Sesuai nama akun e-wallet';
+                if (numberInput) numberInput.placeholder = 'Masukkan nomor HP / ID e-wallet';
+
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = '-- Pilih E-Wallet Indonesia --';
+                select.appendChild(placeholder);
+
+                const optgroup = document.createElement('optgroup');
+                optgroup.label = 'E-Wallet Indonesia';
+                INDONESIAN_EWALLETS.forEach(function (item) {
+                    const option = document.createElement('option');
+                    option.value = item.value;
+                    option.textContent = item.label;
+                    optgroup.appendChild(option);
+                });
+                select.appendChild(optgroup);
+            } else {
+                if (label) label.textContent = 'Nama bank / e-wallet';
+                const placeholder = document.createElement('option');
+                placeholder.value = '';
+                placeholder.textContent = 'Pilih Bank atau E-Wallet di atas terlebih dahulu';
+                select.appendChild(placeholder);
+            }
+
+            if (previousValue) {
+                const matched = ensureMethodOption(select, previousValue);
+                select.value = matched;
+            }
+        }
+
         function readLocalUsers() {
             try {
                 const raw = localStorage.getItem(USERS_STORAGE_KEY);
@@ -874,8 +1128,7 @@
             if (setupPhone) setupPhone.value = displayPhone(savedPhone);
             if (bankSelect) {
                 const wanted = normalizeBankName(rekeningInfo.metode);
-                const option = Array.from(bankSelect.options).find(function (item) { return normalizeBankName(item.value) === wanted; });
-                bankSelect.value = option ? option.value : '';
+                bankSelect.value = wanted ? ensureMethodOption(bankSelect, rekeningInfo.metode) : '';
             }
             if (holderInput) holderInput.value = rekeningInfo.namaRekening;
             if (numberInput) numberInput.value = rekeningInfo.nomorRekening;
@@ -884,7 +1137,12 @@
             const setupHolder = document.getElementById('setupBankHolder');
             const setupNumber = document.getElementById('setupBankNumber');
             if (setupName) setupName.value = currentUser && currentUser.profile.name || '';
-            if (setupBank) setupBank.value = normalizeBankName(rekeningInfo.metode);
+            const detectedCategory = detectSetupMethodCategory(rekeningInfo.metode);
+            selectSetupMethodCategory(detectedCategory, false);
+            if (setupBank) {
+                const wantedSetup = normalizeBankName(rekeningInfo.metode);
+                setupBank.value = wantedSetup ? ensureMethodOption(setupBank, rekeningInfo.metode) : '';
+            }
             if (setupHolder) setupHolder.value = rekeningInfo.namaRekening;
             if (setupNumber) setupNumber.value = rekeningInfo.nomorRekening;
         }
@@ -1105,9 +1363,13 @@
             event.preventDefault();
             if (!currentUser) return;
             const name = document.getElementById('setupProfileName').value.trim();
-            const bank = normalizeBankName(document.getElementById('setupBankName').value);
+            const bank = document.getElementById('setupBankName').value.trim();
             const holder = document.getElementById('setupBankHolder').value.trim();
             const number = document.getElementById('setupBankNumber').value.trim();
+            if (!setupMethodCategory) {
+                showToast('Pilih jenis Bank atau E-Wallet terlebih dahulu.');
+                return;
+            }
             if (!name || !bank || !holder || !number) {
                 showToast('Lengkapi nama dan seluruh informasi rekening.');
                 return;
@@ -1190,8 +1452,7 @@
             const holder = document.getElementById('rekeningNamaInput');
             const number = document.getElementById('rekeningNomorInput');
             if (method && document.activeElement !== method) {
-                const option = Array.from(method.options).find(function (item) { return normalizeBankName(item.value) === rekeningInfo.metode; });
-                method.value = option ? option.value : '';
+                method.value = rekeningInfo.metode ? ensureMethodOption(method, rekeningInfo.metode) : '';
             }
             if (holder && document.activeElement !== holder) holder.value = rekeningInfo.namaRekening;
             if (number && document.activeElement !== number) number.value = rekeningInfo.nomorRekening;
@@ -1371,8 +1632,7 @@
             }
             const method = document.getElementById('metodeCairkan');
             if (method && currentUser && rekeningInfo.metode) {
-                const option = Array.from(method.options).find(function (item) { return normalizeBankName(item.value) === rekeningInfo.metode; });
-                if (option) method.value = option.value;
+                method.value = ensureMethodOption(method, rekeningInfo.metode);
             }
         }
 
@@ -2029,28 +2289,39 @@
             if (list) list.textContent = '';
 
             try {
-                const response = await fetch(VIDEOS_URL, {
+                let response = await fetch('/api/get-video-testimoni', {
                     method: 'GET',
                     cache: 'no-store',
                     headers: { 'Accept': 'application/json' }
                 });
-                if (!response.ok) throw new Error('OpenSheet gagal (HTTP ' + response.status + ').');
+                if (response.status === 404) {
+                    response = await fetch(VIDEOS_URL, {
+                        method: 'GET',
+                        cache: 'no-store',
+                        headers: { 'Accept': 'application/json' }
+                    });
+                }
+                if (!response.ok) throw new Error('Gagal memuat video testimoni (HTTP ' + response.status + ').');
 
-                const data = await response.json();
-                if (!Array.isArray(data)) throw new Error('Format data Videos harus berupa array JSON.');
+                const payload = await response.json();
+                const rows = Array.isArray(payload) ? payload : (payload && Array.isArray(payload.data) ? payload.data : null);
+                if (!rows) throw new Error('Format data video_testimoni harus berupa array JSON.');
 
-                testimonialVideos = data.filter(function (item) {
-                    return item && isSafeMediaUrl(item.video_url);
+                testimonialVideos = rows.filter(function (item) {
+                    const videoUrl = item && (item.video_url || item.url_video);
+                    return item && isSafeMediaUrl(videoUrl);
                 }).map(function (item) {
+                    const videoUrl = String(item.video_url || item.url_video);
+                    const thumbUrl = item.thumbnail_url || item.thumbnail || '';
                     return {
-                        id: String(item.id || item.video_url),
-                        winner_name: String(item.winner_name || 'Pemenang'),
-                        location: String(item.location || ''),
-                        category: String(item.category || ''),
-                        video_url: String(item.video_url),
-                        thumbnail_url: isSafeMediaUrl(item.thumbnail_url) ? String(item.thumbnail_url) : '',
-                        duration: String(item.duration || ''),
-                        caption: String(item.caption || '')
+                        id: String(item.id || videoUrl),
+                        winner_name: String(item.winner_name || item.nama_pemenang || item.name || 'Pemenang'),
+                        location: String(item.location || item.lokasi || ''),
+                        category: String(item.category || item.kategori || ''),
+                        video_url: videoUrl,
+                        thumbnail_url: isSafeMediaUrl(thumbUrl) ? String(thumbUrl) : '',
+                        duration: String(item.duration || item.durasi || ''),
+                        caption: String(item.caption || item.deskripsi || '')
                     };
                 });
 
@@ -2198,7 +2469,6 @@
             if (nameEl) nameEl.textContent = name || 'Nama belum diisi';
         }
 
-        let hasEnteredFullscreen = false;
         let splashTimer = null;
         let deferredInstallPrompt = null;
 
@@ -2273,12 +2543,10 @@
             }
             if (splashTimer) window.clearTimeout(splashTimer);
             splashTimer = window.setTimeout(function () {
-                if (!document.fullscreenElement) {
-                    if (loading) loading.classList.add('hidden');
-                    if (masukButton) {
-                        masukButton.classList.remove('hidden');
-                        masukButton.classList.add('flex');
-                    }
+                if (loading) loading.classList.add('hidden');
+                if (masukButton) {
+                    masukButton.classList.remove('hidden');
+                    masukButton.classList.add('flex');
                 }
                 splashTimer = null;
             }, 5000);
@@ -2287,24 +2555,9 @@
         async function handleSplashMasuk() {
             const masukButton = document.getElementById('splashMasukBtn');
             if (masukButton) masukButton.disabled = true;
-            try {
-                if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
-                    await document.documentElement.requestFullscreen();
-                    hasEnteredFullscreen = true;
-                }
-            } catch (error) {
-                console.warn('Fullscreen tidak tersedia; melanjutkan tanpa fullscreen:', error);
-            }
             if (currentUser) await enterApp();
             else navigateToScreen('LoginScreen');
         }
-
-        document.addEventListener('fullscreenchange', function () {
-            if (document.fullscreenElement) return;
-            if (!hasEnteredFullscreen) return;
-            hasEnteredFullscreen = false;
-            showSplashScreen();
-        });
 
         if ('serviceWorker' in navigator && location.protocol === 'https:') {
             window.addEventListener('load', function () {

@@ -4,10 +4,17 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "dev": "node server.js",
+    "build": "node scripts/validate.mjs",
+    "start": "node server.js",
+    "lint": "node scripts/validate.mjs",
     "validate": "node scripts/validate.mjs",
     "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1"
+  },
+  "dependencies": {
+    "express": "^5.3.0"
   }
 }

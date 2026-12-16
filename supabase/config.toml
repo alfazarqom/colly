@@ -1,0 +1,2 @@
+[functions.get-video-testimoni]
+verify_jwt = false
