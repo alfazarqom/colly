@@ -8,16 +8,9 @@ const PORT = Number(process.env.PORT) || 3000;
 
 const SUPABASE_URL = "https://mvwflakurihhakdrlteg.supabase.co";
 const SUPABASE_PUBLISHED_KEY = "sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd";
+const WS_ADMIN_AUTH_URL = `${SUPABASE_URL}/functions/v1/ws-admin-auth`;
+const CRUD_VIDEO_URL = `${SUPABASE_URL}/functions/v1/crud-video-testimoni`;
 const VIDEO_BUCKET = "video-testimoni";
-
-function buildSupabaseUserHeaders(userToken, extra = {}) {
-  return {
-    Accept: "application/json",
-    apikey: SUPABASE_PUBLISHED_KEY,
-    Authorization: `Bearer ${userToken}`,
-    ...extra,
-  };
-}
 
 function isSafeHttpUrl(value) {
   try {
@@ -36,82 +29,35 @@ async function parseUpstreamError(upstream, fallbackMessage) {
   } catch {
     parsed = null;
   }
-  const detail =
+  return (
     parsed?.msg ||
     parsed?.message ||
     parsed?.error_description ||
     parsed?.error ||
     raw ||
-    fallbackMessage;
-  if (
-    upstream.status === 401 ||
-    upstream.status === 403 ||
-    /row-level security|permission denied/i.test(String(detail))
-  ) {
-    return `${detail} (Pastikan akun memiliki role admin dan policy RLS / Edge Function admin-panel sudah diterapkan di Supabase).`;
-  }
-  return detail;
+    fallbackMessage
+  );
 }
 
-async function requireSupabaseAdmin(req, res, next) {
+function requireBearerToken(req, res, next) {
   const authHeader = String(req.headers.authorization || "");
   const match = authHeader.match(/^Bearer\s+(.+)$/i);
   if (!match || !match[1]) {
-    return res.status(401).json({ error: "Autentikasi admin Supabase diperlukan." });
+    return res.status(401).json({ error: "Autentikasi admin diperlukan." });
   }
-
-  const userToken = match[1].trim();
-  try {
-    const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
-      method: "GET",
-      headers: buildSupabaseUserHeaders(userToken),
-    });
-    if (!userRes.ok) {
-      return res.status(401).json({ error: "Sesi admin tidak valid atau sudah berakhir." });
-    }
-    const user = await userRes.json();
-    if (user?.app_metadata?.role !== "admin") {
-      return res.status(403).json({
-        error: "Akun ini tidak memiliki izin admin (app_metadata.role harus 'admin').",
-      });
-    }
-    req.adminToken = userToken;
-    req.adminUser = user;
-    return next();
-  } catch (err) {
-    return res.status(502).json({
-      error: err instanceof Error ? err.message : "Gagal memverifikasi sesi Supabase Auth.",
-    });
-  }
-}
-
-async function callAdminEdgeFunction(userToken, searchParams, init = {}) {
-  const target = new URL(`${SUPABASE_URL}/functions/v1/admin-panel`);
-  for (const [key, value] of Object.entries(searchParams)) {
-    if (value !== undefined && value !== null && value !== "") {
-      target.searchParams.set(key, String(value));
-    }
-  }
-  const headers = buildSupabaseUserHeaders(userToken, init.headers || {});
-  return fetch(target.toString(), {
-    method: init.method || "GET",
-    headers,
-    body: init.body,
-  });
+  req.adminToken = match[1].trim();
+  return next();
 }
 
 app.get("/api/get-video-testimoni", async (req, res) => {
   const category = typeof req.query.category === "string" ? req.query.category.trim() : "";
   try {
-    const target = new URL(`${SUPABASE_URL}/functions/v1/get-video-testimoni`);
+    const target = new URL(CRUD_VIDEO_URL);
     if (category) target.searchParams.set("category", category);
 
     const upstream = await fetch(target.toString(), {
       method: "GET",
-      headers: {
-        Accept: "application/json",
-        apikey: SUPABASE_PUBLISHED_KEY,
-      },
+      headers: { Accept: "application/json" },
     });
     if (!upstream.ok) {
       const error = await parseUpstreamError(
@@ -134,79 +80,84 @@ app.get("/api/get-video-testimoni", async (req, res) => {
   }
 });
 
-const jsonParser = express.json({ limit: "2mb" });
+const jsonParser = express.json({ limit: "64kb" });
 
 app.get("/api/admin/auth/status", (_req, res) => {
   return res.json({
-    provider: "supabase",
-    mode: "supabase-login",
+    provider: "ws-admin-auth",
+    mode: "ws-admin-auth",
     supabaseUrl: SUPABASE_URL,
   });
 });
 
 app.post("/api/admin/auth/login", jsonParser, async (req, res) => {
-  const email = String(req.body?.email || "").trim();
-  const password = String(req.body?.password || "");
+  const pin = String(req.body?.pin ?? req.body?.password ?? "").trim();
 
-  if (!email || !password) {
-    return res.status(400).json({ error: "Email dan password admin wajib diisi." });
+  if (!pin) {
+    return res.status(400).json({ error: "PIN admin wajib diisi." });
   }
 
   try {
-    const authRes = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+    let authRes = await fetch(`${WS_ADMIN_AUTH_URL}/login`, {
       method: "POST",
       headers: {
         Accept: "application/json",
         "Content-Type": "application/json",
-        apikey: SUPABASE_PUBLISHED_KEY,
       },
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ pin }),
     });
 
-    const payload = await authRes.json().catch(() => ({}));
-    if (!authRes.ok || !payload?.access_token) {
-      const detail =
-        payload?.error_description || payload?.msg || payload?.error || "Email atau password salah.";
-      return res.status(authRes.status === 400 ? 401 : authRes.status || 401).json({
-        error: detail,
+    if (authRes.status === 404) {
+      authRes = await fetch(WS_ADMIN_AUTH_URL, {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ action: "login", pin }),
       });
     }
 
-    if (payload?.user?.app_metadata?.role !== "admin") {
-      return res.status(403).json({
-        error: "Akun ini bukan admin. Set app_metadata.role = 'admin' di Supabase terlebih dahulu.",
-      });
+    const payload = await authRes.json().catch(() => ({}));
+    const token =
+      payload?.token ||
+      payload?.access_token ||
+      payload?.session_token ||
+      payload?.jwt ||
+      payload?.data?.token ||
+      payload?.data?.access_token ||
+      "";
+
+    if (!authRes.ok || !token) {
+      const code = payload?.error || payload?.message;
+      const friendly =
+        code === "INVALID_CREDENTIALS"
+          ? "PIN admin salah. Silakan periksa kembali PIN Anda."
+          : code || `Login admin gagal (HTTP ${authRes.status}).`;
+      return res.status(authRes.status || 401).json({ error: friendly });
     }
 
     return res.json({
-      token: payload.access_token,
-      email: payload.user?.email || email,
+      token,
+      expiresIn: payload?.expires_in || payload?.expiresIn || 28800,
+      user: payload?.user || { role: "admin" },
     });
   } catch (err) {
     return res.status(502).json({
-      error: err instanceof Error ? err.message : "Gagal menghubungi Supabase Auth.",
+      error: err instanceof Error ? err.message : "Gagal menghubungi ws-admin-auth.",
     });
   }
 });
 
-app.get("/api/admin/videos", requireSupabaseAdmin, async (req, res) => {
+app.get("/api/admin/videos", requireBearerToken, async (req, res) => {
   try {
-    const edgeRes = await callAdminEdgeFunction(req.adminToken, { resource: "videos" });
-    if (edgeRes.status !== 404) {
-      const data = await edgeRes.json().catch(() => ({}));
-      if (!edgeRes.ok) {
-        return res.status(edgeRes.status).json({ error: data.error || "Gagal memuat video." });
-      }
-      return res.json({ data: Array.isArray(data.data) ? data.data : [] });
-    }
-
-    const upstream = await fetch(
-      `${SUPABASE_URL}/rest/v1/video_testimoni?select=*&order=created_at.desc`,
-      {
-        method: "GET",
-        headers: buildSupabaseUserHeaders(req.adminToken),
+    const upstream = await fetch(CRUD_VIDEO_URL, {
+      method: "GET",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${req.adminToken}`,
       },
-    );
+    });
     if (!upstream.ok) {
       const error = await parseUpstreamError(
         upstream,
@@ -214,8 +165,13 @@ app.get("/api/admin/videos", requireSupabaseAdmin, async (req, res) => {
       );
       return res.status(upstream.status).json({ error });
     }
-    const rows = await upstream.json();
-    return res.json({ data: Array.isArray(rows) ? rows : [] });
+    const payload = await upstream.json();
+    const rows = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.data)
+        ? payload.data
+        : [];
+    return res.json({ data: rows });
   } catch (err) {
     return res.status(502).json({
       error: err instanceof Error ? err.message : "Gagal memuat data video.",
@@ -223,7 +179,7 @@ app.get("/api/admin/videos", requireSupabaseAdmin, async (req, res) => {
   }
 });
 
-app.post("/api/admin/videos", requireSupabaseAdmin, jsonParser, async (req, res) => {
+app.post("/api/admin/videos", requireBearerToken, jsonParser, async (req, res) => {
   const body = req.body && typeof req.body === "object" ? req.body : {};
   const winnerName = String(body.winner_name || "").trim();
   const location = String(body.location || "").trim();
@@ -255,41 +211,28 @@ app.post("/api/admin/videos", requireSupabaseAdmin, jsonParser, async (req, res)
   };
   if (customId) record.id = customId;
 
-  try {
-    const edgeRes = await callAdminEdgeFunction(
-      req.adminToken,
-      { resource: "videos" },
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(record),
-      },
-    );
-    if (edgeRes.status !== 404) {
-      const data = await edgeRes.json().catch(() => ({}));
-      if (!edgeRes.ok) {
-        return res.status(edgeRes.status).json({ error: data.error || "Gagal menyimpan video." });
-      }
-      return res.status(201).json({ data: data.data });
-    }
+  const serialized = JSON.stringify(record);
+  if (Buffer.byteLength(serialized, "utf8") > 64 * 1024) {
+    return res.status(413).json({ error: "Ukuran request melebihi batas 64 KB." });
+  }
 
-    const upstream = await fetch(`${SUPABASE_URL}/rest/v1/video_testimoni`, {
+  try {
+    const upstream = await fetch(CRUD_VIDEO_URL, {
       method: "POST",
-      headers: buildSupabaseUserHeaders(req.adminToken, {
+      headers: {
+        Accept: "application/json",
         "Content-Type": "application/json",
-        Prefer: "return=representation",
-      }),
-      body: JSON.stringify(record),
+        Authorization: `Bearer ${req.adminToken}`,
+      },
+      body: serialized,
     });
+
+    const payload = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const error = await parseUpstreamError(
-        upstream,
-        `Gagal menambah video (HTTP ${upstream.status}).`,
-      );
+      const error = payload?.error || payload?.message || `Gagal menambah video (HTTP ${upstream.status}).`;
       return res.status(upstream.status).json({ error });
     }
-    const created = await upstream.json();
-    return res.status(201).json({ data: Array.isArray(created) ? created[0] : created });
+    return res.status(201).json({ data: payload?.data ?? payload });
   } catch (err) {
     return res.status(502).json({
       error: err instanceof Error ? err.message : "Gagal menyimpan video ke Supabase.",
@@ -297,7 +240,7 @@ app.post("/api/admin/videos", requireSupabaseAdmin, jsonParser, async (req, res)
   }
 });
 
-app.patch("/api/admin/videos/:id", requireSupabaseAdmin, jsonParser, async (req, res) => {
+app.patch("/api/admin/videos/:id", requireBearerToken, jsonParser, async (req, res) => {
   const id = String(req.params.id || "").trim();
   if (!id) return res.status(400).json({ error: "ID video tidak valid." });
 
@@ -331,47 +274,30 @@ app.patch("/api/admin/videos/:id", requireSupabaseAdmin, jsonParser, async (req,
     return res.status(400).json({ error: "Nama pemenang tidak boleh kosong." });
   }
 
-  try {
-    const edgeRes = await callAdminEdgeFunction(
-      req.adminToken,
-      { resource: "videos", id },
-      {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updates),
-      },
-    );
-    if (edgeRes.status !== 404) {
-      const data = await edgeRes.json().catch(() => ({}));
-      if (!edgeRes.ok) {
-        return res.status(edgeRes.status).json({ error: data.error || "Gagal memperbarui video." });
-      }
-      return res.json({ data: data.data });
-    }
+  const serialized = JSON.stringify(updates);
+  if (Buffer.byteLength(serialized, "utf8") > 64 * 1024) {
+    return res.status(413).json({ error: "Ukuran request melebihi batas 64 KB." });
+  }
 
-    const upstream = await fetch(
-      `${SUPABASE_URL}/rest/v1/video_testimoni?id=eq.${encodeURIComponent(id)}`,
-      {
-        method: "PATCH",
-        headers: buildSupabaseUserHeaders(req.adminToken, {
-          "Content-Type": "application/json",
-          Prefer: "return=representation",
-        }),
-        body: JSON.stringify(updates),
+  try {
+    const target = new URL(CRUD_VIDEO_URL);
+    target.searchParams.set("id", id);
+
+    const upstream = await fetch(target.toString(), {
+      method: "PATCH",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${req.adminToken}`,
       },
-    );
+      body: serialized,
+    });
+    const payload = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const error = await parseUpstreamError(
-        upstream,
-        `Gagal memperbarui video (HTTP ${upstream.status}).`,
-      );
+      const error = payload?.error || payload?.message || `Gagal memperbarui video (HTTP ${upstream.status}).`;
       return res.status(upstream.status).json({ error });
     }
-    const updated = await upstream.json();
-    if (!Array.isArray(updated) || !updated.length) {
-      return res.status(404).json({ error: "Data video tidak ditemukan atau akses ditolak RLS." });
-    }
-    return res.json({ data: updated[0] });
+    return res.json({ data: payload?.data ?? payload });
   } catch (err) {
     return res.status(502).json({
       error: err instanceof Error ? err.message : "Gagal memperbarui video di Supabase.",
@@ -379,40 +305,27 @@ app.patch("/api/admin/videos/:id", requireSupabaseAdmin, jsonParser, async (req,
   }
 });
 
-app.delete("/api/admin/videos/:id", requireSupabaseAdmin, async (req, res) => {
+app.delete("/api/admin/videos/:id", requireBearerToken, async (req, res) => {
   const id = String(req.params.id || "").trim();
   if (!id) return res.status(400).json({ error: "ID video tidak valid." });
 
   try {
-    const edgeRes = await callAdminEdgeFunction(
-      req.adminToken,
-      { resource: "videos", id },
-      { method: "DELETE" },
-    );
-    if (edgeRes.status !== 404) {
-      const data = await edgeRes.json().catch(() => ({}));
-      if (!edgeRes.ok) {
-        return res.status(edgeRes.status).json({ error: data.error || "Gagal menghapus video." });
-      }
-      return res.json({ ok: true });
-    }
+    const target = new URL(CRUD_VIDEO_URL);
+    target.searchParams.set("id", id);
 
-    const upstream = await fetch(
-      `${SUPABASE_URL}/rest/v1/video_testimoni?id=eq.${encodeURIComponent(id)}`,
-      {
-        method: "DELETE",
-        headers: buildSupabaseUserHeaders(req.adminToken, { Prefer: "return=representation" }),
+    const upstream = await fetch(target.toString(), {
+      method: "DELETE",
+      headers: {
+        Accept: "application/json",
+        Authorization: `Bearer ${req.adminToken}`,
       },
-    );
+    });
+    const payload = await upstream.json().catch(() => ({}));
     if (!upstream.ok) {
-      const error = await parseUpstreamError(
-        upstream,
-        `Gagal menghapus video (HTTP ${upstream.status}).`,
-      );
+      const error = payload?.error || payload?.message || `Gagal menghapus video (HTTP ${upstream.status}).`;
       return res.status(upstream.status).json({ error });
     }
-    const deleted = await upstream.json().catch(() => []);
-    return res.json({ ok: true, deleted: Array.isArray(deleted) ? deleted.length : 0 });
+    return res.json({ ok: true });
   } catch (err) {
     return res.status(502).json({
       error: err instanceof Error ? err.message : "Gagal menghapus video di Supabase.",
@@ -422,7 +335,7 @@ app.delete("/api/admin/videos/:id", requireSupabaseAdmin, async (req, res) => {
 
 app.post(
   "/api/admin/upload-video",
-  requireSupabaseAdmin,
+  requireBearerToken,
   express.raw({ type: "*/*", limit: "50mb" }),
   async (req, res) => {
     const rawName = typeof req.query.filename === "string" ? req.query.filename : "media.mp4";
@@ -440,75 +353,54 @@ app.post(
     }
 
     try {
-      // 1. Coba via Edge Function admin-panel (signed-upload) yang memakai SUPABASE_SERVICE_ROLE_KEY di Supabase
-      const signedRes = await callAdminEdgeFunction(
-        req.adminToken,
-        { resource: "signed-upload" },
+      const signedRes = await fetch(
+        `${SUPABASE_URL}/functions/v1/admin-panel?resource=signed-upload`,
         {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            Accept: "application/json",
+            "Content-Type": "application/json",
+            apikey: SUPABASE_PUBLISHED_KEY,
+            Authorization: `Bearer ${req.adminToken}`,
+          },
           body: JSON.stringify({ folder, filename: rawName, contentType }),
         },
       );
 
-      if (signedRes.status !== 404) {
-        const signedPayload = await signedRes.json().catch(() => ({}));
-        if (!signedRes.ok || !signedPayload?.signedUrl) {
-          return res.status(signedRes.status).json({
-            error: signedPayload.error || "Gagal menyiapkan signed upload URL di Supabase.",
-          });
-        }
-        const putRes = await fetch(signedPayload.signedUrl, {
-          method: "PUT",
-          headers: {
-            "Content-Type": contentType,
-            "x-upsert": "true",
-          },
-          body: req.body,
-        });
-        if (!putRes.ok) {
-          const error = await parseUpstreamError(
-            putRes,
-            `Gagal mengunggah ke Storage (HTTP ${putRes.status}).`,
-          );
-          return res.status(putRes.status).json({ error });
-        }
-        return res.status(201).json({
-          url: signedPayload.publicUrl,
-          path: signedPayload.path,
-          bucket: VIDEO_BUCKET,
+      if (signedRes.status === 404) {
+        return res.status(501).json({
+          error:
+            "Endpoint upload Storage belum aktif di Supabase. Tempel URL video/thumbnail langsung pada kolom URL Video atau URL Thumbnail.",
         });
       }
 
-      // 2. Fallback: langsung ke Supabase Storage memakai JWT admin + policy RLS storage.objects
-      const safeBase =
-        path.basename(rawName).replace(/[^a-zA-Z0-9._-]/g, "_") ||
-        (folder === "thumbnails" ? "thumb.jpg" : "video.mp4");
-      const objectPath = `${folder}/${Date.now()}-${safeBase}`;
-      const encodedPath = objectPath.split("/").map(encodeURIComponent).join("/");
+      const signedPayload = await signedRes.json().catch(() => ({}));
+      if (!signedRes.ok || !signedPayload?.signedUrl) {
+        return res.status(signedRes.status).json({
+          error: signedPayload.error || "Gagal menyiapkan upload Storage di Supabase.",
+        });
+      }
 
-      const upstream = await fetch(
-        `${SUPABASE_URL}/storage/v1/object/${VIDEO_BUCKET}/${encodedPath}`,
-        {
-          method: "POST",
-          headers: buildSupabaseUserHeaders(req.adminToken, {
-            "Content-Type": contentType,
-            "x-upsert": "true",
-          }),
-          body: req.body,
+      const putRes = await fetch(signedPayload.signedUrl, {
+        method: "PUT",
+        headers: {
+          "Content-Type": contentType,
+          "x-upsert": "true",
         },
-      );
-
-      if (!upstream.ok) {
+        body: req.body,
+      });
+      if (!putRes.ok) {
         const error = await parseUpstreamError(
-          upstream,
-          `Gagal mengunggah file ke Supabase Storage (HTTP ${upstream.status}).`,
+          putRes,
+          `Gagal mengunggah ke Storage (HTTP ${putRes.status}).`,
         );
-        return res.status(upstream.status).json({ error });
+        return res.status(putRes.status).json({ error });
       }
-
-      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${VIDEO_BUCKET}/${encodedPath}`;
-      return res.status(201).json({ url: publicUrl, path: objectPath, bucket: VIDEO_BUCKET });
+      return res.status(201).json({
+        url: signedPayload.publicUrl,
+        path: signedPayload.path,
+        bucket: VIDEO_BUCKET,
+      });
     } catch (err) {
       return res.status(502).json({
         error:
@@ -518,30 +410,26 @@ app.post(
   },
 );
 
-app.get("/api/admin/users", requireSupabaseAdmin, async (req, res) => {
+app.get("/api/admin/users", requireBearerToken, async (req, res) => {
   try {
-    const edgeRes = await callAdminEdgeFunction(req.adminToken, { resource: "users" });
-    if (edgeRes.status !== 404) {
-      const data = await edgeRes.json().catch(() => ({}));
-      if (!edgeRes.ok) {
-        return res.status(edgeRes.status).json({ error: data.error || "Gagal memuat users." });
-      }
-      return res.json({ data: Array.isArray(data.data) ? data.data : [] });
-    }
-
-    const upstream = await fetch(`${SUPABASE_URL}/rest/v1/users?select=*&order=created_at.desc`, {
+    const edgeRes = await fetch(`${SUPABASE_URL}/functions/v1/admin-panel?resource=users`, {
       method: "GET",
-      headers: buildSupabaseUserHeaders(req.adminToken),
+      headers: {
+        Accept: "application/json",
+        apikey: SUPABASE_PUBLISHED_KEY,
+        Authorization: `Bearer ${req.adminToken}`,
+      },
     });
-    if (!upstream.ok) {
-      const error = await parseUpstreamError(
-        upstream,
-        `Gagal memuat tabel users (HTTP ${upstream.status}).`,
-      );
-      return res.status(upstream.status).json({ error });
+    if (edgeRes.status === 404) {
+      return res.status(501).json({
+        error: "Endpoint manajemen users belum diaktifkan pada Edge Function Supabase.",
+      });
     }
-    const rows = await upstream.json();
-    return res.json({ data: Array.isArray(rows) ? rows : [] });
+    const data = await edgeRes.json().catch(() => ({}));
+    if (!edgeRes.ok) {
+      return res.status(edgeRes.status).json({ error: data.error || "Gagal memuat users." });
+    }
+    return res.json({ data: Array.isArray(data.data) ? data.data : [] });
   } catch (err) {
     return res.status(502).json({
       error: err instanceof Error ? err.message : "Gagal memuat data users.",
@@ -549,82 +437,34 @@ app.get("/api/admin/users", requireSupabaseAdmin, async (req, res) => {
   }
 });
 
-app.patch("/api/admin/users/:phone", requireSupabaseAdmin, jsonParser, async (req, res) => {
+app.patch("/api/admin/users/:phone", requireBearerToken, jsonParser, async (req, res) => {
   const phone = String(req.params.phone || "").trim();
   if (!phone) return res.status(400).json({ error: "Nomor telepon user tidak valid." });
 
-  const body = req.body && typeof req.body === "object" ? req.body : {};
-  const updates = {};
-
-  if (body.balance !== undefined) {
-    const balance = Number(body.balance);
-    if (!Number.isFinite(balance) || balance < 0) {
-      return res.status(400).json({ error: "Saldo harus berupa angka >= 0." });
-    }
-    updates.balance = Math.trunc(balance);
-  }
-  if (body.points !== undefined) {
-    const points = Number(body.points);
-    if (!Number.isFinite(points) || points < 0) {
-      return res.status(400).json({ error: "Poin harus berupa angka >= 0." });
-    }
-    updates.points = Math.trunc(points);
-  }
-  if (body.profile && typeof body.profile === "object") updates.profile = body.profile;
-  if (body.bank_account && typeof body.bank_account === "object") {
-    updates.bank_account = body.bank_account;
-  }
-  if (body.gamification && typeof body.gamification === "object") {
-    updates.gamification = body.gamification;
-  }
-  if (body.admin_confirmation && typeof body.admin_confirmation === "object") {
-    updates.admin_confirmation = body.admin_confirmation;
-  }
-  if (body.withdrawal_control && typeof body.withdrawal_control === "object") {
-    updates.withdrawal_control = body.withdrawal_control;
-  }
-
   try {
-    const edgeRes = await callAdminEdgeFunction(
-      req.adminToken,
-      { resource: "users", phone },
+    const edgeRes = await fetch(
+      `${SUPABASE_URL}/functions/v1/admin-panel?resource=users&phone=${encodeURIComponent(phone)}`,
       {
         method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(updates),
-      },
-    );
-    if (edgeRes.status !== 404) {
-      const data = await edgeRes.json().catch(() => ({}));
-      if (!edgeRes.ok) {
-        return res.status(edgeRes.status).json({ error: data.error || "Gagal memperbarui user." });
-      }
-      return res.json({ data: data.data });
-    }
-
-    const upstream = await fetch(
-      `${SUPABASE_URL}/rest/v1/users?phone=eq.${encodeURIComponent(phone)}`,
-      {
-        method: "PATCH",
-        headers: buildSupabaseUserHeaders(req.adminToken, {
+        headers: {
+          Accept: "application/json",
           "Content-Type": "application/json",
-          Prefer: "return=representation",
-        }),
-        body: JSON.stringify(updates),
+          apikey: SUPABASE_PUBLISHED_KEY,
+          Authorization: `Bearer ${req.adminToken}`,
+        },
+        body: JSON.stringify(req.body || {}),
       },
     );
-    if (!upstream.ok) {
-      const error = await parseUpstreamError(
-        upstream,
-        `Gagal memperbarui user (HTTP ${upstream.status}).`,
-      );
-      return res.status(upstream.status).json({ error });
+    if (edgeRes.status === 404) {
+      return res.status(501).json({
+        error: "Endpoint edit users belum diaktifkan pada Edge Function Supabase.",
+      });
     }
-    const updated = await upstream.json();
-    if (!Array.isArray(updated) || !updated.length) {
-      return res.status(404).json({ error: "User tidak ditemukan atau akses ditolak RLS." });
+    const data = await edgeRes.json().catch(() => ({}));
+    if (!edgeRes.ok) {
+      return res.status(edgeRes.status).json({ error: data.error || "Gagal memperbarui user." });
     }
-    return res.json({ data: updated[0] });
+    return res.json({ data: data.data });
   } catch (err) {
     return res.status(502).json({
       error: err instanceof Error ? err.message : "Gagal memperbarui user di Supabase.",

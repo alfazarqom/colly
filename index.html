@@ -55,6 +55,10 @@
             0% { opacity: 0; transform: translateY(8px); background-color: #fffbeb; border-color: #fbbf24; }
             100% { opacity: 1; transform: translateY(0); background-color: #ffffff; border-color: #f1f5f9; }
         }
+        @keyframes slideUp {
+            from { transform: translateY(24px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
         .testimonial-new-message {
             animation: testimonial-new-message 650ms ease-out both;
         }
@@ -608,12 +612,12 @@
             </nav>
         </section>
 
-        <!-- ==================== 4. STANDALONE SCREEN (Admin Supabase /#admin) ==================== -->
+        <!-- ==================== 4. STANDALONE SCREEN (Admin /#admin) ==================== -->
         <section id="StandaloneScreen" class="hidden flex-col flex-1 h-full min-h-0 bg-slate-50">
             <header class="px-5 py-3.5 bg-slate-950 text-white flex items-center justify-between shrink-0">
                 <div class="flex items-center gap-2">
                     <span class="px-2 py-0.5 rounded-lg bg-amber-500 text-slate-950 text-[10px] font-black uppercase tracking-wider">Admin</span>
-                    <h2 class="font-extrabold text-sm tracking-tight">Panel Supabase</h2>
+                    <h2 class="font-extrabold text-sm tracking-tight">Panel Admin</h2>
                 </div>
                 <div class="flex items-center gap-2">
                     <button id="adminLogoutBtn" type="button" onclick="logoutAdmin()" class="hidden px-3 py-1.5 rounded-xl bg-rose-500/90 hover:bg-rose-500 text-xs font-bold text-white transition-colors">
@@ -637,23 +641,18 @@
             <main id="adminContent" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-4 space-y-4">
                 <div id="adminStatusBanner" class="hidden rounded-2xl border p-3 text-xs font-medium" role="status" aria-live="polite"></div>
 
-                <!-- AUTH GATE KHUSUS ADMIN -->
+                <!-- AUTH GATE KHUSUS ADMIN (PIN_LOGIN -> ws-admin-auth) -->
                 <div id="adminAuthGate" class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
                     <div class="space-y-1">
-                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">Akses Terbatas</span>
+                        <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">Sesi Admin · 8 Jam</span>
                         <h3 id="adminAuthTitle" class="text-base font-extrabold text-slate-900">Masuk Panel Admin</h3>
-                        <p id="adminAuthDesc" class="text-xs text-slate-500">Masuk menggunakan akun Supabase Auth dengan izin admin (<code class="font-mono text-[11px] bg-slate-100 px-1 rounded">app_metadata.role = 'admin'</code>).</p>
+                        <p id="adminAuthDesc" class="text-xs text-slate-500">Masukkan PIN admin untuk mendapatkan token sesi (<code class="font-mono text-[11px] bg-slate-100 px-1 rounded">ws-admin-auth</code>) guna mengelola <code class="font-mono text-[11px] bg-slate-100 px-1 rounded">video_testimoni</code>.</p>
                     </div>
 
                     <form id="adminAuthForm" onsubmit="submitAdminAuth(event)" class="space-y-3">
                         <div>
-                            <label for="adminEmailInput" class="block text-[11px] font-semibold text-slate-700 mb-1">Email Admin</label>
-                            <input id="adminEmailInput" type="email" required autocomplete="username" placeholder="admin@domain.com" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        </div>
-
-                        <div>
-                            <label for="adminPasswordInput" class="block text-[11px] font-semibold text-slate-700 mb-1">Password</label>
-                            <input id="adminPasswordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="Masukkan password akun admin" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <label for="adminPinInput" class="block text-[11px] font-semibold text-slate-700 mb-1">PIN Admin</label>
+                            <input id="adminPinInput" type="password" required inputmode="numeric" autocomplete="one-time-code" placeholder="Masukkan PIN_LOGIN admin" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
 
                         <button id="adminAuthSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-extrabold transition-colors">
@@ -882,6 +881,31 @@
             </section>
         </div>
 
+        <!-- Global BottomSheet untuk seluruh <select> option -->
+        <div id="GlobalSelectModal" class="hidden fixed inset-0 z-[60] max-w-[500px] mx-auto bg-slate-900/55 backdrop-blur-sm flex items-end justify-center" onclick="closeGlobalSelectModal()" role="presentation">
+            <section class="bg-white w-full rounded-t-3xl p-5 pb-7 shadow-2xl space-y-3 animate-[slideUp_180ms_ease-out] max-h-[84vh] flex flex-col" role="dialog" aria-modal="true" aria-labelledby="globalSelectTitle" onclick="event.stopPropagation()">
+                <div class="flex justify-center shrink-0">
+                    <span class="w-10 h-1.5 rounded-full bg-slate-200" aria-hidden="true"></span>
+                </div>
+                <div class="flex items-start justify-between gap-3 shrink-0">
+                    <div class="min-w-0">
+                        <h3 id="globalSelectTitle" class="font-bold text-slate-900 text-base truncate">Pilih Opsi</h3>
+                        <p id="globalSelectSubtitle" class="text-xs text-slate-500 mt-0.5">Ketuk salah satu opsi di bawah ini.</p>
+                    </div>
+                    <button type="button" onclick="closeGlobalSelectModal()" class="p-2 -mt-1 rounded-xl bg-slate-100 text-slate-500 hover:bg-slate-200 shrink-0" aria-label="Tutup">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div id="globalSelectSearchWrap" class="hidden shrink-0">
+                    <div class="relative">
+                        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15z"/></svg>
+                        <input id="globalSelectSearchInput" type="search" oninput="renderGlobalSelectOptions(this.value)" placeholder="Cari opsi..." class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amber-500">
+                    </div>
+                </div>
+                <div id="globalSelectList" class="flex-1 min-h-0 overflow-y-auto custom-scroll space-y-1.5 pr-1"></div>
+            </section>
+        </div>
+
         <!-- Toast Message -->
         <div id="toast" class="hidden fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg transition-all">
             Pesan notifikasi
@@ -895,7 +919,7 @@
         const USERS_URL = 'https://raw.githubusercontent.com/alfazarqom/colly/refs/heads/main/users.json';
         const SUPABASE_URL = 'https://mvwflakurihhakdrlteg.supabase.co';
         const SUPABASE_PUBLISHED_KEY = 'sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd';
-        const VIDEOS_URL = SUPABASE_URL + '/functions/v1/get-video-testimoni';
+        const VIDEOS_URL = SUPABASE_URL + '/functions/v1/crud-video-testimoni';
         const MAX_SALDO = 20000000;
         const FIXED_WITHDRAWAL_AMOUNT = 20000000;
         const TOTAL_KUOTA_TERPILIH = 10;
@@ -2500,21 +2524,13 @@
             if (list) list.textContent = '';
 
             try {
-                let response = await fetch('/api/get-video-testimoni', {
+                const response = await fetch(VIDEOS_URL, {
                     method: 'GET',
                     cache: 'no-store',
-                    headers: { 'Accept': 'application/json' }
+                    headers: {
+                        'Accept': 'application/json'
+                    }
                 });
-                if (response.status === 404) {
-                    response = await fetch(VIDEOS_URL, {
-                        method: 'GET',
-                        cache: 'no-store',
-                        headers: {
-                            'Accept': 'application/json',
-                            'apikey': SUPABASE_PUBLISHED_KEY
-                        }
-                    });
-                }
                 if (!response.ok) throw new Error('Gagal memuat video testimoni (HTTP ' + response.status + ').');
 
                 const payload = await response.json();
@@ -2676,6 +2692,289 @@
             document.body.classList.remove('overflow-hidden');
         }
 
+        let activeGlobalSelectEl = null;
+        let lastGlobalSelectOpenTs = 0;
+        let globalSelectTouchStart = null;
+
+        function getGlobalSelectTitle(selectEl) {
+            if (!selectEl) return 'Pilih Opsi';
+            if (selectEl.dataset && selectEl.dataset.sheetTitle) return selectEl.dataset.sheetTitle;
+            if (selectEl.id) {
+                const label = document.querySelector('label[for="' + selectEl.id.replace(/"/g, '\\"') + '"]');
+                if (label && label.textContent.trim()) return label.textContent.trim();
+            }
+            const ariaLabel = selectEl.getAttribute('aria-label');
+            if (ariaLabel && ariaLabel.trim()) return ariaLabel.trim();
+            return 'Pilih Opsi';
+        }
+
+        function collectGlobalSelectSections(selectEl) {
+            const sections = [];
+            let currentFlat = null;
+
+            Array.from(selectEl.children).forEach(function (child) {
+                if (child.tagName === 'OPTGROUP') {
+                    currentFlat = null;
+                    const items = Array.from(child.children)
+                        .filter(function (node) { return node.tagName === 'OPTION'; })
+                        .map(function (opt) {
+                            return {
+                                value: opt.value,
+                                text: opt.textContent.trim(),
+                                disabled: Boolean(opt.disabled || child.disabled),
+                                selected: opt.value === selectEl.value
+                            };
+                        });
+                    if (items.length) {
+                        sections.push({ label: child.label || '', items: items });
+                    }
+                } else if (child.tagName === 'OPTION') {
+                    if (!currentFlat) {
+                        currentFlat = { label: '', items: [] };
+                        sections.push(currentFlat);
+                    }
+                    currentFlat.items.push({
+                        value: child.value,
+                        text: child.textContent.trim(),
+                        disabled: Boolean(child.disabled),
+                        selected: child.value === selectEl.value
+                    });
+                }
+            });
+
+            const hasSelectableValue = sections.some(function (sec) {
+                return sec.items.some(function (item) { return item.value !== ''; });
+            });
+
+            if (hasSelectableValue) {
+                return sections
+                    .map(function (sec) {
+                        return {
+                            label: sec.label,
+                            items: sec.items.filter(function (item) { return item.value !== ''; })
+                        };
+                    })
+                    .filter(function (sec) { return sec.items.length > 0; });
+            }
+            return sections;
+        }
+
+        function renderGlobalSelectOptions(query) {
+            const listEl = document.getElementById('globalSelectList');
+            if (!listEl || !activeGlobalSelectEl) return;
+            listEl.textContent = '';
+
+            const q = String(query || '').trim().toLowerCase();
+            const sections = collectGlobalSelectSections(activeGlobalSelectEl);
+            let totalRendered = 0;
+
+            sections.forEach(function (section) {
+                const groupMatches = section.label && section.label.toLowerCase().includes(q);
+                const matchingItems = section.items.filter(function (item) {
+                    if (!q || groupMatches) return true;
+                    return item.text.toLowerCase().includes(q) || item.value.toLowerCase().includes(q);
+                });
+                if (!matchingItems.length) return;
+
+                if (section.label) {
+                    const groupHeading = document.createElement('p');
+                    groupHeading.className = 'text-[10px] font-extrabold uppercase tracking-wider text-slate-400 px-2 pt-2 pb-1';
+                    groupHeading.textContent = section.label;
+                    listEl.appendChild(groupHeading);
+                }
+
+                matchingItems.forEach(function (item) {
+                    totalRendered += 1;
+                    const isEmptyPlaceholder = item.value === '';
+                    const isDisabled = item.disabled || isEmptyPlaceholder;
+                    const isSelected = !isEmptyPlaceholder && item.value === activeGlobalSelectEl.value;
+
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.disabled = isDisabled;
+                    btn.dataset.selected = isSelected ? 'true' : 'false';
+                    btn.className = isSelected
+                        ? 'w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-amber-500 bg-amber-50 text-amber-950 text-xs font-bold text-left transition-all'
+                        : isDisabled
+                            ? 'w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-slate-100 bg-slate-50 text-slate-400 text-xs font-medium text-left cursor-not-allowed'
+                            : 'w-full flex items-center justify-between gap-3 px-4 py-3 rounded-2xl border border-slate-200 bg-white hover:border-amber-300 hover:bg-amber-50/50 active:scale-[0.99] text-slate-800 text-xs font-semibold text-left transition-all';
+
+                    const labelSpan = document.createElement('span');
+                    labelSpan.className = 'flex-1 truncate';
+                    labelSpan.textContent = item.text || item.value;
+                    btn.appendChild(labelSpan);
+
+                    if (isSelected) {
+                        const checkSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                        checkSvg.setAttribute('class', 'w-4 h-4 text-amber-600 shrink-0');
+                        checkSvg.setAttribute('fill', 'none');
+                        checkSvg.setAttribute('stroke', 'currentColor');
+                        checkSvg.setAttribute('stroke-width', '2.5');
+                        checkSvg.setAttribute('viewBox', '0 0 24 24');
+                        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+                        path.setAttribute('stroke-linecap', 'round');
+                        path.setAttribute('stroke-linejoin', 'round');
+                        path.setAttribute('d', 'M5 13l4 4L19 7');
+                        checkSvg.appendChild(path);
+                        btn.appendChild(checkSvg);
+                    }
+
+                    if (!isDisabled) {
+                        btn.addEventListener('click', function () {
+                            if (!activeGlobalSelectEl) return;
+                            const targetSelect = activeGlobalSelectEl;
+                            const prevValue = targetSelect.value;
+                            targetSelect.value = item.value;
+                            closeGlobalSelectModal();
+                            if (prevValue !== item.value) {
+                                targetSelect.dispatchEvent(new Event('input', { bubbles: true }));
+                                targetSelect.dispatchEvent(new Event('change', { bubbles: true }));
+                            }
+                        });
+                    }
+
+                    listEl.appendChild(btn);
+                });
+            });
+
+            if (totalRendered === 0) {
+                const empty = document.createElement('p');
+                empty.className = 'text-xs text-slate-400 text-center py-6';
+                empty.textContent = q ? 'Opsi tidak ditemukan.' : 'Tidak ada opsi tersedia.';
+                listEl.appendChild(empty);
+            }
+        }
+
+        function openGlobalSelectModal(selectEl) {
+            if (!selectEl || selectEl.disabled) return;
+            const modal = document.getElementById('GlobalSelectModal');
+            const titleEl = document.getElementById('globalSelectTitle');
+            const subtitleEl = document.getElementById('globalSelectSubtitle');
+            const searchWrap = document.getElementById('globalSelectSearchWrap');
+            const searchInput = document.getElementById('globalSelectSearchInput');
+            if (!modal) return;
+
+            activeGlobalSelectEl = selectEl;
+            try { selectEl.blur(); } catch (_) {}
+
+            const sections = collectGlobalSelectSections(selectEl);
+            const selectableCount = sections.reduce(function (sum, sec) {
+                return sum + sec.items.filter(function (item) { return item.value !== ''; }).length;
+            }, 0);
+
+            if (titleEl) titleEl.textContent = getGlobalSelectTitle(selectEl);
+            if (subtitleEl) {
+                subtitleEl.textContent = selectableCount > 0
+                    ? selectableCount + ' pilihan tersedia'
+                    : 'Ketuk tombol Bank atau E-Wallet terlebih dahulu';
+            }
+
+            const showSearch = selectableCount > 6;
+            if (searchWrap) searchWrap.classList.toggle('hidden', !showSearch);
+            if (searchInput) searchInput.value = '';
+
+            renderGlobalSelectOptions('');
+            modal.classList.remove('hidden');
+            document.body.classList.add('overflow-hidden');
+
+            window.requestAnimationFrame(function () {
+                const listEl = document.getElementById('globalSelectList');
+                const selectedBtn = listEl && listEl.querySelector('[data-selected="true"]');
+                if (selectedBtn && typeof selectedBtn.scrollIntoView === 'function') {
+                    selectedBtn.scrollIntoView({ block: 'nearest' });
+                }
+                if (showSearch && searchInput && window.matchMedia && window.matchMedia('(pointer: fine)').matches) {
+                    searchInput.focus();
+                }
+            });
+        }
+
+        function closeGlobalSelectModal() {
+            const modal = document.getElementById('GlobalSelectModal');
+            activeGlobalSelectEl = null;
+            if (modal) modal.classList.add('hidden');
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        (function initGlobalSelectBottomSheet() {
+            function findTargetSelect(eventTarget) {
+                if (!eventTarget || !eventTarget.closest) return null;
+                const directSelect = eventTarget.closest('select');
+                if (directSelect && !directSelect.hasAttribute('data-native-select')) return directSelect;
+                const label = eventTarget.closest('label');
+                if (label && label.control && label.control.tagName === 'SELECT' && !label.control.hasAttribute('data-native-select')) {
+                    return label.control;
+                }
+                return null;
+            }
+
+            document.addEventListener('touchstart', function (event) {
+                const selectEl = findTargetSelect(event.target);
+                if (!selectEl || !event.touches || !event.touches[0]) {
+                    globalSelectTouchStart = null;
+                    return;
+                }
+                globalSelectTouchStart = {
+                    selectEl: selectEl,
+                    x: event.touches[0].clientX,
+                    y: event.touches[0].clientY,
+                    moved: false
+                };
+            }, { passive: true, capture: true });
+
+            document.addEventListener('touchmove', function (event) {
+                if (!globalSelectTouchStart || !event.touches || !event.touches[0]) return;
+                const dx = Math.abs(event.touches[0].clientX - globalSelectTouchStart.x);
+                const dy = Math.abs(event.touches[0].clientY - globalSelectTouchStart.y);
+                if (dx > 8 || dy > 8) globalSelectTouchStart.moved = true;
+            }, { passive: true, capture: true });
+
+            document.addEventListener('touchend', function (event) {
+                const state = globalSelectTouchStart;
+                globalSelectTouchStart = null;
+                if (!state || state.moved) return;
+                const selectEl = findTargetSelect(event.target);
+                if (!selectEl || selectEl !== state.selectEl) return;
+                if (event.cancelable) event.preventDefault();
+                lastGlobalSelectOpenTs = Date.now();
+                openGlobalSelectModal(selectEl);
+            }, { passive: false, capture: true });
+
+            document.addEventListener('mousedown', function (event) {
+                if (event.button !== 0) return;
+                const selectEl = findTargetSelect(event.target);
+                if (!selectEl) return;
+                if (event.cancelable) event.preventDefault();
+                lastGlobalSelectOpenTs = Date.now();
+                openGlobalSelectModal(selectEl);
+            }, true);
+
+            document.addEventListener('click', function (event) {
+                const selectEl = findTargetSelect(event.target);
+                if (!selectEl) return;
+                if (event.cancelable) event.preventDefault();
+                if (Date.now() - lastGlobalSelectOpenTs > 350) {
+                    lastGlobalSelectOpenTs = Date.now();
+                    openGlobalSelectModal(selectEl);
+                }
+            }, true);
+
+            document.addEventListener('keydown', function (event) {
+                const modal = document.getElementById('GlobalSelectModal');
+                if (modal && !modal.classList.contains('hidden') && event.key === 'Escape') {
+                    event.preventDefault();
+                    closeGlobalSelectModal();
+                    return;
+                }
+                const selectEl = event.target && event.target.tagName === 'SELECT' ? event.target : null;
+                if (!selectEl || selectEl.hasAttribute('data-native-select')) return;
+                if (event.key === ' ' || event.key === 'Enter' || event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                    event.preventDefault();
+                    openGlobalSelectModal(selectEl);
+                }
+            }, true);
+        })();
+
         function updateProfileFromExistingFields() {
             if (!currentUser) return;
             const name = currentUser.profile.name || '';
@@ -2746,7 +3045,7 @@
 
         function isAdminHash() {
             const raw = String(window.location.hash || '').trim().toLowerCase();
-            return raw === '#admin' || raw === '#/admin';
+            return raw === '#colly' || raw === '#/colly' || raw === '#admin' || raw === '#/admin';
         }
 
         function setAdminStatus(message, type) {
@@ -2795,33 +3094,31 @@
         }
 
         async function loadAdminAuthStatus() {
-            const emailInput = document.getElementById('adminEmailInput');
-            if (emailInput && !emailInput.value) {
-                emailInput.focus();
+            const pinInput = document.getElementById('adminPinInput');
+            if (pinInput && !pinInput.value) {
+                pinInput.focus();
             }
         }
 
         async function submitAdminAuth(event) {
             event.preventDefault();
-            const emailInput = document.getElementById('adminEmailInput');
-            const passwordInput = document.getElementById('adminPasswordInput');
+            const pinInput = document.getElementById('adminPinInput');
             const submitBtn = document.getElementById('adminAuthSubmitBtn');
-            const email = emailInput ? emailInput.value.trim() : '';
-            const password = passwordInput ? passwordInput.value : '';
+            const pin = pinInput ? pinInput.value.trim() : '';
 
-            if (!email || !password) {
-                setAdminStatus('Email dan password admin wajib diisi.', 'error');
+            if (!pin) {
+                setAdminStatus('PIN admin wajib diisi.', 'error');
                 return;
             }
 
             if (submitBtn) submitBtn.disabled = true;
-            setAdminStatus('Memverifikasi akun admin di Supabase...', 'info');
+            setAdminStatus('Memverifikasi PIN admin (ws-admin-auth)...', 'info');
 
             try {
                 const response = await fetch('/api/admin/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                    body: JSON.stringify({ email: email, password: password })
+                    body: JSON.stringify({ pin: pin })
                 });
                 const result = await response.json().catch(function () { return {}; });
                 if (!response.ok || !result.token) {
@@ -2829,7 +3126,7 @@
                 }
 
                 adminAuthToken = result.token;
-                if (passwordInput) passwordInput.value = '';
+                if (pinInput) pinInput.value = '';
                 setAdminStatus('', 'info');
                 syncAdminAuthUI(true);
                 switchAdminTab(adminActiveTab);
@@ -2996,9 +3293,9 @@
         async function submitAdminVideo(event) {
             event.preventDefault();
             const editingId = document.getElementById('adminVideoEditingId').value.trim();
+            const customId = document.getElementById('adminVideoId').value.trim();
             const submitBtn = document.getElementById('adminVideoSubmitBtn');
             const payload = {
-                id: document.getElementById('adminVideoId').value.trim(),
                 winner_name: document.getElementById('adminVideoWinnerName').value.trim(),
                 location: document.getElementById('adminVideoLocation').value.trim(),
                 category: document.getElementById('adminVideoCategory').value.trim(),
@@ -3007,6 +3304,9 @@
                 duration: document.getElementById('adminVideoDuration').value.trim(),
                 caption: document.getElementById('adminVideoCaption').value.trim()
             };
+            if (!editingId && customId) {
+                payload.id = customId;
+            }
 
             if (submitBtn) submitBtn.disabled = true;
             setAdminStatus(editingId ? 'Menyimpan perubahan video...' : 'Menambahkan video baru ke Supabase...', 'info');
