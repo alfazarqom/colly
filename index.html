@@ -642,18 +642,18 @@
                     <div class="space-y-1">
                         <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-extrabold uppercase tracking-wider">Akses Terbatas</span>
                         <h3 id="adminAuthTitle" class="text-base font-extrabold text-slate-900">Masuk Panel Admin</h3>
-                        <p id="adminAuthDesc" class="text-xs text-slate-500">Masukkan password admin untuk mengelola data video testimoni dan pengguna Supabase.</p>
+                        <p id="adminAuthDesc" class="text-xs text-slate-500">Masuk menggunakan akun Supabase Auth dengan izin admin (<code class="font-mono text-[11px] bg-slate-100 px-1 rounded">app_metadata.role = 'admin'</code>).</p>
                     </div>
 
                     <form id="adminAuthForm" onsubmit="submitAdminAuth(event)" class="space-y-3">
                         <div>
-                            <label for="adminPasswordInput" class="block text-[11px] font-semibold text-slate-700 mb-1">Password Admin</label>
-                            <input id="adminPasswordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                            <label for="adminEmailInput" class="block text-[11px] font-semibold text-slate-700 mb-1">Email Admin</label>
+                            <input id="adminEmailInput" type="email" required autocomplete="username" placeholder="admin@domain.com" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
 
-                        <div id="adminPasswordConfirmWrap" class="hidden">
-                            <label for="adminPasswordConfirmInput" class="block text-[11px] font-semibold text-slate-700 mb-1">Konfirmasi Password Admin</label>
-                            <input id="adminPasswordConfirmInput" type="password" minlength="6" autocomplete="new-password" placeholder="Ulangi password admin" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
+                        <div>
+                            <label for="adminPasswordInput" class="block text-[11px] font-semibold text-slate-700 mb-1">Password</label>
+                            <input id="adminPasswordInput" type="password" required minlength="6" autocomplete="current-password" placeholder="Masukkan password akun admin" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-amber-500">
                         </div>
 
                         <button id="adminAuthSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 text-white text-xs font-extrabold transition-colors">
@@ -2772,7 +2772,6 @@
         let adminDeleteArmedId = null;
         let adminDeleteArmedTimer = null;
         let adminAuthToken = null;
-        let adminAuthMode = 'login';
 
         function syncAdminAuthUI(isAuthenticated) {
             const logoutBtn = document.getElementById('adminLogoutBtn');
@@ -2796,76 +2795,41 @@
         }
 
         async function loadAdminAuthStatus() {
-            const titleEl = document.getElementById('adminAuthTitle');
-            const descEl = document.getElementById('adminAuthDesc');
-            const confirmWrap = document.getElementById('adminPasswordConfirmWrap');
-            const confirmInput = document.getElementById('adminPasswordConfirmInput');
-            const passwordInput = document.getElementById('adminPasswordInput');
-            const submitBtn = document.getElementById('adminAuthSubmitBtn');
-
-            try {
-                const response = await fetch('/api/admin/auth/status', {
-                    headers: { Accept: 'application/json' },
-                    cache: 'no-store'
-                });
-                const payload = await response.json().catch(function () { return {}; });
-                adminAuthMode = payload.mode === 'claim' ? 'claim' : 'login';
-            } catch (_) {
-                adminAuthMode = 'login';
+            const emailInput = document.getElementById('adminEmailInput');
+            if (emailInput && !emailInput.value) {
+                emailInput.focus();
             }
-
-            const isClaim = adminAuthMode === 'claim';
-            if (titleEl) titleEl.textContent = isClaim ? 'Buat Password Admin Pertama' : 'Masuk Panel Admin';
-            if (descEl) {
-                descEl.textContent = isClaim
-                    ? 'Password admin belum diatur. Buat password admin baru (minimal 6 karakter) untuk mengamankan panel ini.'
-                    : 'Masukkan password admin untuk mengelola data video testimoni dan pengguna Supabase.';
-            }
-            if (confirmWrap) confirmWrap.classList.toggle('hidden', !isClaim);
-            if (confirmInput) {
-                confirmInput.required = isClaim;
-                if (!isClaim) confirmInput.value = '';
-            }
-            if (passwordInput) passwordInput.autocomplete = isClaim ? 'new-password' : 'current-password';
-            if (submitBtn) submitBtn.textContent = isClaim ? 'Simpan Password & Masuk' : 'Masuk ke Panel Admin';
         }
 
         async function submitAdminAuth(event) {
             event.preventDefault();
+            const emailInput = document.getElementById('adminEmailInput');
             const passwordInput = document.getElementById('adminPasswordInput');
-            const confirmInput = document.getElementById('adminPasswordConfirmInput');
             const submitBtn = document.getElementById('adminAuthSubmitBtn');
+            const email = emailInput ? emailInput.value.trim() : '';
             const password = passwordInput ? passwordInput.value : '';
-            const confirmPassword = confirmInput ? confirmInput.value : '';
 
-            if (password.length < 6) {
-                setAdminStatus('Password admin minimal 6 karakter.', 'error');
-                return;
-            }
-            if (adminAuthMode === 'claim' && password !== confirmPassword) {
-                setAdminStatus('Konfirmasi password tidak cocok.', 'error');
+            if (!email || !password) {
+                setAdminStatus('Email dan password admin wajib diisi.', 'error');
                 return;
             }
 
             if (submitBtn) submitBtn.disabled = true;
-            setAdminStatus('Memverifikasi akses admin...', 'info');
+            setAdminStatus('Memverifikasi akun admin di Supabase...', 'info');
 
             try {
-                const endpoint = adminAuthMode === 'claim' ? '/api/admin/auth/claim' : '/api/admin/auth/login';
-                const response = await fetch(endpoint, {
+                const response = await fetch('/api/admin/auth/login', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                    body: JSON.stringify({ password: password })
+                    body: JSON.stringify({ email: email, password: password })
                 });
                 const result = await response.json().catch(function () { return {}; });
                 if (!response.ok || !result.token) {
-                    if (response.status === 409) await loadAdminAuthStatus();
                     throw new Error(result.error || ('Autentikasi admin gagal (HTTP ' + response.status + ').'));
                 }
 
                 adminAuthToken = result.token;
                 if (passwordInput) passwordInput.value = '';
-                if (confirmInput) confirmInput.value = '';
                 setAdminStatus('', 'info');
                 syncAdminAuthUI(true);
                 switchAdminTab(adminActiveTab);

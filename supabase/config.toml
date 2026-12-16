@@ -1,2 +1,6 @@
 [functions.get-video-testimoni]
 verify_jwt = false
+
+[functions.admin-panel]
+verify_jwt = false
+

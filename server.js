@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import express from "express";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,87 +10,13 @@ const SUPABASE_URL = "https://mvwflakurihhakdrlteg.supabase.co";
 const SUPABASE_PUBLISHED_KEY = "sb_publishable_nGBEVnx4ZFHEe-ne3SzeOw_y3Lpt4nd";
 const VIDEO_BUCKET = "video-testimoni";
 
-const SESSION_SECRET = process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
-const ADMIN_TOKEN_TTL_MS = 8 * 60 * 60 * 1000;
-let claimedAdminCredential = null;
-
-function getEnvAdminPasscode() {
-  return String(process.env.ADMIN_PASSCODE || "").trim();
-}
-
-function hashSecretForTimingSafeCompare(value) {
-  return crypto.createHash("sha256").update(String(value)).digest();
-}
-
-function verifyAdminPassword(candidate) {
-  const password = String(candidate || "");
-  if (!password) return false;
-  const envPasscode = getEnvAdminPasscode();
-  if (envPasscode) {
-    return crypto.timingSafeEqual(
-      hashSecretForTimingSafeCompare(password),
-      hashSecretForTimingSafeCompare(envPasscode)
-    );
-  }
-  if (!claimedAdminCredential) return false;
-  const derived = crypto.scryptSync(password, claimedAdminCredential.salt, 64);
-  const stored = Buffer.from(claimedAdminCredential.hash, "hex");
-  return derived.length === stored.length && crypto.timingSafeEqual(derived, stored);
-}
-
-function signAdminToken() {
-  const payload = Buffer.from(JSON.stringify({
-    role: "admin",
-    exp: Date.now() + ADMIN_TOKEN_TTL_MS
-  })).toString("base64url");
-  const sig = crypto.createHmac("sha256", SESSION_SECRET).update(payload).digest("base64url");
-  return `${payload}.${sig}`;
-}
-
-function verifyAdminToken(token) {
-  const parts = String(token || "").split(".");
-  if (parts.length !== 2) return false;
-  const [payloadB64, sigB64] = parts;
-  if (!payloadB64 || !sigB64) return false;
-  const expectedSig = crypto.createHmac("sha256", SESSION_SECRET).update(payloadB64).digest("base64url");
-  const sigBuf = Buffer.from(sigB64);
-  const expBuf = Buffer.from(expectedSig);
-  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) return false;
-  try {
-    const parsed = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8"));
-    return parsed?.role === "admin" && Number(parsed?.exp) > Date.now();
-  } catch {
-    return false;
-  }
-}
-
-function requireAdminAuth(req, res, next) {
-  const authHeader = String(req.headers.authorization || "");
-  const match = authHeader.match(/^Bearer\s+(.+)$/i);
-  if (!match || !verifyAdminToken(match[1])) {
-    return res.status(401).json({ error: "Autentikasi admin diperlukan atau sesi telah berakhir." });
-  }
-  next();
-}
-
-function getSupabaseConfig() {
-  const url = (process.env.SUPABASE_URL || SUPABASE_URL).trim().replace(/\/+$/, "");
-  const publicKey = (process.env.SUPABASE_ANON_KEY || SUPABASE_PUBLISHED_KEY).trim();
-  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
-  const adminKey = serviceKey || publicKey;
-  return { url, publicKey, adminKey, hasServiceKey: Boolean(serviceKey) };
-}
-
-function buildSupabaseHeaders(key, extra = {}) {
-  const headers = {
+function buildSupabaseUserHeaders(userToken, extra = {}) {
+  return {
     Accept: "application/json",
-    apikey: key,
-    ...extra
+    apikey: SUPABASE_PUBLISHED_KEY,
+    Authorization: `Bearer ${userToken}`,
+    ...extra,
   };
-  if (key && !key.startsWith("sb_publishable_")) {
-    headers.Authorization = `Bearer ${key}`;
-  }
-  return headers;
 }
 
 function isSafeHttpUrl(value) {
@@ -111,35 +36,97 @@ async function parseUpstreamError(upstream, fallbackMessage) {
   } catch {
     parsed = null;
   }
-  const detail = parsed?.message || parsed?.error_description || parsed?.error || raw || fallbackMessage;
-  if (upstream.status === 401 || upstream.status === 403 || /row-level security|permission denied/i.test(String(detail))) {
-    return `${detail} (Pastikan SUPABASE_SERVICE_ROLE_KEY dikonfigurasi di environment server atau policy RLS tulis diaktifkan pada Supabase).`;
+  const detail =
+    parsed?.msg ||
+    parsed?.message ||
+    parsed?.error_description ||
+    parsed?.error ||
+    raw ||
+    fallbackMessage;
+  if (
+    upstream.status === 401 ||
+    upstream.status === 403 ||
+    /row-level security|permission denied/i.test(String(detail))
+  ) {
+    return `${detail} (Pastikan akun memiliki role admin dan policy RLS / Edge Function admin-panel sudah diterapkan di Supabase).`;
   }
   return detail;
 }
 
-app.get("/api/get-video-testimoni", async (req, res) => {
-  const { url, publicKey } = getSupabaseConfig();
-  const category = typeof req.query.category === "string" ? req.query.category.trim() : "";
+async function requireSupabaseAdmin(req, res, next) {
+  const authHeader = String(req.headers.authorization || "");
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  if (!match || !match[1]) {
+    return res.status(401).json({ error: "Autentikasi admin Supabase diperlukan." });
+  }
 
+  const userToken = match[1].trim();
   try {
-    const target = new URL(`${url}/functions/v1/get-video-testimoni`);
+    const userRes = await fetch(`${SUPABASE_URL}/auth/v1/user`, {
+      method: "GET",
+      headers: buildSupabaseUserHeaders(userToken),
+    });
+    if (!userRes.ok) {
+      return res.status(401).json({ error: "Sesi admin tidak valid atau sudah berakhir." });
+    }
+    const user = await userRes.json();
+    if (user?.app_metadata?.role !== "admin") {
+      return res.status(403).json({
+        error: "Akun ini tidak memiliki izin admin (app_metadata.role harus 'admin').",
+      });
+    }
+    req.adminToken = userToken;
+    req.adminUser = user;
+    return next();
+  } catch (err) {
+    return res.status(502).json({
+      error: err instanceof Error ? err.message : "Gagal memverifikasi sesi Supabase Auth.",
+    });
+  }
+}
+
+async function callAdminEdgeFunction(userToken, searchParams, init = {}) {
+  const target = new URL(`${SUPABASE_URL}/functions/v1/admin-panel`);
+  for (const [key, value] of Object.entries(searchParams)) {
+    if (value !== undefined && value !== null && value !== "") {
+      target.searchParams.set(key, String(value));
+    }
+  }
+  const headers = buildSupabaseUserHeaders(userToken, init.headers || {});
+  return fetch(target.toString(), {
+    method: init.method || "GET",
+    headers,
+    body: init.body,
+  });
+}
+
+app.get("/api/get-video-testimoni", async (req, res) => {
+  const category = typeof req.query.category === "string" ? req.query.category.trim() : "";
+  try {
+    const target = new URL(`${SUPABASE_URL}/functions/v1/get-video-testimoni`);
     if (category) target.searchParams.set("category", category);
 
     const upstream = await fetch(target.toString(), {
       method: "GET",
       headers: {
         Accept: "application/json",
-        apikey: publicKey
-      }
+        apikey: SUPABASE_PUBLISHED_KEY,
+      },
     });
     if (!upstream.ok) {
-      const error = await parseUpstreamError(upstream, `Edge function gagal (HTTP ${upstream.status}).`);
+      const error = await parseUpstreamError(
+        upstream,
+        `Edge function gagal (HTTP ${upstream.status}).`,
+      );
       return res.status(upstream.status).json({ error });
     }
 
     const payload = await upstream.json();
-    const rows = Array.isArray(payload) ? payload : (Array.isArray(payload?.data) ? payload.data : []);
+    const rows = Array.isArray(payload)
+      ? payload
+      : Array.isArray(payload?.data)
+        ? payload.data
+        : [];
     return res.json({ data: rows });
   } catch (err) {
     const message = err instanceof Error ? err.message : "Gagal memuat video testimoni.";
@@ -150,72 +137,94 @@ app.get("/api/get-video-testimoni", async (req, res) => {
 const jsonParser = express.json({ limit: "2mb" });
 
 app.get("/api/admin/auth/status", (_req, res) => {
-  const envPasscode = getEnvAdminPasscode();
-  const configured = Boolean(envPasscode || claimedAdminCredential);
   return res.json({
-    configured,
-    mode: configured ? "login" : "claim"
+    provider: "supabase",
+    mode: "supabase-login",
+    supabaseUrl: SUPABASE_URL,
   });
 });
 
-app.post("/api/admin/auth/claim", jsonParser, (req, res) => {
-  if (getEnvAdminPasscode() || claimedAdminCredential) {
-    return res.status(409).json({ error: "Password admin sudah dikonfigurasi. Silakan login." });
-  }
+app.post("/api/admin/auth/login", jsonParser, async (req, res) => {
+  const email = String(req.body?.email || "").trim();
   const password = String(req.body?.password || "");
-  if (password.length < 6 || password.length > 128) {
-    return res.status(400).json({ error: "Password admin minimal 6 karakter." });
-  }
-  const salt = crypto.randomBytes(16).toString("hex");
-  const hash = crypto.scryptSync(password, salt, 64).toString("hex");
-  claimedAdminCredential = { salt, hash };
-  return res.status(201).json({ token: signAdminToken() });
-});
 
-app.post("/api/admin/auth/login", jsonParser, (req, res) => {
-  if (!getEnvAdminPasscode() && !claimedAdminCredential) {
-    return res.status(400).json({ error: "Password admin belum dibuat." });
+  if (!email || !password) {
+    return res.status(400).json({ error: "Email dan password admin wajib diisi." });
   }
-  const password = String(req.body?.password || "");
-  if (!verifyAdminPassword(password)) {
-    return res.status(401).json({ error: "Password admin salah." });
-  }
-  return res.json({ token: signAdminToken() });
-});
 
-app.get("/api/admin/videos", requireAdminAuth, async (_req, res) => {
-  const { url, publicKey, adminKey } = getSupabaseConfig();
   try {
-    const upstream = await fetch(`${url}/rest/v1/video_testimoni?select=*&order=created_at.desc`, {
-      method: "GET",
-      headers: buildSupabaseHeaders(adminKey)
+    const authRes = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: {
+        Accept: "application/json",
+        "Content-Type": "application/json",
+        apikey: SUPABASE_PUBLISHED_KEY,
+      },
+      body: JSON.stringify({ email, password }),
     });
 
-    if (upstream.ok) {
-      const rows = await upstream.json();
-      return res.json({ data: Array.isArray(rows) ? rows : [] });
+    const payload = await authRes.json().catch(() => ({}));
+    if (!authRes.ok || !payload?.access_token) {
+      const detail =
+        payload?.error_description || payload?.msg || payload?.error || "Email atau password salah.";
+      return res.status(authRes.status === 400 ? 401 : authRes.status || 401).json({
+        error: detail,
+      });
     }
 
-    const edgeRes = await fetch(`${url}/functions/v1/get-video-testimoni`, {
-      method: "GET",
-      headers: { Accept: "application/json", apikey: publicKey }
+    if (payload?.user?.app_metadata?.role !== "admin") {
+      return res.status(403).json({
+        error: "Akun ini bukan admin. Set app_metadata.role = 'admin' di Supabase terlebih dahulu.",
+      });
+    }
+
+    return res.json({
+      token: payload.access_token,
+      email: payload.user?.email || email,
     });
-    if (!edgeRes.ok) {
-      const error = await parseUpstreamError(upstream, `Gagal memuat video_testimoni (HTTP ${upstream.status}).`);
+  } catch (err) {
+    return res.status(502).json({
+      error: err instanceof Error ? err.message : "Gagal menghubungi Supabase Auth.",
+    });
+  }
+});
+
+app.get("/api/admin/videos", requireSupabaseAdmin, async (req, res) => {
+  try {
+    const edgeRes = await callAdminEdgeFunction(req.adminToken, { resource: "videos" });
+    if (edgeRes.status !== 404) {
+      const data = await edgeRes.json().catch(() => ({}));
+      if (!edgeRes.ok) {
+        return res.status(edgeRes.status).json({ error: data.error || "Gagal memuat video." });
+      }
+      return res.json({ data: Array.isArray(data.data) ? data.data : [] });
+    }
+
+    const upstream = await fetch(
+      `${SUPABASE_URL}/rest/v1/video_testimoni?select=*&order=created_at.desc`,
+      {
+        method: "GET",
+        headers: buildSupabaseUserHeaders(req.adminToken),
+      },
+    );
+    if (!upstream.ok) {
+      const error = await parseUpstreamError(
+        upstream,
+        `Gagal memuat video_testimoni (HTTP ${upstream.status}).`,
+      );
       return res.status(upstream.status).json({ error });
     }
-    const payload = await edgeRes.json();
-    const rows = Array.isArray(payload) ? payload : (Array.isArray(payload?.data) ? payload.data : []);
-    return res.json({ data: rows });
+    const rows = await upstream.json();
+    return res.json({ data: Array.isArray(rows) ? rows : [] });
   } catch (err) {
-    return res.status(502).json({ error: err instanceof Error ? err.message : "Gagal memuat data video." });
+    return res.status(502).json({
+      error: err instanceof Error ? err.message : "Gagal memuat data video.",
+    });
   }
 });
 
-app.post("/api/admin/videos", requireAdminAuth, jsonParser, async (req, res) => {
-  const { url, adminKey } = getSupabaseConfig();
+app.post("/api/admin/videos", requireSupabaseAdmin, jsonParser, async (req, res) => {
   const body = req.body && typeof req.body === "object" ? req.body : {};
-
   const winnerName = String(body.winner_name || "").trim();
   const location = String(body.location || "").trim();
   const category = String(body.category || "REAKSI").trim().toUpperCase() || "REAKSI";
@@ -226,8 +235,14 @@ app.post("/api/admin/videos", requireAdminAuth, jsonParser, async (req, res) => 
   const customId = String(body.id || "").trim();
 
   if (!winnerName) return res.status(400).json({ error: "Nama pemenang wajib diisi." });
-  if (!isSafeHttpUrl(videoUrl)) return res.status(400).json({ error: "URL video harus berupa tautan HTTP/HTTPS yang valid." });
-  if (thumbnailUrl && !isSafeHttpUrl(thumbnailUrl)) return res.status(400).json({ error: "URL thumbnail harus berupa tautan HTTP/HTTPS yang valid." });
+  if (!isSafeHttpUrl(videoUrl)) {
+    return res.status(400).json({ error: "URL video harus berupa tautan HTTP/HTTPS yang valid." });
+  }
+  if (thumbnailUrl && !isSafeHttpUrl(thumbnailUrl)) {
+    return res.status(400).json({
+      error: "URL thumbnail harus berupa tautan HTTP/HTTPS yang valid.",
+    });
+  }
 
   const record = {
     winner_name: winnerName,
@@ -236,32 +251,53 @@ app.post("/api/admin/videos", requireAdminAuth, jsonParser, async (req, res) => 
     video_url: videoUrl,
     thumbnail_url: thumbnailUrl,
     duration,
-    caption
+    caption,
   };
   if (customId) record.id = customId;
 
   try {
-    const upstream = await fetch(`${url}/rest/v1/video_testimoni`, {
+    const edgeRes = await callAdminEdgeFunction(
+      req.adminToken,
+      { resource: "videos" },
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(record),
+      },
+    );
+    if (edgeRes.status !== 404) {
+      const data = await edgeRes.json().catch(() => ({}));
+      if (!edgeRes.ok) {
+        return res.status(edgeRes.status).json({ error: data.error || "Gagal menyimpan video." });
+      }
+      return res.status(201).json({ data: data.data });
+    }
+
+    const upstream = await fetch(`${SUPABASE_URL}/rest/v1/video_testimoni`, {
       method: "POST",
-      headers: buildSupabaseHeaders(adminKey, {
+      headers: buildSupabaseUserHeaders(req.adminToken, {
         "Content-Type": "application/json",
-        Prefer: "return=representation"
+        Prefer: "return=representation",
       }),
-      body: JSON.stringify(record)
+      body: JSON.stringify(record),
     });
     if (!upstream.ok) {
-      const error = await parseUpstreamError(upstream, `Gagal menambah video (HTTP ${upstream.status}).`);
+      const error = await parseUpstreamError(
+        upstream,
+        `Gagal menambah video (HTTP ${upstream.status}).`,
+      );
       return res.status(upstream.status).json({ error });
     }
     const created = await upstream.json();
     return res.status(201).json({ data: Array.isArray(created) ? created[0] : created });
   } catch (err) {
-    return res.status(502).json({ error: err instanceof Error ? err.message : "Gagal menyimpan video ke Supabase." });
+    return res.status(502).json({
+      error: err instanceof Error ? err.message : "Gagal menyimpan video ke Supabase.",
+    });
   }
 });
 
-app.patch("/api/admin/videos/:id", requireAdminAuth, jsonParser, async (req, res) => {
-  const { url, adminKey } = getSupabaseConfig();
+app.patch("/api/admin/videos/:id", requireSupabaseAdmin, jsonParser, async (req, res) => {
   const id = String(req.params.id || "").trim();
   if (!id) return res.status(400).json({ error: "ID video tidak valid." });
 
@@ -269,15 +305,23 @@ app.patch("/api/admin/videos/:id", requireAdminAuth, jsonParser, async (req, res
   const updates = {};
   if (body.winner_name !== undefined) updates.winner_name = String(body.winner_name || "").trim();
   if (body.location !== undefined) updates.location = String(body.location || "").trim();
-  if (body.category !== undefined) updates.category = String(body.category || "REAKSI").trim().toUpperCase();
+  if (body.category !== undefined) {
+    updates.category = String(body.category || "REAKSI").trim().toUpperCase();
+  }
   if (body.video_url !== undefined) {
     const videoUrl = String(body.video_url || "").trim();
-    if (!isSafeHttpUrl(videoUrl)) return res.status(400).json({ error: "URL video harus berupa tautan HTTP/HTTPS yang valid." });
+    if (!isSafeHttpUrl(videoUrl)) {
+      return res.status(400).json({ error: "URL video harus berupa tautan HTTP/HTTPS yang valid." });
+    }
     updates.video_url = videoUrl;
   }
   if (body.thumbnail_url !== undefined) {
     const thumbnailUrl = String(body.thumbnail_url || "").trim();
-    if (thumbnailUrl && !isSafeHttpUrl(thumbnailUrl)) return res.status(400).json({ error: "URL thumbnail harus berupa tautan HTTP/HTTPS yang valid." });
+    if (thumbnailUrl && !isSafeHttpUrl(thumbnailUrl)) {
+      return res.status(400).json({
+        error: "URL thumbnail harus berupa tautan HTTP/HTTPS yang valid.",
+      });
+    }
     updates.thumbnail_url = thumbnailUrl;
   }
   if (body.duration !== undefined) updates.duration = String(body.duration || "").trim();
@@ -288,16 +332,39 @@ app.patch("/api/admin/videos/:id", requireAdminAuth, jsonParser, async (req, res
   }
 
   try {
-    const upstream = await fetch(`${url}/rest/v1/video_testimoni?id=eq.${encodeURIComponent(id)}`, {
-      method: "PATCH",
-      headers: buildSupabaseHeaders(adminKey, {
-        "Content-Type": "application/json",
-        Prefer: "return=representation"
-      }),
-      body: JSON.stringify(updates)
-    });
+    const edgeRes = await callAdminEdgeFunction(
+      req.adminToken,
+      { resource: "videos", id },
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      },
+    );
+    if (edgeRes.status !== 404) {
+      const data = await edgeRes.json().catch(() => ({}));
+      if (!edgeRes.ok) {
+        return res.status(edgeRes.status).json({ error: data.error || "Gagal memperbarui video." });
+      }
+      return res.json({ data: data.data });
+    }
+
+    const upstream = await fetch(
+      `${SUPABASE_URL}/rest/v1/video_testimoni?id=eq.${encodeURIComponent(id)}`,
+      {
+        method: "PATCH",
+        headers: buildSupabaseUserHeaders(req.adminToken, {
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        }),
+        body: JSON.stringify(updates),
+      },
+    );
     if (!upstream.ok) {
-      const error = await parseUpstreamError(upstream, `Gagal memperbarui video (HTTP ${upstream.status}).`);
+      const error = await parseUpstreamError(
+        upstream,
+        `Gagal memperbarui video (HTTP ${upstream.status}).`,
+      );
       return res.status(upstream.status).json({ error });
     }
     const updated = await upstream.json();
@@ -306,106 +373,183 @@ app.patch("/api/admin/videos/:id", requireAdminAuth, jsonParser, async (req, res
     }
     return res.json({ data: updated[0] });
   } catch (err) {
-    return res.status(502).json({ error: err instanceof Error ? err.message : "Gagal memperbarui video di Supabase." });
+    return res.status(502).json({
+      error: err instanceof Error ? err.message : "Gagal memperbarui video di Supabase.",
+    });
   }
 });
 
-app.delete("/api/admin/videos/:id", requireAdminAuth, async (req, res) => {
-  const { url, adminKey } = getSupabaseConfig();
+app.delete("/api/admin/videos/:id", requireSupabaseAdmin, async (req, res) => {
   const id = String(req.params.id || "").trim();
   if (!id) return res.status(400).json({ error: "ID video tidak valid." });
 
   try {
-    const upstream = await fetch(`${url}/rest/v1/video_testimoni?id=eq.${encodeURIComponent(id)}`, {
-      method: "DELETE",
-      headers: buildSupabaseHeaders(adminKey, { Prefer: "return=representation" })
-    });
+    const edgeRes = await callAdminEdgeFunction(
+      req.adminToken,
+      { resource: "videos", id },
+      { method: "DELETE" },
+    );
+    if (edgeRes.status !== 404) {
+      const data = await edgeRes.json().catch(() => ({}));
+      if (!edgeRes.ok) {
+        return res.status(edgeRes.status).json({ error: data.error || "Gagal menghapus video." });
+      }
+      return res.json({ ok: true });
+    }
+
+    const upstream = await fetch(
+      `${SUPABASE_URL}/rest/v1/video_testimoni?id=eq.${encodeURIComponent(id)}`,
+      {
+        method: "DELETE",
+        headers: buildSupabaseUserHeaders(req.adminToken, { Prefer: "return=representation" }),
+      },
+    );
     if (!upstream.ok) {
-      const error = await parseUpstreamError(upstream, `Gagal menghapus video (HTTP ${upstream.status}).`);
+      const error = await parseUpstreamError(
+        upstream,
+        `Gagal menghapus video (HTTP ${upstream.status}).`,
+      );
       return res.status(upstream.status).json({ error });
     }
     const deleted = await upstream.json().catch(() => []);
     return res.json({ ok: true, deleted: Array.isArray(deleted) ? deleted.length : 0 });
   } catch (err) {
-    return res.status(502).json({ error: err instanceof Error ? err.message : "Gagal menghapus video di Supabase." });
-  }
-});
-
-app.post("/api/admin/upload-video", requireAdminAuth, express.raw({ type: "*/*", limit: "50mb" }), async (req, res) => {
-  const { url, adminKey, hasServiceKey } = getSupabaseConfig();
-  const rawName = typeof req.query.filename === "string" ? req.query.filename : "media.mp4";
-  const folder = req.query.folder === "thumbnails" ? "thumbnails" : "videos";
-  const contentType = String(req.headers["content-type"] || "").split(";")[0].trim().toLowerCase();
-
-  if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
-    return res.status(400).json({ error: "File tidak boleh kosong." });
-  }
-  if (!contentType.startsWith("video/") && !contentType.startsWith("image/")) {
-    return res.status(400).json({ error: "Tipe file harus berupa video/* atau image/*." });
-  }
-
-  const safeBase = path.basename(rawName).replace(/[^a-zA-Z0-9._-]/g, "_") || (folder === "thumbnails" ? "thumb.jpg" : "video.mp4");
-  const objectPath = `${folder}/${Date.now()}-${safeBase}`;
-  const encodedPath = objectPath.split("/").map(encodeURIComponent).join("/");
-
-  const uploadToStorage = () =>
-    fetch(`${url}/storage/v1/object/${VIDEO_BUCKET}/${encodedPath}`, {
-      method: "POST",
-      headers: buildSupabaseHeaders(adminKey, {
-        "Content-Type": contentType,
-        "x-upsert": "true"
-      }),
-      body: req.body
+    return res.status(502).json({
+      error: err instanceof Error ? err.message : "Gagal menghapus video di Supabase.",
     });
-
-  try {
-    let upstream = await uploadToStorage();
-    if (!upstream.ok && upstream.status === 404 && hasServiceKey) {
-      await fetch(`${url}/storage/v1/bucket`, {
-        method: "POST",
-        headers: buildSupabaseHeaders(adminKey, { "Content-Type": "application/json" }),
-        body: JSON.stringify({
-          id: VIDEO_BUCKET,
-          name: VIDEO_BUCKET,
-          public: true,
-          file_size_limit: 52428800
-        })
-      }).catch(() => {});
-      upstream = await uploadToStorage();
-    }
-
-    if (!upstream.ok) {
-      const error = await parseUpstreamError(upstream, `Gagal mengunggah file ke Supabase Storage (HTTP ${upstream.status}).`);
-      return res.status(upstream.status).json({ error });
-    }
-
-    const publicUrl = `${url}/storage/v1/object/public/${VIDEO_BUCKET}/${encodedPath}`;
-    return res.status(201).json({ url: publicUrl, path: objectPath, bucket: VIDEO_BUCKET });
-  } catch (err) {
-    return res.status(502).json({ error: err instanceof Error ? err.message : "Gagal mengunggah file ke Supabase Storage." });
   }
 });
 
-app.get("/api/admin/users", requireAdminAuth, async (_req, res) => {
-  const { url, adminKey } = getSupabaseConfig();
+app.post(
+  "/api/admin/upload-video",
+  requireSupabaseAdmin,
+  express.raw({ type: "*/*", limit: "50mb" }),
+  async (req, res) => {
+    const rawName = typeof req.query.filename === "string" ? req.query.filename : "media.mp4";
+    const folder = req.query.folder === "thumbnails" ? "thumbnails" : "videos";
+    const contentType = String(req.headers["content-type"] || "")
+      .split(";")[0]
+      .trim()
+      .toLowerCase();
+
+    if (!Buffer.isBuffer(req.body) || req.body.length === 0) {
+      return res.status(400).json({ error: "File tidak boleh kosong." });
+    }
+    if (!contentType.startsWith("video/") && !contentType.startsWith("image/")) {
+      return res.status(400).json({ error: "Tipe file harus berupa video/* atau image/*." });
+    }
+
+    try {
+      // 1. Coba via Edge Function admin-panel (signed-upload) yang memakai SUPABASE_SERVICE_ROLE_KEY di Supabase
+      const signedRes = await callAdminEdgeFunction(
+        req.adminToken,
+        { resource: "signed-upload" },
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ folder, filename: rawName, contentType }),
+        },
+      );
+
+      if (signedRes.status !== 404) {
+        const signedPayload = await signedRes.json().catch(() => ({}));
+        if (!signedRes.ok || !signedPayload?.signedUrl) {
+          return res.status(signedRes.status).json({
+            error: signedPayload.error || "Gagal menyiapkan signed upload URL di Supabase.",
+          });
+        }
+        const putRes = await fetch(signedPayload.signedUrl, {
+          method: "PUT",
+          headers: {
+            "Content-Type": contentType,
+            "x-upsert": "true",
+          },
+          body: req.body,
+        });
+        if (!putRes.ok) {
+          const error = await parseUpstreamError(
+            putRes,
+            `Gagal mengunggah ke Storage (HTTP ${putRes.status}).`,
+          );
+          return res.status(putRes.status).json({ error });
+        }
+        return res.status(201).json({
+          url: signedPayload.publicUrl,
+          path: signedPayload.path,
+          bucket: VIDEO_BUCKET,
+        });
+      }
+
+      // 2. Fallback: langsung ke Supabase Storage memakai JWT admin + policy RLS storage.objects
+      const safeBase =
+        path.basename(rawName).replace(/[^a-zA-Z0-9._-]/g, "_") ||
+        (folder === "thumbnails" ? "thumb.jpg" : "video.mp4");
+      const objectPath = `${folder}/${Date.now()}-${safeBase}`;
+      const encodedPath = objectPath.split("/").map(encodeURIComponent).join("/");
+
+      const upstream = await fetch(
+        `${SUPABASE_URL}/storage/v1/object/${VIDEO_BUCKET}/${encodedPath}`,
+        {
+          method: "POST",
+          headers: buildSupabaseUserHeaders(req.adminToken, {
+            "Content-Type": contentType,
+            "x-upsert": "true",
+          }),
+          body: req.body,
+        },
+      );
+
+      if (!upstream.ok) {
+        const error = await parseUpstreamError(
+          upstream,
+          `Gagal mengunggah file ke Supabase Storage (HTTP ${upstream.status}).`,
+        );
+        return res.status(upstream.status).json({ error });
+      }
+
+      const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${VIDEO_BUCKET}/${encodedPath}`;
+      return res.status(201).json({ url: publicUrl, path: objectPath, bucket: VIDEO_BUCKET });
+    } catch (err) {
+      return res.status(502).json({
+        error:
+          err instanceof Error ? err.message : "Gagal mengunggah file ke Supabase Storage.",
+      });
+    }
+  },
+);
+
+app.get("/api/admin/users", requireSupabaseAdmin, async (req, res) => {
   try {
-    const upstream = await fetch(`${url}/rest/v1/users?select=*&order=created_at.desc`, {
+    const edgeRes = await callAdminEdgeFunction(req.adminToken, { resource: "users" });
+    if (edgeRes.status !== 404) {
+      const data = await edgeRes.json().catch(() => ({}));
+      if (!edgeRes.ok) {
+        return res.status(edgeRes.status).json({ error: data.error || "Gagal memuat users." });
+      }
+      return res.json({ data: Array.isArray(data.data) ? data.data : [] });
+    }
+
+    const upstream = await fetch(`${SUPABASE_URL}/rest/v1/users?select=*&order=created_at.desc`, {
       method: "GET",
-      headers: buildSupabaseHeaders(adminKey)
+      headers: buildSupabaseUserHeaders(req.adminToken),
     });
     if (!upstream.ok) {
-      const error = await parseUpstreamError(upstream, `Gagal memuat tabel users (HTTP ${upstream.status}).`);
+      const error = await parseUpstreamError(
+        upstream,
+        `Gagal memuat tabel users (HTTP ${upstream.status}).`,
+      );
       return res.status(upstream.status).json({ error });
     }
     const rows = await upstream.json();
     return res.json({ data: Array.isArray(rows) ? rows : [] });
   } catch (err) {
-    return res.status(502).json({ error: err instanceof Error ? err.message : "Gagal memuat data users." });
+    return res.status(502).json({
+      error: err instanceof Error ? err.message : "Gagal memuat data users.",
+    });
   }
 });
 
-app.patch("/api/admin/users/:phone", requireAdminAuth, jsonParser, async (req, res) => {
-  const { url, adminKey } = getSupabaseConfig();
+app.patch("/api/admin/users/:phone", requireSupabaseAdmin, jsonParser, async (req, res) => {
   const phone = String(req.params.phone || "").trim();
   if (!phone) return res.status(400).json({ error: "Nomor telepon user tidak valid." });
 
@@ -414,31 +558,66 @@ app.patch("/api/admin/users/:phone", requireAdminAuth, jsonParser, async (req, r
 
   if (body.balance !== undefined) {
     const balance = Number(body.balance);
-    if (!Number.isFinite(balance) || balance < 0) return res.status(400).json({ error: "Saldo harus berupa angka >= 0." });
+    if (!Number.isFinite(balance) || balance < 0) {
+      return res.status(400).json({ error: "Saldo harus berupa angka >= 0." });
+    }
     updates.balance = Math.trunc(balance);
   }
   if (body.points !== undefined) {
     const points = Number(body.points);
-    if (!Number.isFinite(points) || points < 0) return res.status(400).json({ error: "Poin harus berupa angka >= 0." });
+    if (!Number.isFinite(points) || points < 0) {
+      return res.status(400).json({ error: "Poin harus berupa angka >= 0." });
+    }
     updates.points = Math.trunc(points);
   }
   if (body.profile && typeof body.profile === "object") updates.profile = body.profile;
-  if (body.bank_account && typeof body.bank_account === "object") updates.bank_account = body.bank_account;
-  if (body.gamification && typeof body.gamification === "object") updates.gamification = body.gamification;
-  if (body.admin_confirmation && typeof body.admin_confirmation === "object") updates.admin_confirmation = body.admin_confirmation;
-  if (body.withdrawal_control && typeof body.withdrawal_control === "object") updates.withdrawal_control = body.withdrawal_control;
+  if (body.bank_account && typeof body.bank_account === "object") {
+    updates.bank_account = body.bank_account;
+  }
+  if (body.gamification && typeof body.gamification === "object") {
+    updates.gamification = body.gamification;
+  }
+  if (body.admin_confirmation && typeof body.admin_confirmation === "object") {
+    updates.admin_confirmation = body.admin_confirmation;
+  }
+  if (body.withdrawal_control && typeof body.withdrawal_control === "object") {
+    updates.withdrawal_control = body.withdrawal_control;
+  }
 
   try {
-    const upstream = await fetch(`${url}/rest/v1/users?phone=eq.${encodeURIComponent(phone)}`, {
-      method: "PATCH",
-      headers: buildSupabaseHeaders(adminKey, {
-        "Content-Type": "application/json",
-        Prefer: "return=representation"
-      }),
-      body: JSON.stringify(updates)
-    });
+    const edgeRes = await callAdminEdgeFunction(
+      req.adminToken,
+      { resource: "users", phone },
+      {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(updates),
+      },
+    );
+    if (edgeRes.status !== 404) {
+      const data = await edgeRes.json().catch(() => ({}));
+      if (!edgeRes.ok) {
+        return res.status(edgeRes.status).json({ error: data.error || "Gagal memperbarui user." });
+      }
+      return res.json({ data: data.data });
+    }
+
+    const upstream = await fetch(
+      `${SUPABASE_URL}/rest/v1/users?phone=eq.${encodeURIComponent(phone)}`,
+      {
+        method: "PATCH",
+        headers: buildSupabaseUserHeaders(req.adminToken, {
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        }),
+        body: JSON.stringify(updates),
+      },
+    );
     if (!upstream.ok) {
-      const error = await parseUpstreamError(upstream, `Gagal memperbarui user (HTTP ${upstream.status}).`);
+      const error = await parseUpstreamError(
+        upstream,
+        `Gagal memperbarui user (HTTP ${upstream.status}).`,
+      );
       return res.status(upstream.status).json({ error });
     }
     const updated = await upstream.json();
@@ -447,7 +626,9 @@ app.patch("/api/admin/users/:phone", requireAdminAuth, jsonParser, async (req, r
     }
     return res.json({ data: updated[0] });
   } catch (err) {
-    return res.status(502).json({ error: err instanceof Error ? err.message : "Gagal memperbarui user di Supabase." });
+    return res.status(502).json({
+      error: err instanceof Error ? err.message : "Gagal memperbarui user di Supabase.",
+    });
   }
 });
 
